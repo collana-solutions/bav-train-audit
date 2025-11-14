@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BAV Train Audit</string>
+    
+    <!-- Home Screen -->
+    <string name="home_title">BAV Train Audit</string>
+    <string name="home_subtitle">Operational Inspections of Freight Trains</string>
+    
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="back">Back</string>
+    
+    <!-- Errors -->
+    <string name="error_generic">An error occurred. Please try again.</string>
+</resources>
