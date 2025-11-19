@@ -25,6 +25,7 @@ class TrainAuditApplication : Application() {
             modules(appModule)
         }
 
-        Timber.d("BAV Train Audit Application started")
+        // BuildConfig.FLAVOR will always return 'dev', 'staging' or 'prod'.
+        Timber.d("BAV Train Audit Application started in ${BuildConfig.FLAVOR} flavor")
     }
 }

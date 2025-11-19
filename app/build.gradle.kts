@@ -21,6 +21,24 @@ android {
         }
     }
 
+
+    // ─── Product Flavors ──────────
+    flavorDimensions += "version"
+
+    productFlavors {
+        create("dev") {
+            dimension = "version"
+            versionNameSuffix = "-dev"
+        }
+        create("staging") {
+            dimension = "version"
+            versionNameSuffix = "-test"
+        }
+        create("prod") {
+            dimension = "version"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
