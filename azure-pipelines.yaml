@@ -1,0 +1,138 @@
+trigger:
+  - development
+  - master
+
+jobs:
+  - job: Build_Android
+    displayName: 'Build BAV Train Audit'
+    pool:
+      vmImage: 'ubuntu-latest'
+
+    steps:
+      - task: JavaToolInstaller@0
+        displayName: 'Set up JDK 21'
+        inputs:
+          versionSpec: '21'
+          jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
+
+      # Download keystore for all branches (used by Gradle signing)
+      - task: DownloadSecureFile@1
+        displayName: 'Download keystore'
+        name: keystore
+        inputs:
+          secureFile: 'keystores.file'
+
+      # development: dev/staging APK based on variable "test"
+      - ${{ if eq(variables['Build.SourceBranchName'], 'development') }}:
+        - task: Gradle@3
+          displayName: 'Assemble devRelease APK'
+          condition: ne(variables['test'], 'true')
+          env:
+            S1M_KEYSTORE: $(keystore.secureFilePath)
+            KEYSTORE_PASSWORD: $(keystore-password)
+            KEY_ALIAS: $(key-alias)
+          inputs:
+            gradleWrapperFile: 'gradlew'
+            workingDirectory: ''
+            gradleOptions: '-Xmx3072m'
+            options: '--no-configuration-cache'
+            javaHomeOption: 'Path'
+            jdkDirectory: '$(JAVA_HOME_21_X64)'
+            jdkArchitectureOption: 'x64'
+            publishJUnitResults: false
+            testResultsFiles: '**/TEST-*.xml'
+            tasks: 'assembleDevRelease'
+
+        - task: Gradle@3
+          displayName: 'Assemble stagingRelease APK'
+          condition: eq(variables['test'], 'true')
+          env:
+            S1M_KEYSTORE: $(keystore.secureFilePath)
+            KEYSTORE_PASSWORD: $(keystore-password)
+            KEY_ALIAS: $(key-alias)
+          inputs:
+            gradleWrapperFile: 'gradlew'
+            workingDirectory: ''
+            gradleOptions: '-Xmx3072m'
+            options: '--no-configuration-cache'
+            javaHomeOption: 'Path'
+            jdkDirectory: '$(JAVA_HOME_21_X64)'
+            jdkArchitectureOption: 'x64'
+            publishJUnitResults: false
+            testResultsFiles: '**/TEST-*.xml'
+            tasks: 'assembleStagingRelease'
+
+      # master: prod AAB (signed via Gradle signingConfig)
+      - ${{ if eq(variables['Build.SourceBranchName'], 'master') }}:
+        - task: Gradle@3
+          displayName: 'Bundle prodRelease AAB'
+          env:
+            S1M_KEYSTORE: $(keystore.secureFilePath)
+            KEYSTORE_PASSWORD: $(keystore-password)
+            KEY_ALIAS: $(key-alias)
+          inputs:
+            gradleWrapperFile: 'gradlew'
+            workingDirectory: ''
+            gradleOptions: '-Xmx3072m'
+            options: '--no-configuration-cache'
+            javaHomeOption: 'Path'
+            jdkDirectory: '$(JAVA_HOME_21_X64)'
+            jdkArchitectureOption: 'x64'
+            publishJUnitResults: false
+            testResultsFiles: '**/TEST-*.xml'
+            tasks: 'bundleProdRelease'
+
+      # Sign dev APK → BAVTrainAudit-dev.apk
+      - task: AndroidSigning@3
+        displayName: 'Sign dev APK'
+        condition: and(eq(variables['Build.SourceBranchName'], 'development'), ne(variables['test'], 'true'), succeeded())
+        inputs:
+          apkFiles: 'app/build/outputs/apk/dev/release/*.apk'
+          apksign: true
+          apksignerKeystoreFile: 'keystores.file'
+          apksignerKeystorePassword: '$(keystore-password)'
+          apksignerKeystoreAlias: '$(key-alias)'
+          apksignerKeyPassword: '$(keystore-password)'
+          zipalign: true
+          apksignerArguments: '--out $(Build.ArtifactStagingDirectory)/BAVTrainAudit-dev.apk'
+
+      # Sign staging APK → BAVTrainAudit-test.apk
+      - task: AndroidSigning@3
+        displayName: 'Sign staging APK'
+        condition: and(eq(variables['Build.SourceBranchName'], 'development'), eq(variables['test'], 'true'), succeeded())
+        inputs:
+          apkFiles: 'app/build/outputs/apk/staging/release/*.apk'
+          apksign: true
+          apksignerKeystoreFile: 'keystores.file'
+          apksignerKeystorePassword: '$(keystore-password)'
+          apksignerKeystoreAlias: '$(key-alias)'
+          apksignerKeyPassword: '$(keystore-password)'
+          zipalign: true
+          apksignerArguments: '--out $(Build.ArtifactStagingDirectory)/BAVTrainAudit-test.apk'
+
+      # Copy prod AAB and rename to BAVTrainAudit.aab
+      - task: CopyFiles@2
+        displayName: 'Copy prod AAB to artifacts'
+        condition: and(eq(variables['Build.SourceBranchName'], 'master'), succeeded())
+        inputs:
+          Contents: 'app/build/outputs/bundle/prodRelease/*.aab'
+          SourceFolder: '$(Build.SourcesDirectory)'
+          TargetFolder: '$(Build.ArtifactStagingDirectory)'
+          overWrite: true
+
+      - task: Bash@3
+        displayName: 'Rename prod AAB to BAVTrainAudit.aab'
+        condition: and(eq(variables['Build.SourceBranchName'], 'master'), succeeded())
+        inputs:
+          targetType: 'inline'
+          script: |
+            file=$(ls "$(Build.ArtifactStagingDirectory)"/*.aab | head -n 1)
+            mv "$file" "$(Build.ArtifactStagingDirectory)/BAVTrainAudit.aab"
+
+      - task: PublishBuildArtifacts@1
+        displayName: 'Publish artifacts'
+        inputs:
+          pathtoPublish: '$(Build.ArtifactStagingDirectory)'
+          artifactName: 'BAVTrainAudit'
+          publishLocation: 'container'

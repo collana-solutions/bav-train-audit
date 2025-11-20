@@ -21,8 +21,17 @@ android {
         }
     }
 
+    // Signing config for release builds (all flavors)
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("S1M_KEYSTORE"))
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
 
-    // ─── Product Flavors ──────────
+    // Product flavors
     flavorDimensions += "version"
 
     productFlavors {
@@ -46,16 +55,17 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     kotlinOptions {
-        jvmTarget = "17"
+        jvmTarget = "21"
     }
 
     buildFeatures {
