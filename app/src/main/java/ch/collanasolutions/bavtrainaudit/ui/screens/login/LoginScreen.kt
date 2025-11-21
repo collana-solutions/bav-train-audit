@@ -213,7 +213,7 @@ fun LoginScreen(
 
 
 @Preview(
-    showBackground = true, widthDp = 400, heightDp = 300, name = "Login Screen"
+    showBackground = true, widthDp = 400, heightDp = 600, name = "Login Screen"
 )
 @Composable
 fun LoginScreenPreview() {
