@@ -1,6 +1,5 @@
 package ch.collanasolutions.bavtrainaudit.ui.screens.login
 
-import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.LoadingOverlay
+import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
 import ch.collanasolutions.bavtrainaudit.ui.navigation.Routes
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import kotlinx.coroutines.delay
@@ -88,27 +88,25 @@ fun LoginScreen(
     /**
     Check user credentials while showing LoadingOverlay (3s)
      */
-    val authenticate: () -> Unit = {
-        // Ensure keyboard hide and focus cleared
+    val authenticate: () -> Unit = authenticate@{
+        // Early return if already loading
+        if (isLoading) return@authenticate
+
+        // Ensure keyboard hide and focus cleared, reset error
         keyboardController?.hide()
         focusManager.clearFocus(true)
-
-        // Reset previous states when user triggers authentication
         showError = false
 
         // Check user-password with delay to mitigate brute-force attacks
-        if (!isLoading) {
-            scope.launch {
-                isLoading = true
-                delay(3000)
-                if (username == VALID_USERNAME && password == VALID_PASSWORD) {
-                    showError = false
-                    onNavigate(Routes.HOME)
-                } else {
-                    showError = true
-                }
-                isLoading = false
+        scope.launch {
+            isLoading = true
+            delay(3000)
+            if (username == VALID_USERNAME && password == VALID_PASSWORD) {
+                onNavigate(Routes.HOME)
+            } else {
+                showError = true
             }
+            isLoading = false
         }
     }
 
