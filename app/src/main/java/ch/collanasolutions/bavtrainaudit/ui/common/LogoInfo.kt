@@ -7,9 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 @Composable
 fun LogoInfo(
@@ -26,4 +28,14 @@ fun LogoInfo(
             .widthIn(max = maxWidth),
         contentScale = ContentScale.Fit
     )
+}
+
+@Preview(
+    showBackground = true, widthDp = 200, heightDp = 50, name = "Custom Button"
+)
+@Composable
+fun LogoInfoPreview() {
+    BAVTrainAuditTheme {
+        LogoInfo()
+    }
 }

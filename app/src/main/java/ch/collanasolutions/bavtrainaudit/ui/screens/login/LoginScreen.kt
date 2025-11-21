@@ -56,7 +56,6 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
-    var isSuccess by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -68,7 +67,6 @@ fun LoginScreen(
 
     val currentBorderColor = when {
         showError -> errorBorderColor
-        isSuccess -> defaultBorderColor
         else -> defaultBorderColor
     }
 
@@ -97,7 +95,6 @@ fun LoginScreen(
 
         // Reset previous states when user triggers authentication
         showError = false
-        isSuccess = false
 
         // Check user-password with delay to mitigate brute-force attacks
         if (!isLoading) {
@@ -105,7 +102,7 @@ fun LoginScreen(
                 isLoading = true
                 delay(3000)
                 if (username == VALID_USERNAME && password == VALID_PASSWORD) {
-                    isSuccess = true
+                    showError = false
                     onNavigate(Routes.HOME)
                 } else {
                     showError = true
