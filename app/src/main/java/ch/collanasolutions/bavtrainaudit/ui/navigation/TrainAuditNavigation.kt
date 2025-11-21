@@ -7,13 +7,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen
-import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
 
 /**
  * Navigation routes for the app
  */
 object Routes {
-    const val LOGIN = "login"
     const val HOME = "home"
     const val IMPORT = "import"
     // Add more routes as needed
@@ -33,17 +31,9 @@ fun TrainAuditNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.LOGIN,
+        startDestination = Routes.HOME,
         modifier = modifier
     ) {
-        composable(Routes.LOGIN) {
-            LoginScreen(
-                onNavigate = { route ->
-                    navController.navigate(route)
-                }
-            )
-        }
-
         composable(Routes.HOME) {
             HomeScreen(
                 onNavigate = { route ->
