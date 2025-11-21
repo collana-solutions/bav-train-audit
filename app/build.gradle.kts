@@ -38,10 +38,12 @@ android {
         create("dev") {
             dimension = "version"
             versionNameSuffix = "-dev"
+            applicationIdSuffix = ".dev"
         }
         create("staging") {
             dimension = "version"
             versionNameSuffix = "-test"
+            applicationIdSuffix = ".test"
         }
         create("prod") {
             dimension = "version"
