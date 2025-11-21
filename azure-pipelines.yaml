@@ -120,6 +120,7 @@ jobs:
           SourceFolder: '$(Build.SourcesDirectory)'
           TargetFolder: '$(Build.ArtifactStagingDirectory)'
           overWrite: true
+          flattenFolders: true
 
       - task: Bash@3
         displayName: 'Rename prod AAB to BAVTrainAudit.aab'
