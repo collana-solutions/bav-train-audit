@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ch.collanasolutions.bavtrainaudit.ui.navigation.Routes
+import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 /**
@@ -56,7 +56,7 @@ fun HomeScreen(
         
         // Import master data button
         Button(
-            onClick = { onNavigate(Routes.IMPORT) },
+            onClick = { onNavigate(RoutesNav.Import.name) },
             modifier = Modifier
                 .fillMaxWidth(0.6f)
                 .height(56.dp)

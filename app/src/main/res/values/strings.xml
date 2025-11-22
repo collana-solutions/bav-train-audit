@@ -16,4 +16,9 @@
     
     <!-- Errors -->
     <string name="error_generic">An error occurred. Please try again.</string>
+
+    <!-- Tabs -->
+    <string name="tabs_trains">Trains</string>
+    <string name="tabs_import">Import</string>
+
 </resources>

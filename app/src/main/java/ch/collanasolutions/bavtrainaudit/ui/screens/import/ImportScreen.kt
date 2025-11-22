@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Add
@@ -76,11 +78,11 @@ fun ImportScreen(
     ) { paddingValues ->
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Header
             Icon(
@@ -90,11 +92,15 @@ fun ImportScreen(
                 tint = MaterialTheme.colorScheme.primary
             )
             
+            Spacer(modifier = Modifier.height(16.dp))
+            
             Text(
                 text = "Import Error Catalogue",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
+            
+            Spacer(modifier = Modifier.height(8.dp))
             
             Text(
                 text = "Import the Fehlerkatalog CSV file to populate the error catalogue database",
@@ -103,7 +109,7 @@ fun ImportScreen(
                 textAlign = TextAlign.Center
             )
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             
             // Database info card
             when (val state = uiState) {
@@ -116,7 +122,7 @@ fun ImportScreen(
                 }
             }
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             
             // State-dependent content
             when (val state = uiState) {
@@ -155,7 +161,7 @@ fun ImportScreen(
                 }
             }
             
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(48.dp))
             
             // Clear database button (danger action)
             if (uiState is ImportUiState.DatabaseInfo && 
@@ -165,6 +171,7 @@ fun ImportScreen(
                 
                 OutlinedButton(
                     onClick = { showClearDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
                     )

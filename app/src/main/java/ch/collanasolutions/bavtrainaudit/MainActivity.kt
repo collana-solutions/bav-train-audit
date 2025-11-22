@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import ch.collanasolutions.bavtrainaudit.ui.navigation.CustomAppBar
 import ch.collanasolutions.bavtrainaudit.ui.navigation.TrainAuditNavigation
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
@@ -18,11 +19,7 @@ class MainActivity : ComponentActivity() {
         
         setContent {
             BAVTrainAuditTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TrainAuditNavigation(
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                    TrainAuditNavigation()
             }
         }
     }
