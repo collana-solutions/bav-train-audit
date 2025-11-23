@@ -31,6 +31,7 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.TrainsOverview.TrainsOvervie
 import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen2
+import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import org.koin.compose.koinInject
 
@@ -41,6 +42,7 @@ enum class RoutesNav(
     val title: String,
     val hasAppBar: Boolean
 ) {
+    Login(title = "login", false),
     Home(title = "home", false),
     Import(title = "import", false),
     Import2(title = "import", false),
@@ -84,37 +86,47 @@ fun TrainAuditNavigation(
     Scaffold(
         topBar = {
             Column(modifier = Modifier.fillMaxWidth().padding(top = 30.dp)) {
-
-                CustomTabs(
-                    tabs = tabs,
-                    selectedTabIndex = selectedTabIndex,
-                    onTabClick = { index ->
-                        selectedTabIndex = index
-                        val route = when (index) {
-                            0 -> RoutesNav.TrainsOverview.name
-                            1 -> RoutesNav.Import2.name
-                            else -> RoutesNav.TrainsOverview.name
-                        }
-                        navController.navigate(route)
-                    },
-                )
-
-                CustomAppBar(
-                    uiState = uiState,
-                    currentScreen = currentScreen,
-                    canNavigateBack = navController.previousBackStackEntry != null,
-                    navigateUp = { navController.navigateUp() },
-                    logOutClicked = { navController.popBackStack() },
-                )
+                if (currentScreen.hasAppBar) {
+                    CustomTabs(
+                        tabs = tabs,
+                        selectedTabIndex = selectedTabIndex,
+                        onTabClick = { index ->
+                            selectedTabIndex = index
+                            val route = when (index) {
+                                0 -> RoutesNav.TrainsOverview.name
+                                1 -> RoutesNav.Import2.name
+                                else -> RoutesNav.TrainsOverview.name
+                            }
+                            navController.navigate(route)
+                        },
+                    )
+                }
+                if (currentScreen.hasAppBar) {
+                    CustomAppBar(
+                        uiState = uiState,
+                        currentScreen = currentScreen,
+                        canNavigateBack = navController.previousBackStackEntry != null,
+                        navigateUp = { navController.navigateUp() },
+                        logOutClicked = { navController.popBackStack() },
+                    )
+                }
             }
         },
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = RoutesNav.TrainsOverview.name,
+            startDestination = RoutesNav.Login.name,
             modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(innerPadding)
         ) {
+            composable(route = RoutesNav.Login.name) {
+                LoginScreen(
+                    onNavigate = { route ->
+                        navController.navigate(route)
+                    }
+                )
+            }
+
             composable(route = RoutesNav.Home.name) {
                 HomeScreen(
                     onNavigate = { route ->

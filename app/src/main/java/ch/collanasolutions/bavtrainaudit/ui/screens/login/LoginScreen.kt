@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.LoadingOverlay
 import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
-import ch.collanasolutions.bavtrainaudit.ui.navigation.Routes
+import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -102,7 +102,7 @@ fun LoginScreen(
             isLoading = true
             delay(3000)
             if (username == VALID_USERNAME && password == VALID_PASSWORD) {
-                onNavigate(Routes.HOME)
+                onNavigate(RoutesNav.TrainsOverview.name)
             } else {
                 showError = true
             }
