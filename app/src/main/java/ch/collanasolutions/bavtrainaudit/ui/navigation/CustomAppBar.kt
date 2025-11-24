@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.lightColorScheme
@@ -58,8 +59,8 @@ fun CustomAppBar(
                     Text(
                         text = currentScreen.title +
                                 when (uiState.status) {
-                                    AppStatus.NOT_OPEN -> " NOT STARTED YET"
-                                    AppStatus.OPEN ->  " STARTED"
+                                    AppStatus.NOT_OPEN -> ""//" NOT STARTED YET"
+                                    AppStatus.OPEN ->  ""//"" STARTED"
                                     else -> ""
                                 },
                         style = MaterialTheme.typography.headlineMedium
@@ -96,6 +97,7 @@ fun CustomAppBar(
         colors = TopAppBarDefaults.mediumTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.onPrimary
         ),
+        windowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp), //this muset be used as the appbar is not placed as typically at the very top
         modifier = modifier,
         navigationIcon = {
             if (canNavigateBack) {

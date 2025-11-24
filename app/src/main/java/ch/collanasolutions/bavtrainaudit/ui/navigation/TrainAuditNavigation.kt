@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.TrainsOverview.TrainsOvervie
 import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen2
+import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen3
 import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import org.koin.compose.koinInject
@@ -46,6 +48,7 @@ enum class RoutesNav(
     Home(title = "home", false),
     Import(title = "import", false),
     Import2(title = "import", false),
+    Import3(title = "Import", true),
     TrainsOverview(title = "Trains overview", true),
     TrainDetail(title = "Train detail", true),
     // Add more routes as needed
@@ -94,21 +97,33 @@ fun TrainAuditNavigation(
                             selectedTabIndex = index
                             val route = when (index) {
                                 0 -> RoutesNav.TrainsOverview.name
-                                1 -> RoutesNav.Import2.name
+                                1 -> RoutesNav.Import3.name
                                 else -> RoutesNav.TrainsOverview.name
                             }
-                            navController.navigate(route)
+                            navController.navigate(route) {
+                                // Pop up to the start destination and save state
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                // Avoid multiple copies of the same destination
+                                launchSingleTop = true
+                                // Restore state when reselecting a previously selected item
+                                restoreState = true
+                            }
                         },
+                        onLogoutClick = { navController.popBackStack() } //navController.navigate(RoutesNav.Login.name) { popUpTo(navController.graph.id) { inclusive = true } }
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                 }
                 if (currentScreen.hasAppBar) {
                     CustomAppBar(
                         uiState = uiState,
                         currentScreen = currentScreen,
-                        canNavigateBack = navController.previousBackStackEntry != null,
+                        canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                         navigateUp = { navController.navigateUp() },
                         logOutClicked = { navController.popBackStack() },
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                 }
             }
         },
@@ -158,7 +173,16 @@ fun TrainAuditNavigation(
                 )
 
             }
-            // Add more navigation destinations here as screens are developed
+
+            composable(route = RoutesNav.Import3.name) {
+                ImportScreen3(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+
+            }
+
         }
     }
     //val navController = rememberNavController()
