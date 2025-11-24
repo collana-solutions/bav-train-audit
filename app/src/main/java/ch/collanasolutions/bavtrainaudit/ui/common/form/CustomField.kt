@@ -1,15 +1,17 @@
+@file:Suppress("UNCHECKED_CAST") // Handled manually
+
 package ch.collanasolutions.bavtrainaudit.ui.common.form
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -26,12 +28,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 /**
- * Generic form field composable that delegates UI rendering to the concrete [FormField] type.
- *
- * This allows you to:
- * - Centralize the visual design of all form fields.
- * - Keep logic for value conversion (String -> Int, etc.) in a single place.
- * - Reuse the same component for Text, Int, Float, Boolean and Select fields.
+ * Single entry point to render any [FormField] type as a Material3 component.
+ * - [FormField.Text] Simple String input, single or multi line.
+ * - [FormField.IntNumber] Uses text + parsing with strict digit rules for integer
+ * - [FormField.FloatNumber] Uses text + parsing + intermediates with strict digit rules for float
+ * - [FormField.BooleanField] Switch toggle with a label
+ * - [FormField.Select] Dropdown provided with a list that can be null
  */
 @Composable
 fun <T> CustomField(
@@ -43,207 +45,210 @@ fun <T> CustomField(
 
         is FormField.Text -> {
             val error = field.error
+            val requiredError = field.required && field.value.isBlank()
+            val isError = field.showError && (error != null || requiredError)
 
             OutlinedTextField(
                 value = field.value,
                 onValueChange = { onValueChange(it as T) },
                 label = { Text(field.label) },
-                isError = error != null,
+                isError = isError,
+                enabled = field.enabled,
                 singleLine = field.singleLine,
-                modifier = modifier.fillMaxWidth(),
+                modifier = modifier.widthIn(max = field.maxWidth),
                 supportingText = {
-                    when {
-                        error != null -> Text(error)
-                        field.required -> Text("Requerido")
+                    if (field.showError) {
+                        when {
+                            error != null -> Text(error)
+                            requiredError -> Text("Required")
+                        }
                     }
                 },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Text
-                )
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             )
         }
 
         is FormField.IntNumber -> {
             val text = field.value?.toString().orEmpty()
             val error = field.error
+            val requiredError = field.required && field.value == null
+            val isError = field.showError && (error != null || requiredError)
 
             OutlinedTextField(
                 value = text,
                 onValueChange = { newText ->
-                    // Convert the user input into Int? in a safe way.
+                    // Allow empty → null
+                    if (newText.isBlank()) {
+                        onValueChange(null as T)
+                        return@OutlinedTextField
+                    }
+
+                    // Only digits allowed; ignore invalid characters.
+                    val isValidIntText = newText.all { it.isDigit() }
+                    if (!isValidIntText) return@OutlinedTextField
+
                     val intValue = newText.toIntOrNull()
-                    onValueChange(intValue as T)
-                },
-                label = { Text(field.label) },
-                isError = error != null,
-                modifier = modifier.fillMaxWidth(),
-                supportingText = {
-                    when {
-                        error != null -> Text(error)
-                        field.required -> Text("Requerido")
+                    if (intValue != null) {
+                        onValueChange(intValue as T)
                     }
                 },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                )
+                label = { Text(field.label) },
+                isError = isError,
+                enabled = field.enabled,
+                modifier = modifier.widthIn(max = field.maxWidth),
+                supportingText = {
+                    if (field.showError) {
+                        when {
+                            error != null -> Text(error)
+                            requiredError -> Text("Required")
+                        }
+                    } else Text(" ")
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
 
         is FormField.FloatNumber -> {
-            val text = field.value?.toString().orEmpty()
             val error = field.error
+
+            // Local text state to allow intermediate values like "4," or "4."
+            var text by remember(field.key) {
+                mutableStateOf(field.value?.toString().orEmpty())
+            }
+
+            val normalizedForError = text.replace(',', '.')
+            val parsedForError = normalizedForError.toFloatOrNull()
+            val isIntermediateInvalid =
+                text.isNotBlank() && (parsedForError == null || !normalizedForError.last()
+                    .isDigit())
+            val requiredError = field.required && field.value == null
+            val isError =
+                field.showError && (error != null || requiredError || isIntermediateInvalid)
 
             OutlinedTextField(
                 value = text,
                 onValueChange = { newText ->
-                    // Accept both comma and dot as decimal separators.
-                    val floatValue = newText.replace(',', '.').toFloatOrNull()
-                    onValueChange(floatValue as T)
-                },
-                label = { Text(field.label) },
-                isError = error != null,
-                modifier = modifier.fillMaxWidth(),
-                supportingText = {
-                    when {
-                        error != null -> Text(error)
-                        field.required -> Text("Requerido")
+                    if (newText.isBlank()) {
+                        text = ""
+                        onValueChange(null as T)
+                        return@OutlinedTextField
+                    }
+
+                    // Only digits and decimal separators allowed.
+                    val isPotentialFloat = newText.all { ch ->
+                        ch.isDigit() || ch == '.' || ch == ','
+                    }
+                    if (!isPotentialFloat) return@OutlinedTextField
+
+                    // Keep visible text as typed ("4,", "4.5", etc.).
+                    text = newText
+
+                    val normalized = newText.replace(',', '.')
+                    val floatValue = normalized.toFloatOrNull()
+
+                    // If parse fails or last char is not a digit ("4," / "4."), value is null.
+                    if (floatValue == null || !normalized.last().isDigit()) {
+                        onValueChange(null as T)
+                    } else {
+                        onValueChange(floatValue as T)
                     }
                 },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                )
+                label = { Text(field.label) },
+                isError = isError,
+                enabled = field.enabled,
+                modifier = modifier.widthIn(max = field.maxWidth),
+                supportingText = {
+                    if (field.showError) {
+                        when {
+                            error != null -> Text(error)
+                            isIntermediateInvalid -> Text("Invalid number format")
+                            requiredError -> Text("Required")
+                        }
+                    }else Text(" ")
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
 
         is FormField.BooleanField -> {
+            val error = field.error
+            // Simple rule: required boolean must be true.
+            val requiredError = field.required && !field.value
+            val isError = field.showError && (error != null || requiredError)
+
+            val labelColor = when {
+                isError -> MaterialTheme.colorScheme.error
+                !field.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                else -> MaterialTheme.colorScheme.onSurface
+            }
+
             Row(
                 modifier = modifier
-                    .fillMaxWidth()
+                    .widthIn(max = field.maxWidth)
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = field.label,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    color = labelColor,
                 )
                 Switch(
                     checked = field.value,
-                    onCheckedChange = { checked -> onValueChange(checked as T) }
+                    enabled = field.enabled,
+                    onCheckedChange = { checked -> onValueChange(checked as T) },
                 )
             }
 
-            // Use safe call + let to avoid smart cast issue on open property
-            field.error?.let { errorText ->
-                Text(
-                    text = errorText,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
+            if (field.showError) {
+                when {
+                    error != null -> Text(
+                        text = error,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+
+                    requiredError -> Text(
+                        text = "Required",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         }
 
         is FormField.Select<*> -> {
-            // Delegate to a dedicated composable to keep CustomField clean.
-            @Suppress("UNCHECKED_CAST")
-            SelectField(
+            SelectFieldRenderer.Render(
                 field = field as FormField.Select<Any?>,
                 onValueChange = onValueChange as (Any?) -> Unit,
-                modifier = modifier
+                modifier = modifier,
             )
         }
     }
 }
 
 /**
- * Specialized composable for Select fields using ExposedDropdownMenuBox.
+ * Preview with:
+ * - All supported field types: Text, IntNumber, FloatNumber, BooleanField and Select.
+ * - A [FlowRow] to demonstrate `maxWidth` and wrap behaviour.
+ * - A validation button that toggles `showError` and performs simple checks.
  *
- * It handles:
- * - Expanded state of the dropdown.
- * - Deriving a user-friendly error message when there are no options.
- * - Basic required-field handling when no value is selected.
+ * This preview is only for visual/debug use and should not be referenced from production code.
  */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun <TOption> SelectField(
-    field: FormField.Select<TOption>,
-    onValueChange: (TOption?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val expanded = remember { mutableStateOf(false) }
-
-    // If options list is null or empty, we show a "missing information" error.
-    val hasOptions = !field.options.isNullOrEmpty()
-    val effectiveError = when {
-        !hasOptions -> "Falta información para este campo"
-        field.error != null -> field.error
-        field.required && field.value == null -> "Requerido"
-        else -> null
-    }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded.value,
-        onExpandedChange = {
-            if (hasOptions) expanded.value = !expanded.value
-        },
-        modifier = modifier.fillMaxWidth()
-    ) {
-        OutlinedTextField(
-            readOnly = true,
-            value = field.value?.let(field.optionLabel).orEmpty(),
-            onValueChange = {},
-            label = { Text(field.label) },
-            isError = effectiveError != null,
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded.value)
-            },
-            modifier = Modifier
-                .menuAnchor()
-                .fillMaxWidth(),
-            supportingText = {
-                effectiveError?.let { Text(it) }
-            }
-        )
-
-        if (hasOptions) {
-            ExposedDropdownMenu(
-                expanded = expanded.value,
-                onDismissRequest = { expanded.value = false },
-            ) {
-                field.options!!.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(field.optionLabel(option)) },
-                        onClick = {
-                            expanded.value = false
-                            onValueChange(option)
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * Preview showing all supported field types:
- * - Text
- * - IntNumber
- * - FloatNumber
- * - BooleanField
- * - Select with options
- * - Select with null options (to show the "missing information" error)
- *
- * Each field uses local state so you can interact with them in the preview.
- */
-@Preview(showBackground = true, name = "CustomField – All Types")
+@OptIn(ExperimentalLayoutApi::class)
+@Preview(showBackground = true, name = "CustomField – All Types with Validation")
 @Composable
 private fun CustomFieldPreview() {
     MaterialTheme {
-        // Local state for each example field
         var nameValue by remember { mutableStateOf("John Doe") }
-        var ageValue by remember { mutableStateOf<Int?>(30) }
+        var ageValue by remember { mutableStateOf<Int?>(null) }
         var salaryValue by remember { mutableStateOf<Float?>(2500.5f) }
         var subscribedValue by remember { mutableStateOf(true) }
         var countryValue by remember { mutableStateOf<String?>(null) }
+        var countryValue2 by remember { mutableStateOf<String?>("Switzerland") }
+
+        var showErrors by remember { mutableStateOf(false) }
+        var isValid by remember { mutableStateOf<Boolean?>(null) }
 
         val countries = listOf("", "Switzerland", "Germany", "France", "Italy")
 
@@ -251,77 +256,138 @@ private fun CustomFieldPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Text field example
-            CustomField(
-                field = FormField.Text(
-                    key = "name",
-                    label = "Name",
-                    value = nameValue,
-                    required = true
-                ),
-                onValueChange = { nameValue = it }
-            )
+            FlowRow(
+                maxItemsInEachRow = 3,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CustomField(
+                    field = FormField.Text(
+                        key = "name",
+                        label = "Name",
+                        value = nameValue,
+                        enabled = false,
+                        required = true,
+                        showError = showErrors,
+                        maxWidth = 220.dp,
+                    ),
+                    onValueChange = { nameValue = it },
+                )
 
-            // Int field example
-            CustomField(
-                field = FormField.IntNumber(
-                    key = "age",
-                    label = "Age",
-                    value = ageValue,
-                    required = true
-                ),
-                onValueChange = { ageValue = it }
-            )
+                CustomField(
+                    field = FormField.IntNumber(
+                        key = "age",
+                        label = "Age",
+                        value = ageValue,
+                        required = true,
+                        showError = showErrors,
+                    ),
+                    onValueChange = { ageValue = it },
+                )
 
-            // Float field example
-            CustomField(
-                field = FormField.FloatNumber(
-                    key = "salary",
-                    label = "Monthly salary",
-                    value = salaryValue,
-                    required = false
-                ),
-                onValueChange = { salaryValue = it }
-            )
+                CustomField(
+                    field = FormField.FloatNumber(
+                        key = "salary",
+                        label = "Monthly salary",
+                        value = salaryValue,
+                        required = true,
+                        showError = showErrors,
+                    ),
+                    onValueChange = { salaryValue = it },
+                )
+            }
 
-            // Boolean field example
             CustomField(
                 field = FormField.BooleanField(
                     key = "subscribed",
-                    label = "Receive newsletter",
+                    label = "Receive newsletter (disabled)",
                     value = subscribedValue,
-                    required = false
+                    required = false,
+                    showError = showErrors,
+                    enabled = false,
+                    maxWidth = 300.dp,
                 ),
-                onValueChange = { subscribedValue = it }
+                onValueChange = { subscribedValue = it },
             )
 
-            // Select field with options
-            CustomField(
-                field = FormField.Select(
-                    key = "country",
-                    label = "Country",
-                    value = countryValue,
-                    required = true,
-                    options = countries,
-                    optionLabel = { it }
-                ),
-                onValueChange = { countryValue = it }
-            )
+            FlowRow(
+                maxItemsInEachRow = 3,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CustomField(
+                    field = FormField.Select(
+                        key = "country",
+                        label = "Country",
+                        value = countryValue,
+                        required = true,
+                        showError = showErrors,
+                        options = countries,
+                        maxWidth = 300.dp,
+                        optionLabel = { it },
+                    ),
+                    onValueChange = { countryValue = it },
+                )
 
-            // Select field with null options to show "missing information" error
+                CustomField(
+                    field = FormField.Select(
+                        key = "country2",
+                        label = "Country (disabled)",
+                        value = countryValue2,
+                        required = true,
+                        enabled = false,
+                        showError = showErrors,
+                        options = countries,
+                        maxWidth = 300.dp,
+                        optionLabel = { it },
+                    ),
+                    onValueChange = { countryValue2 = it },
+                )
+            }
+
             CustomField(
                 field = FormField.Select(
                     key = "department",
                     label = "Department (no options loaded)",
                     value = null,
                     required = true,
-                    options = null, // Triggers "Falta información para este campo"
-                    optionLabel = { it ?: "" }
+                    showError = showErrors,
+                    options = null,
+                    maxWidth = 500.dp,
+                    optionLabel = { it },
                 ),
-                onValueChange = {}
+                onValueChange = {},
             )
+
+            Button(
+                onClick = {
+                    showErrors = true
+
+                    val nameOk = nameValue.isNotBlank()
+                    val ageOk = ageValue != null
+                    val salaryOk = salaryValue != null
+                    val countryOk = !countryValue.isNullOrBlank()
+
+                    isValid = nameOk && ageOk && salaryOk && countryOk
+                },
+                modifier = Modifier.padding(top = 16.dp),
+            ) {
+                Text("Validate")
+            }
+
+            isValid?.let { valid ->
+                val color = if (valid) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+                val text = if (valid) "Form is valid" else "Form has errors"
+                Text(
+                    text = text,
+                    color = color,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
         }
     }
 }
