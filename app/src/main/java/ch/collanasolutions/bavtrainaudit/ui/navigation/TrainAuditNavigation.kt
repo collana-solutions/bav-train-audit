@@ -11,7 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -58,8 +58,8 @@ enum class RoutesNav(
  */
 @Composable
 fun TrainAuditNavigation(
-    viewModel: MainViewModel = koinInject(),
     modifier: Modifier = Modifier,
+    viewModel: MainViewModel = koinInject(),
     navController: NavHostController = rememberNavController()
 ) {
 
@@ -73,13 +73,13 @@ fun TrainAuditNavigation(
         backStackEntry?.destination?.route ?: RoutesNav.Home.name
     )
 
-    val tabs = listOf<TabItem>(
+    val tabs = listOf(
         TabItem(R.string.tabs_trains, R.drawable.material_symbols_light_train_outline),
         TabItem(R.string.tabs_import, R.drawable.material_symbols_light_upload_file_outline),
     )
 
     var selectedTabIndex by remember {
-        mutableStateOf(0)
+        mutableIntStateOf(0)
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -88,7 +88,7 @@ fun TrainAuditNavigation(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     if (currentScreen.hasAppBar) {
                         CustomTabs(
-                            modifier = Modifier.padding(top = 30.dp),
+                            modifier = Modifier.padding(top = 35.dp),
                             tabs = tabs,
                             selectedTabIndex = selectedTabIndex,
                             onTabClick = { index ->
@@ -129,7 +129,7 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.Login.name,
+                startDestination = RoutesNav.TrainsOverview.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
