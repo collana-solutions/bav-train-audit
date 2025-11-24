@@ -117,7 +117,8 @@ fun TrainAuditNavigation(
         NavHost(
             navController = navController,
             startDestination = RoutesNav.Login.name,
-            modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(innerPadding)
+            // FIXME: Delete commented scroll state at this point, better to use inside the screen.
+            modifier = modifier.fillMaxSize().padding(innerPadding)//.verticalScroll(rememberScrollState())
         ) {
             composable(route = RoutesNav.Login.name) {
                 LoginScreen(
