@@ -41,13 +41,13 @@ fun BoxScope.EnvironmentLabel(
     // Do not show any label in production
     if (env == "prod") return
 
-    val text = if (env == "staging") "\tTEST" else "\tDEV"
+    val text = if (env == "staging") "TEST" else "DEV"
     val bgColor = MaterialTheme.colorScheme.error.copy(alpha = .7f)
 
     // Square area that "owns" the top-right corner where the ribbon is drawn
     Box(
         modifier = Modifier
-            .size(100.dp)
+            .size(200.dp)
             .align(Alignment.TopEnd)
     ) {
         Box(
@@ -55,7 +55,7 @@ fun BoxScope.EnvironmentLabel(
                 .align(Alignment.Center)
                 .graphicsLayer(
                     rotationZ = 45f,
-                    transformOrigin = TransformOrigin(0.9f, 2.0f)
+                    transformOrigin = TransformOrigin(1.9f, 3.8f)
                 )
                 .clip(RoundedCornerShape(4.dp))
                 .background(bgColor)

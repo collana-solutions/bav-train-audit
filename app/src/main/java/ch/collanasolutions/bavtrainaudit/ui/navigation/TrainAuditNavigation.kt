@@ -1,36 +1,32 @@
 package ch.collanasolutions.bavtrainaudit.ui.navigation
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import ch.collanasolutions.bavtrainaudit.R
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.compose.runtime.setValue
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ch.collanasolutions.bavtrainaudit.BuildConfig
+import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.common.EnvironmentLabel
 import ch.collanasolutions.bavtrainaudit.ui.screens.TrainsOverview.TrainsOverview
 import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
-import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen2
 import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen3
 import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
@@ -62,7 +58,7 @@ enum class RoutesNav(
  */
 @Composable
 fun TrainAuditNavigation(
-    viewModel: MainViewModel  = koinInject(),
+    viewModel: MainViewModel = koinInject(),
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
@@ -86,107 +82,111 @@ fun TrainAuditNavigation(
         mutableStateOf(0)
     }
 
-    Scaffold(
-        topBar = {
-            Column(modifier = Modifier.fillMaxWidth().padding(top = 30.dp)) {
-                if (currentScreen.hasAppBar) {
-                    CustomTabs(
-                        tabs = tabs,
-                        selectedTabIndex = selectedTabIndex,
-                        onTabClick = { index ->
-                            selectedTabIndex = index
-                            val route = when (index) {
-                                0 -> RoutesNav.TrainsOverview.name
-                                1 -> RoutesNav.Import3.name
-                                else -> RoutesNav.TrainsOverview.name
-                            }
-                            navController.navigate(route) {
-                                // Pop up to the start destination and save state
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    if (currentScreen.hasAppBar) {
+                        CustomTabs(
+                            modifier = Modifier.padding(top = 30.dp),
+                            tabs = tabs,
+                            selectedTabIndex = selectedTabIndex,
+                            onTabClick = { index ->
+                                selectedTabIndex = index
+                                val route = when (index) {
+                                    0 -> RoutesNav.TrainsOverview.name
+                                    1 -> RoutesNav.Import3.name
+                                    else -> RoutesNav.TrainsOverview.name
                                 }
-                                // Avoid multiple copies of the same destination
-                                launchSingleTop = true
-                                // Restore state when reselecting a previously selected item
-                                restoreState = true
-                            }
-                        },
-                        onLogoutClick = { navController.popBackStack() } //navController.navigate(RoutesNav.Login.name) { popUpTo(navController.graph.id) { inclusive = true } }
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                                navController.navigate(route) {
+                                    // Pop up to the start destination and save state
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    // Avoid multiple copies of the same destination
+                                    launchSingleTop = true
+                                    // Restore state when reselecting a previously selected item
+                                    restoreState = true
+                                }
+                            },
+                            onLogoutClick = { navController.popBackStack() } //navController.navigate(RoutesNav.Login.name) { popUpTo(navController.graph.id) { inclusive = true } }
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                    }
+                    if (currentScreen.hasAppBar) {
+                        CustomAppBar(
+                            uiState = uiState,
+                            currentScreen = currentScreen,
+                            canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
+                            navigateUp = { navController.navigateUp() },
+                            logOutClicked = { navController.popBackStack() },
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                    }
                 }
-                if (currentScreen.hasAppBar) {
-                    CustomAppBar(
-                        uiState = uiState,
-                        currentScreen = currentScreen,
-                        canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
-                        navigateUp = { navController.navigateUp() },
-                        logOutClicked = { navController.popBackStack() },
+            },
+            modifier = Modifier.fillMaxSize()
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = RoutesNav.Login.name,
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                composable(route = RoutesNav.Login.name) {
+                    LoginScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route)
+                        }
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                 }
-            }
-        },
-        modifier = Modifier.fillMaxSize()
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = RoutesNav.Login.name,
-            modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(innerPadding)
-        ) {
-            composable(route = RoutesNav.Login.name) {
-                LoginScreen(
-                    onNavigate = { route ->
-                        navController.navigate(route)
-                    }
-                )
-            }
 
-            composable(route = RoutesNav.Home.name) {
-                HomeScreen(
-                    onNavigate = { route ->
-                        navController.navigate(route)
-                    }
-                )
-            }
+                composable(route = RoutesNav.Home.name) {
+                    HomeScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route)
+                        }
+                    )
+                }
 
-            composable(route = RoutesNav.TrainsOverview.name) {
-                TrainsOverview(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
-                )
-/*
-                ImportScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
-                )
-*/
-            }
+                composable(route = RoutesNav.TrainsOverview.name) {
+                    TrainsOverview(
+                        onNavigateBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                    /*
+                                    ImportScreen(
+                                        onNavigateBack = {
+                                            navController.popBackStack()
+                                        }
+                                    )
+                    */
+                }
 
-            composable(route = RoutesNav.Import2.name) {
-                ImportScreen2(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
-                )
+                composable(route = RoutesNav.Import2.name) {
+                    ImportScreen2(
+                        onNavigateBack = {
+                            navController.popBackStack()
+                        }
+                    )
+
+                }
+
+                composable(route = RoutesNav.Import3.name) {
+                    ImportScreen3(
+                        onNavigateBack = {
+                            navController.popBackStack()
+                        }
+                    )
+
+                }
 
             }
-
-            composable(route = RoutesNav.Import3.name) {
-                ImportScreen3(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
-                )
-
-            }
-
         }
+        EnvironmentLabel(label = BuildConfig.FLAVOR)
     }
-    //val navController = rememberNavController()
-
 }
 
 
