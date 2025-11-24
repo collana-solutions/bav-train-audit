@@ -52,8 +52,8 @@ private const val VALID_PASSWORD = "pass"
 fun LoginScreen(
     onNavigate: (String) -> Unit = {}
 ) {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("user") }
+    var password by remember { mutableStateOf("pass") }
     var showError by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
 

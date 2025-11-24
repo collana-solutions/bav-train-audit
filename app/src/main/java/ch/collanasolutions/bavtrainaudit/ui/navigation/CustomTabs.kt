@@ -14,12 +14,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,10 +41,11 @@ fun CustomTabs(
     tabs: List<TabItem>,
     selectedTabIndex: Int,
     onTabClick: (Int) -> Unit,
+    onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer)
     ) {
         // Logo on the left
         Image(
@@ -57,12 +61,15 @@ fun CustomTabs(
             selectedTabIndex = selectedTabIndex,
             modifier = Modifier
                 .width((tabs.size * 120).dp)
-                .align(Alignment.Center)
+                .align(Alignment.Center),
+            containerColor = Color.White,
+            contentColor = MaterialTheme.colorScheme.primary
         ) {
             tabs.forEachIndexed { index, tabItem ->
                 Tab(
                     selected = selectedTabIndex == index,
                     onClick = { onTabClick(index) },
+                    modifier = Modifier.background(Color.White),
                     icon = {
                         Icon(
                             painter = painterResource(id = tabItem.iconResId),
@@ -82,7 +89,7 @@ fun CustomTabs(
             }
         }
 
-        IconButton(onClick = { }, modifier = Modifier.padding(end = 10.dp).align(Alignment.CenterEnd)) {
+        IconButton(onClick = onLogoutClick, modifier = Modifier.padding(end = 10.dp).align(Alignment.CenterEnd)) {
             Icon(
                 painter = painterResource(id = R.drawable.material_symbols_light_logout_rounded),
                 tint = MaterialTheme.colorScheme.primary,
