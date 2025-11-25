@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.import
+package ch.collanasolutions.bavtrainaudit.ui.screens.imports
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult

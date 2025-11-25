@@ -25,10 +25,11 @@ import androidx.navigation.compose.rememberNavController
 import ch.collanasolutions.bavtrainaudit.BuildConfig
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.EnvironmentLabel
-import ch.collanasolutions.bavtrainaudit.ui.screens.TrainsOverview.TrainsOverview
+import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverview
 import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
-import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen2
-import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportScreen3
+import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen2
+import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen3
+import ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import org.koin.compose.koinInject
@@ -47,6 +48,7 @@ enum class RoutesNav(
     Import3(title = "Import", true),
     TrainsOverview(title = "Trains overview", true),
     TrainDetail(title = "Train detail", true),
+    TrainInfo(title = "Train Information", hasAppBar = true),
     // Add more routes as needed
     // const val INSPECTION = "inspection"
     // const val WAGON_LIST = "wagon_list"
@@ -177,6 +179,15 @@ fun TrainAuditNavigation(
                 composable(route = RoutesNav.Import3.name) {
                     ImportScreen3(
                         onNavigateBack = {
+                            navController.popBackStack()
+                        }
+                    )
+
+                }
+
+                composable(route = RoutesNav.TrainInfo.name) {
+                    TrainInfoScreen (
+                        onNavigate = {
                             navController.popBackStack()
                         }
                     )

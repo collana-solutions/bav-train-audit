@@ -1,6 +1,7 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.import
+package ch.collanasolutions.bavtrainaudit.ui.screens.imports
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -16,6 +17,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -150,7 +153,7 @@ fun ImportFileCard(
             val fileName = context.contentResolver.query(
                 selectedUri, null, null, null, null
             )?.use { cursor ->
-                val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                 cursor.moveToFirst()
                 cursor.getString(nameIndex)
             } ?: ""
@@ -192,9 +195,9 @@ fun ImportFileCard(
             ),
             border = ButtonDefaults.outlinedButtonBorder.copy(
                 width = 1.dp,
-                brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.error)
+                brush = SolidColor(MaterialTheme.colorScheme.error)
             ),
-            shape = androidx.compose.ui.graphics.RectangleShape
+            shape = RectangleShape
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

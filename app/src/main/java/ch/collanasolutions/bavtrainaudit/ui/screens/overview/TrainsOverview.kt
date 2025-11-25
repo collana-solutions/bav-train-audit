@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.TrainsOverview
+package ch.collanasolutions.bavtrainaudit.ui.screens.overview
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

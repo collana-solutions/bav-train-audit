@@ -1,6 +1,6 @@
 package ch.collanasolutions.bavtrainaudit.di
 
-import ch.collanasolutions.bavtrainaudit.ui.screens.import.ImportViewModel
+import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportViewModel
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
