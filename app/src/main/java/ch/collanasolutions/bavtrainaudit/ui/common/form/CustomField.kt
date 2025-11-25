@@ -115,6 +115,7 @@ fun <T> CustomField(
                         if (field.isPassword) PasswordVisualTransformation()
                         else VisualTransformation.None,
                     singleLine = field.singleLine,
+                    minLines = if (field.singleLine) 1 else 5,
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = {
                         if (field.showError) {
@@ -391,8 +392,8 @@ private fun CustomFieldPreview() {
                         key = "name",
                         label = "Name",
                         value = nameValue,
-                        enabled = true,
-                        required = true,
+                        enabled = false,
+                        required = false,
                         showError = showErrors,
                         maxWidth = 220.dp,
                     ),
@@ -421,7 +422,6 @@ private fun CustomFieldPreview() {
                         key = "salary",
                         label = "Monthly salary",
                         value = salaryValue,
-                        required = true,
                         showError = showErrors,
                     ),
                     onValueChange = { salaryValue = it },
@@ -440,7 +440,7 @@ private fun CustomFieldPreview() {
                         key = "country",
                         label = "Country",
                         value = countryValue,
-                        required = true,
+                        required = false,
                         showError = showErrors,
                         options = countries,
                         maxWidth = 250.dp,
@@ -454,7 +454,6 @@ private fun CustomFieldPreview() {
                         key = "countrySearch",
                         label = "Country (searchable)",
                         value = countrySearchValue,
-                        required = true,
                         showError = showErrors,
                         options = countries,
                         maxWidth = 250.dp,
@@ -468,9 +467,7 @@ private fun CustomFieldPreview() {
                         key = "time",
                         label = "Time",
                         value = timeValue,
-                        required = true,
                         showError = showErrors,
-                        maxWidth = 220.dp,
                     ),
                     onValueChange = { timeValue = it },
                 )

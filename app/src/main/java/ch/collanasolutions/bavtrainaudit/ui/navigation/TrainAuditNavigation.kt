@@ -131,7 +131,7 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.TrainsOverview.name,
+                startDestination = RoutesNav.TrainInfo.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
