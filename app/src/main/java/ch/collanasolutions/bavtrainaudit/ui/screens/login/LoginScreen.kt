@@ -16,8 +16,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,13 +30,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.LoadingOverlay
 import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
+import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
+import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import kotlinx.coroutines.delay
@@ -60,30 +59,6 @@ fun LoginScreen(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-
-    // Border colors for text fields - TODO: We should create our CustomField for the whole app
-    val defaultBorderColor = MaterialTheme.colorScheme.outline
-    val errorBorderColor = MaterialTheme.colorScheme.error
-
-    val currentBorderColor = when {
-        showError -> errorBorderColor
-        else -> defaultBorderColor
-    }
-
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        disabledTextColor = Color.Black.copy(alpha = 0.6f),
-        focusedTextColor = Color.Black,
-        focusedLabelColor = Color.Black,
-        focusedContainerColor = Color.Transparent,
-        unfocusedContainerColor = Color.Transparent,
-        disabledContainerColor = Color.Transparent,
-        errorContainerColor = Color.Transparent,
-        cursorColor = Color.Black,
-        focusedBorderColor = currentBorderColor,
-        unfocusedBorderColor = currentBorderColor,
-        disabledBorderColor = currentBorderColor,
-        errorBorderColor = errorBorderColor,
-    )
 
     /**
     Check user credentials while showing LoadingOverlay (3s)
@@ -146,32 +121,39 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(32.dp))
 
                     // User Input
-                    OutlinedTextField(
-                        value = username,
+                    CustomField(
+                        field = FormField.Text(
+                            key = "username",
+                            label = "Username",
+                            value = username,
+                            enabled = true,
+                            required = true,
+                            showError = showError,
+                            maxWidth = 400.dp,
+                        ),
                         onValueChange = { username = it },
-                        label = { Text("Username") },
-                        singleLine = true,
-                        isError = showError,
-                        colors = textFieldColors,
-                        modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) })
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                        ),
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Password Input
-                    OutlinedTextField(
-                        value = password,
+                    CustomField(
+                        field = FormField.Text(
+                            key = "password",
+                            label = "Password",
+                            value = password,
+                            isPassword = true,
+                            enabled = true,
+                            required = true,
+                            showError = showError,
+                            maxWidth = 400.dp,
+                        ),
                         onValueChange = { password = it },
-                        label = { Text("Password") },
-                        singleLine = true,
-                        isError = showError,
-                        visualTransformation = PasswordVisualTransformation(),
-                        colors = textFieldColors,
-                        modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { authenticate() })
+
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 

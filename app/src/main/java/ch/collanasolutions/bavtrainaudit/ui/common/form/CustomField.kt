@@ -6,41 +6,68 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 /**
  * Single entry point to render any [FormField] type as a Material3 component.
- * - [FormField.Text] Simple String input, single or multi line.
- * - [FormField.IntNumber] Uses text + parsing with strict digit rules for integer
- * - [FormField.FloatNumber] Uses text + parsing + intermediates with strict digit rules for float
- * - [FormField.BooleanField] Switch toggle with a label
- * - [FormField.Select] Dropdown provided with a list that can be null
+ * - [FormField.Text]        Simple String input, single or multi line.
+ * - [FormField.IntNumber]   Integer with strict digit parsing.
+ * - [FormField.FloatNumber] Float with strict digit parsing and intermediate states ("4,").
+ * - [FormField.Select]      Dropdown provided with a list that can be null.
+ *
+ * Design:
+ * - Labels for text/number fields are rendered as a fixed text **above** the field
+ *   (no floating label inside the outline).
+ * - Labels and helper/error text use `bodyLarge` to match the Select style.
+ *
+ * Keyboard:
+ * - By default, text/number fields use `ImeAction.Next` and move focus down on Next.
+ * - You can override this with [keyboardOptions] and/or [keyboardActions].
  */
 @Composable
 fun <T> CustomField(
     field: FormField<T>,
     onValueChange: (T) -> Unit,
     modifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions? = null,
+    keyboardActions: KeyboardActions? = null,
 ) {
+    // Common style/value definitions for all branches
+    val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+    val helperTextStyle = MaterialTheme.typography.bodyLarge
+    val normalLabelColor = MaterialTheme.colorScheme.onSurface
+    val disabledLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    val errorLabelColor = MaterialTheme.colorScheme.error
+
+    val focusManager = LocalFocusManager.current
+    val defaultKeyboardActions = KeyboardActions(
+        onNext = { focusManager.moveFocus(FocusDirection.Down) },
+    )
+    val resolvedKeyboardActions = keyboardActions ?: defaultKeyboardActions
+
     when (field) {
 
         is FormField.Text -> {
@@ -48,24 +75,66 @@ fun <T> CustomField(
             val requiredError = field.required && field.value.isBlank()
             val isError = field.showError && (error != null || requiredError)
 
-            OutlinedTextField(
-                value = field.value,
-                onValueChange = { onValueChange(it as T) },
-                label = { Text(field.label) },
-                isError = isError,
-                enabled = field.enabled,
-                singleLine = field.singleLine,
+            val labelColor = when {
+                isError -> errorLabelColor
+                !field.enabled -> disabledLabelColor
+                else -> normalLabelColor
+            }
+
+            // If caller didn't provide keyboardOptions, we set imeAction = Next by default.
+            val baseOptions = keyboardOptions ?: KeyboardOptions.Default
+            val effectiveKeyboardOptions = if (keyboardOptions == null) {
+                baseOptions.copy(
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Next,
+                )
+            } else {
+                baseOptions.copy(
+                    keyboardType = KeyboardType.Text,
+                )
+            }
+
+            Column(
                 modifier = modifier.widthIn(max = field.maxWidth),
-                supportingText = {
-                    if (field.showError) {
-                        when {
-                            error != null -> Text(error)
-                            requiredError -> Text("Required")
+            ) {
+                Text(
+                    text = field.label,
+                    color = labelColor,
+                    style = labelTextStyle,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+
+                OutlinedTextField(
+                    value = field.value,
+                    onValueChange = { onValueChange(it as T) },
+                    isError = isError,
+                    enabled = field.enabled,
+                    visualTransformation =
+                        if (field.isPassword) PasswordVisualTransformation()
+                        else VisualTransformation.None,
+                    singleLine = field.singleLine,
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = {
+                        if (field.showError) {
+                            when {
+                                error != null -> Text(
+                                    text = error,
+                                    style = helperTextStyle,
+                                )
+
+                                requiredError -> Text(
+                                    text = "Required",
+                                    style = helperTextStyle,
+                                )
+                            }
+                        } else {
+                            Text(" ", style = helperTextStyle)
                         }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-            )
+                    },
+                    keyboardOptions = effectiveKeyboardOptions,
+                    keyboardActions = resolvedKeyboardActions,
+                )
+            }
         }
 
         is FormField.IntNumber -> {
@@ -74,38 +143,77 @@ fun <T> CustomField(
             val requiredError = field.required && field.value == null
             val isError = field.showError && (error != null || requiredError)
 
-            OutlinedTextField(
-                value = text,
-                onValueChange = { newText ->
-                    // Allow empty → null
-                    if (newText.isBlank()) {
-                        onValueChange(null as T)
-                        return@OutlinedTextField
-                    }
+            val labelColor = when {
+                isError -> errorLabelColor
+                !field.enabled -> disabledLabelColor
+                else -> normalLabelColor
+            }
 
-                    // Only digits allowed; ignore invalid characters.
-                    val isValidIntText = newText.all { it.isDigit() }
-                    if (!isValidIntText) return@OutlinedTextField
+            val baseOptions = keyboardOptions ?: KeyboardOptions.Default
+            val effectiveKeyboardOptions = if (keyboardOptions == null) {
+                baseOptions.copy(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next,
+                )
+            } else {
+                baseOptions.copy(
+                    keyboardType = KeyboardType.Number,
+                )
+            }
 
-                    val intValue = newText.toIntOrNull()
-                    if (intValue != null) {
-                        onValueChange(intValue as T)
-                    }
-                },
-                label = { Text(field.label) },
-                isError = isError,
-                enabled = field.enabled,
+            Column(
                 modifier = modifier.widthIn(max = field.maxWidth),
-                supportingText = {
-                    if (field.showError) {
-                        when {
-                            error != null -> Text(error)
-                            requiredError -> Text("Required")
+            ) {
+                Text(
+                    text = field.label,
+                    color = labelColor,
+                    style = labelTextStyle,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { newText ->
+                        // Allow empty → null
+                        if (newText.isBlank()) {
+                            onValueChange(null as T)
+                            return@OutlinedTextField
                         }
-                    } else Text(" ")
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+
+                        // Only digits allowed; ignore invalid characters.
+                        val isValidIntText = newText.all { it.isDigit() }
+                        if (!isValidIntText) return@OutlinedTextField
+
+                        val intValue = newText.toIntOrNull()
+                        if (intValue != null) {
+                            onValueChange(intValue as T)
+                        }
+                    },
+                    isError = isError,
+                    enabled = field.enabled,
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = {
+                        if (field.showError) {
+                            when {
+                                error != null -> Text(
+                                    text = error,
+                                    style = helperTextStyle,
+                                )
+
+                                requiredError -> Text(
+                                    text = "Required",
+                                    style = helperTextStyle,
+                                )
+                            }
+                        } else {
+                            // Keep consistent height when there is no error
+                            Text(" ", style = helperTextStyle)
+                        }
+                    },
+                    keyboardOptions = effectiveKeyboardOptions,
+                    keyboardActions = resolvedKeyboardActions,
+                )
+            }
         }
 
         is FormField.FloatNumber -> {
@@ -125,97 +233,94 @@ fun <T> CustomField(
             val isError =
                 field.showError && (error != null || requiredError || isIntermediateInvalid)
 
-            OutlinedTextField(
-                value = text,
-                onValueChange = { newText ->
-                    if (newText.isBlank()) {
-                        text = ""
-                        onValueChange(null as T)
-                        return@OutlinedTextField
-                    }
-
-                    // Only digits and decimal separators allowed.
-                    val isPotentialFloat = newText.all { ch ->
-                        ch.isDigit() || ch == '.' || ch == ','
-                    }
-                    if (!isPotentialFloat) return@OutlinedTextField
-
-                    // Keep visible text as typed ("4,", "4.5", etc.).
-                    text = newText
-
-                    val normalized = newText.replace(',', '.')
-                    val floatValue = normalized.toFloatOrNull()
-
-                    // If parse fails or last char is not a digit ("4," / "4."), value is null.
-                    if (floatValue == null || !normalized.last().isDigit()) {
-                        onValueChange(null as T)
-                    } else {
-                        onValueChange(floatValue as T)
-                    }
-                },
-                label = { Text(field.label) },
-                isError = isError,
-                enabled = field.enabled,
-                modifier = modifier.widthIn(max = field.maxWidth),
-                supportingText = {
-                    if (field.showError) {
-                        when {
-                            error != null -> Text(error)
-                            isIntermediateInvalid -> Text("Invalid number format")
-                            requiredError -> Text("Required")
-                        }
-                    }else Text(" ")
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
-        }
-
-        is FormField.BooleanField -> {
-            val error = field.error
-            // Simple rule: required boolean must be true.
-            val requiredError = field.required && !field.value
-            val isError = field.showError && (error != null || requiredError)
-
             val labelColor = when {
-                isError -> MaterialTheme.colorScheme.error
-                !field.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                else -> MaterialTheme.colorScheme.onSurface
+                isError -> errorLabelColor
+                !field.enabled -> disabledLabelColor
+                else -> normalLabelColor
             }
 
-            Row(
-                modifier = modifier
-                    .widthIn(max = field.maxWidth)
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            val baseOptions = keyboardOptions ?: KeyboardOptions.Default
+            val effectiveKeyboardOptions = if (keyboardOptions == null) {
+                baseOptions.copy(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next,
+                )
+            } else {
+                baseOptions.copy(
+                    keyboardType = KeyboardType.Number,
+                )
+            }
+
+            Column(
+                modifier = modifier.widthIn(max = field.maxWidth),
             ) {
                 Text(
                     text = field.label,
-                    modifier = Modifier.weight(1f),
                     color = labelColor,
+                    style = labelTextStyle,
+                    modifier = Modifier.padding(bottom = 4.dp),
                 )
-                Switch(
-                    checked = field.value,
+
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { newText ->
+                        if (newText.isBlank()) {
+                            text = ""
+                            onValueChange(null as T)
+                            return@OutlinedTextField
+                        }
+
+                        // Only digits and decimal separators allowed.
+                        val isPotentialFloat = newText.all { ch ->
+                            ch.isDigit() || ch == '.' || ch == ','
+                        }
+                        if (!isPotentialFloat) return@OutlinedTextField
+
+                        // Keep visible text as typed ("4,", "4.5", etc.).
+                        text = newText
+
+                        val normalized = newText.replace(',', '.')
+                        val floatValue = normalized.toFloatOrNull()
+
+                        // If parse fails or last char is not a digit ("4," / "4."), value is null.
+                        if (floatValue == null || !normalized.last().isDigit()) {
+                            onValueChange(null as T)
+                        } else {
+                            onValueChange(floatValue as T)
+                        }
+                    },
+                    isError = isError,
                     enabled = field.enabled,
-                    onCheckedChange = { checked -> onValueChange(checked as T) },
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = {
+                        if (field.showError) {
+                            when {
+                                error != null -> Text(
+                                    text = error,
+                                    style = helperTextStyle,
+                                )
+
+                                isIntermediateInvalid -> Text(
+                                    text = "Invalid number format",
+                                    style = helperTextStyle,
+                                )
+
+                                requiredError -> Text(
+                                    text = "Required",
+                                    style = helperTextStyle,
+                                )
+                            }
+                        } else {
+                            // Keep consistent height when there is no error
+                            Text(" ", style = helperTextStyle)
+                        }
+                    },
+                    keyboardOptions = effectiveKeyboardOptions,
+                    keyboardActions = resolvedKeyboardActions,
                 )
-            }
-
-            if (field.showError) {
-                when {
-                    error != null -> Text(
-                        text = error,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-
-                    requiredError -> Text(
-                        text = "Required",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
             }
         }
+
 
         is FormField.Select<*> -> {
             SelectFieldRenderer.Render(
@@ -229,8 +334,9 @@ fun <T> CustomField(
 
 /**
  * Preview with:
- * - All supported field types: Text, IntNumber, FloatNumber, BooleanField and Select.
+ * - All supported field types: Text, IntNumber, FloatNumber, Select.
  * - A [FlowRow] to demonstrate `maxWidth` and wrap behaviour.
+ * - Keyboard navigation: Next from Name → Age → Salary, Done on Salary.
  * - A validation button that toggles `showError` and performs simple checks.
  *
  * This preview is only for visual/debug use and should not be referenced from production code.
@@ -243,7 +349,6 @@ private fun CustomFieldPreview() {
         var nameValue by remember { mutableStateOf("John Doe") }
         var ageValue by remember { mutableStateOf<Int?>(null) }
         var salaryValue by remember { mutableStateOf<Float?>(2500.5f) }
-        var subscribedValue by remember { mutableStateOf(true) }
         var countryValue by remember { mutableStateOf<String?>(null) }
         var countryValue2 by remember { mutableStateOf<String?>("Switzerland") }
 
@@ -251,6 +356,7 @@ private fun CustomFieldPreview() {
         var isValid by remember { mutableStateOf<Boolean?>(null) }
 
         val countries = listOf("", "Switzerland", "Germany", "France", "Italy")
+        val focusManager = LocalFocusManager.current
 
         Column(
             modifier = Modifier
@@ -262,19 +368,24 @@ private fun CustomFieldPreview() {
                 maxItemsInEachRow = 3,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Name → on Next focus goes to "Age"
                 CustomField(
                     field = FormField.Text(
                         key = "name",
                         label = "Name",
                         value = nameValue,
-                        enabled = false,
+                        enabled = true,
                         required = true,
                         showError = showErrors,
                         maxWidth = 220.dp,
                     ),
                     onValueChange = { nameValue = it },
+                    keyboardActions = KeyboardActions(
+                        onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                    ),
                 )
 
+                // Age → on Next focus goes to "Monthly salary"
                 CustomField(
                     field = FormField.IntNumber(
                         key = "age",
@@ -284,8 +395,12 @@ private fun CustomFieldPreview() {
                         showError = showErrors,
                     ),
                     onValueChange = { ageValue = it },
+                    keyboardActions = KeyboardActions(
+                        onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                    ),
                 )
 
+                // Salary → Done clears focus
                 CustomField(
                     field = FormField.FloatNumber(
                         key = "salary",
@@ -295,21 +410,11 @@ private fun CustomFieldPreview() {
                         showError = showErrors,
                     ),
                     onValueChange = { salaryValue = it },
+                    keyboardActions = KeyboardActions(
+                        onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                    ),
                 )
             }
-
-            CustomField(
-                field = FormField.BooleanField(
-                    key = "subscribed",
-                    label = "Receive newsletter (disabled)",
-                    value = subscribedValue,
-                    required = false,
-                    showError = showErrors,
-                    enabled = false,
-                    maxWidth = 300.dp,
-                ),
-                onValueChange = { subscribedValue = it },
-            )
 
             FlowRow(
                 maxItemsInEachRow = 3,

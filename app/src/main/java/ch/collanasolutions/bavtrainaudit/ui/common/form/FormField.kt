@@ -45,6 +45,7 @@ sealed class FormField<T>(
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
         val singleLine: Boolean = true,
+        val isPassword: Boolean = false,
     ) : FormField<String>(key, label, value, error, required, showError, enabled, maxWidth)
 
     /**
@@ -80,23 +81,6 @@ sealed class FormField<T>(
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
     ) : FormField<Float?>(key, label, value, error, required, showError, enabled, maxWidth)
-
-    /**
-     * Boolean toggle field.
-     *
-     * Typical uses: flags like "Is active", "Receive newsletter", etc.
-     * [value] is always non-null.
-     */
-    data class BooleanField(
-        override val key: String,
-        override val label: String,
-        override val value: Boolean,
-        override val error: String? = null,
-        override val required: Boolean = false,
-        override val showError: Boolean = false,
-        override val enabled: Boolean = true,
-        override val maxWidth: Dp = 150.dp,
-    ) : FormField<Boolean>(key, label, value, error, required, showError, enabled, maxWidth)
 
     /**
      * Generic select / dropdown field.
