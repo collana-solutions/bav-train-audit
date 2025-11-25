@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
@@ -26,6 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
@@ -47,7 +52,7 @@ fun TrainInfoScreen(
     // Controls if validation errors should be shown
     var showErrors by remember { mutableStateOf(false) }
 
-    // --- Static option lists (dummy data for now) ---
+    // Static option lists (dummy data for now)
     val stationOptions = listOf(
         "Zurich HB",
         "Bern",
@@ -78,7 +83,7 @@ fun TrainInfoScreen(
         "Auditor 3",
     )
 
-    // --- State for all fields ---
+    // State for all fields
 
     // Row 1
     var trainNumber by remember { mutableStateOf<Int?>(null) }
@@ -112,26 +117,33 @@ fun TrainInfoScreen(
     var measure by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
+    val focusManager = LocalFocusManager.current
 
     val horizonalSpacing = 50.dp
     val verticalSpacing = 12.dp
 
     fun onConfirmButtonClick() {
         showErrors = !showErrors
-        // TODO
+        // TODO: handle final confirm action
     }
 
     fun onEditButtonClick() {
         isFormEnabled = !isFormEnabled
-        // TODO
+        // TODO: handle edit mode
     }
 
+    // Common keyboard actions: Next moves to the next focusable field
+    val nextKeyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+    val nextKeyboardActions = KeyboardActions(
+        onNext = { focusManager.moveFocus(FocusDirection.Next) },
+    )
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
         Row(
-            horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = { onEditButtonClick() }) {
                 Icon(
@@ -166,6 +178,8 @@ fun TrainInfoScreen(
                         maxWidth = 200.dp,
                     ),
                     onValueChange = { trainNumber = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Train Date (Text, prefilled with today, read-only)
@@ -179,6 +193,7 @@ fun TrainInfoScreen(
                         maxWidth = 200.dp,
                     ),
                     onValueChange = { trainDate = it },
+                    // No keyboard navigation needed for disabled field
                 )
 
                 // Start Time (Time)
@@ -191,6 +206,8 @@ fun TrainInfoScreen(
                         enabled = isFormEnabled,
                     ),
                     onValueChange = { startTime = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // End Time (Time)
@@ -203,6 +220,8 @@ fun TrainInfoScreen(
                         enabled = isFormEnabled,
                     ),
                     onValueChange = { endTime = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Train ID (Text)
@@ -216,6 +235,8 @@ fun TrainInfoScreen(
                         maxWidth = 300.dp,
                     ),
                     onValueChange = { trainId = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
             }
 
@@ -238,6 +259,8 @@ fun TrainInfoScreen(
                         optionLabel = { it },
                     ),
                     onValueChange = { trainControlStation = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Total Wagons (Int)
@@ -251,6 +274,8 @@ fun TrainInfoScreen(
                         maxWidth = 140.dp,
                     ),
                     onValueChange = { totalWagons = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Wagon RID (Int)
@@ -265,6 +290,8 @@ fun TrainInfoScreen(
                         maxWidth = 140.dp,
                     ),
                     onValueChange = { wagonRid = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Train ID EVU (Searchable EVU IDs)
@@ -281,6 +308,8 @@ fun TrainInfoScreen(
                         optionLabel = { it },
                     ),
                     onValueChange = { trainIdEvu = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
             }
 
@@ -301,6 +330,8 @@ fun TrainInfoScreen(
                         maxWidth = 160.dp,
                     ),
                     onValueChange = { trainDebiCode = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Train Start Station (Searchable Station List)
@@ -316,6 +347,8 @@ fun TrainInfoScreen(
                         optionLabel = { it },
                     ),
                     onValueChange = { trainStartStation = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
 
                 // Train Border One (Searchable Border List)
@@ -332,6 +365,8 @@ fun TrainInfoScreen(
                         optionLabel = { it },
                     ),
                     onValueChange = { trainBorderOne = it },
+                    keyboardOptions = nextKeyboardOptions,
+                    keyboardActions = nextKeyboardActions,
                 )
             }
 
@@ -363,6 +398,8 @@ fun TrainInfoScreen(
                                 optionLabel = { it },
                             ),
                             onValueChange = { trainEndStation = it },
+                            keyboardOptions = nextKeyboardOptions,
+                            keyboardActions = nextKeyboardActions,
                         )
 
                         // Language (Simple Select List)
@@ -378,6 +415,8 @@ fun TrainInfoScreen(
                                 optionLabel = { it },
                             ),
                             onValueChange = { trainLanguage = it },
+                            keyboardOptions = nextKeyboardOptions,
+                            keyboardActions = nextKeyboardActions,
                         )
                     }
 
@@ -400,6 +439,8 @@ fun TrainInfoScreen(
                                 optionLabel = { it },
                             ),
                             onValueChange = { trainIdAuditor = it },
+                            keyboardOptions = nextKeyboardOptions,
+                            keyboardActions = nextKeyboardActions,
                         )
 
                         // Measure (Text)
@@ -413,11 +454,13 @@ fun TrainInfoScreen(
                                 maxWidth = 350.dp,
                             ),
                             onValueChange = { measure = it },
+                            keyboardOptions = nextKeyboardOptions,
+                            keyboardActions = nextKeyboardActions,
                         )
                     }
                 }
 
-                // Right block: Comments (multiline, visually taller column)
+                // Right block: Comments (multiline, last field → Done)
                 CustomField(
                     field = FormField.Text(
                         key = "comments",
@@ -429,12 +472,18 @@ fun TrainInfoScreen(
                         singleLine = false,
                     ),
                     onValueChange = { comments = it },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { focusManager.clearFocus() },
+                    ),
                 )
             }
-
         }
+
+        // Bottom row (non-scrollable): confirm button always visible
         Row(
-            horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Box(
                 modifier = Modifier
@@ -446,7 +495,8 @@ fun TrainInfoScreen(
                     onClick = { onConfirmButtonClick() },
                 ) {
                     Text(
-                        text = "START", style = MaterialTheme.typography.titleMedium
+                        text = "START",
+                        style = MaterialTheme.typography.titleMedium
                     )
                 }
             }
