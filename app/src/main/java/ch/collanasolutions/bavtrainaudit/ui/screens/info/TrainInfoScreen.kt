@@ -381,7 +381,7 @@ fun TrainInfoScreen(
                 ) {
                     // First logical row: End Station + Language
                     FlowRow(
-                        modifier = Modifier.widthIn(max = 600.dp),
+                        modifier = Modifier.widthIn(max = 650.dp),
                         maxItemsInEachRow = 2,
                         horizontalArrangement = Arrangement.spacedBy(horizonalSpacing),
                     ) {
@@ -410,7 +410,7 @@ fun TrainInfoScreen(
                                 value = trainLanguage,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
-                                maxWidth = 100.dp,
+                                maxWidth = 140.dp,
                                 options = languageOptions,
                                 optionLabel = { it },
                             ),
@@ -506,8 +506,8 @@ fun TrainInfoScreen(
 
 @Preview(
     showBackground = true,
-    device = "spec:width=1920dp,height=1200dp,dpi=224",
-    name = "10.1\" 1920x1200"
+    device = "spec:width=1400dp,height=800dp,dpi=300",
+    name = "10.1\""
 )
 @Composable
 private fun TrainInfoScreenPreview() {
