@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -15,17 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 
 /**
- * Internal renderer for [FormField.Select].
- *
+ * Internal renderer for [FormField.Select] and [FormField.SearchableSelect].
  * - Used only from [CustomField], never directly from screens.
- * - Applies the same design rules as other fields:
- *   fixed label above the control, error handling, enabled/disabled and maxWidth.
+ * - Applies the same design rules as other fields
  */
 internal object SelectFieldRenderer {
+
+    // ---------- Simple SELECT (no search) ----------
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
@@ -99,7 +103,7 @@ internal object SelectFieldRenderer {
                             }
                         } else {
                             // Reserve space even when there's no error
-                            Text(" ",  style = MaterialTheme.typography.bodyLarge)
+                            Text(" ", style = MaterialTheme.typography.bodyLarge)
                         }
                     },
                 )
@@ -116,6 +120,130 @@ internal object SelectFieldRenderer {
                                 onClick = {
                                     expanded.value = false
                                     onValueChange(option)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------- SEARCHABLE SELECT (with text query) ----------
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun <TOption> RenderSearchable(
+        field: FormField.SearchableSelect<TOption>,
+        onValueChange: (TOption?) -> Unit,
+        modifier: Modifier = Modifier,
+    ) {
+        val expanded = remember { mutableStateOf(false) }
+        val keyboardController = LocalSoftwareKeyboardController.current
+
+        val missingDataError = "Missing import data for this field"
+
+        val hasOptions = !field.options.isNullOrEmpty()
+        val baseError = when {
+            !hasOptions -> missingDataError
+            field.error != null -> field.error
+            field.required && field.value == null -> "Required"
+            else -> null
+        }
+        val isError = (field.showError || baseError == missingDataError) && baseError != null
+
+        val labelColor = when {
+            isError -> MaterialTheme.colorScheme.error
+            !field.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            else -> MaterialTheme.colorScheme.onSurface
+        }
+
+        // Local search text: shown in the text field, separate from the selected value.
+        val initialText = field.value?.let(field.optionLabel).orEmpty()
+        val queryState = remember(field.key) { mutableStateOf(initialText) }
+        val query = queryState.value
+
+        val allOptions = field.options.orEmpty()
+        val filteredOptions = if (query.isBlank()) {
+            allOptions
+        } else {
+            allOptions.filter { option ->
+                field.optionLabel(option).contains(query, ignoreCase = true)
+            }
+        }
+
+        Column(
+            modifier = modifier.widthIn(max = field.maxWidth),
+        ) {
+            Text(
+                text = field.label,
+                color = labelColor,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+
+            ExposedDropdownMenuBox(
+                expanded = expanded.value,
+                onExpandedChange = {
+                    if (hasOptions && field.enabled) {
+                        expanded.value = !expanded.value
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { newText ->
+                        if (!field.enabled) return@OutlinedTextField
+                        queryState.value = newText
+                        if (hasOptions) {
+                            expanded.value = true
+                        }
+                    },
+                    isError = isError,
+                    enabled = field.enabled,
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth(),
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded.value)
+                    },
+                    supportingText = {
+                        if (field.showError || baseError == missingDataError) {
+                            baseError?.let {
+                                Text(
+                                    text = it,
+                                    color = if (isError) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                        } else {
+                            Text(" ", style = MaterialTheme.typography.bodyLarge)
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { keyboardController?.hide() },
+                    ),
+                )
+
+                if (hasOptions) {
+                    ExposedDropdownMenu(
+                        expanded = expanded.value,
+                        onDismissRequest = { expanded.value = false },
+                    ) {
+                        filteredOptions.forEach { option ->
+                            DropdownMenuItem(
+                                enabled = field.enabled,
+                                text = { Text(field.optionLabel(option)) },
+                                onClick = {
+                                    queryState.value = field.optionLabel(option)
+                                    expanded.value = false
+                                    onValueChange(option)
+                                    keyboardController?.hide()
                                 },
                             )
                         }

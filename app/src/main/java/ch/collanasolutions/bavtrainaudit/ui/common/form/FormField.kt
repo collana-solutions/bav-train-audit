@@ -2,13 +2,14 @@ package ch.collanasolutions.bavtrainaudit.ui.common.form
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.time.LocalTime
 
 /**
  * Type-safe description of a single form field.
  *
- * This is a UI-agnostic model that [CustomField] and [SelectFieldRenderer] use
+ * This is a UI-agnostic model that [CustomField] and related renderers use
  * to decide:
- * - What control to render (text field, number, switch, select, …).
+ * - What control to render (text field, number, select, time, …).
  * - Which value to show.
  * - Whether to show errors, disable input or limit width.
  *
@@ -105,4 +106,51 @@ sealed class FormField<T>(
         val optionLabel: (TOption) -> String,
         val options: List<TOption>?,
     ) : FormField<TOption?>(key, label, value, error, required, showError, enabled, maxWidth)
+
+    /**
+     * Searchable select / autocomplete field.
+     *
+     * Very similar to [Select], but the UI is expected to render:
+     * - A text input used to filter [options].
+     * - A list of filtered options to pick from.
+     *
+     * Behaviour expectations for the UI layer:
+     * - The search text is *not* the stored [value]; [value] is still the chosen option.
+     * - IME action should always be `Done` and hide the keyboard when pressed.
+     *
+     * [value] is nullable; `null` means "no selection".
+     */
+    data class SearchableSelect<TOption>(
+        override val key: String,
+        override val label: String,
+        override val value: TOption?,
+        override val error: String? = null,
+        override val required: Boolean = false,
+        override val showError: Boolean = false,
+        override val enabled: Boolean = true,
+        override val maxWidth: Dp = 150.dp,
+        val optionLabel: (TOption) -> String,
+        val options: List<TOption>?,
+    ) : FormField<TOption?>(key, label, value, error, required, showError, enabled, maxWidth)
+
+    /**
+     * Simple time field (hours + minutes).
+     *
+     * Intended for UIs that provide a lightweight hour/minute selector,
+     * not a full-screen/system time picker.
+     *
+     * Typical UI behaviour:
+     * - Two small selectors or dropdowns (HH, mm) or a compact custom control.
+     * - [value] is nullable; `null` means "no time selected yet".
+     */
+    data class Time(
+        override val key: String,
+        override val label: String,
+        override val value: LocalTime?,
+        override val error: String? = null,
+        override val required: Boolean = false,
+        override val showError: Boolean = false,
+        override val enabled: Boolean = true,
+        override val maxWidth: Dp = 150.dp,
+    ) : FormField<LocalTime?>(key, label, value, error, required, showError, enabled, maxWidth)
 }

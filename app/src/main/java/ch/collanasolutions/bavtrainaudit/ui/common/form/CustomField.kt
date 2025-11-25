@@ -30,21 +30,23 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import java.time.LocalTime
 
 /**
  * Single entry point to render any [FormField] type as a Material3 component.
- * - [FormField.Text]        Simple String input, single or multi line.
- * - [FormField.IntNumber]   Integer with strict digit parsing.
- * - [FormField.FloatNumber] Float with strict digit parsing and intermediate states ("4,").
- * - [FormField.Select]      Dropdown provided with a list that can be null.
+ * - [FormField.Text]             Simple String input, single or multi line.
+ * - [FormField.IntNumber]        Integer with strict digit parsing.
+ * - [FormField.FloatNumber]      Float with strict digit parsing and intermediate states ("4,").
+ * - [FormField.Select]           Dropdown provided with a list that can be null.
+ * - [FormField.SearchableSelect] Dropdown with search box.
+ * - [FormField.Time]             Simple hours/minutes selector (no system time picker).
  *
  * Design:
  * - Labels for text/number fields are rendered as a fixed text **above** the field
- *   (no floating label inside the outline).
- * - Labels and helper/error text use `bodyLarge` to match the Select style.
+ * - Labels and helper/error text use `bodyLarge` bold to match the Select style.
  *
  * Keyboard:
- * - By default, text/number fields use `ImeAction.Next` and move focus down on Next.
+ * - By default, text/number fields use `ImeAction.Next` and move focus next on Next.
  * - You can override this with [keyboardOptions] and/or [keyboardActions].
  */
 @Composable
@@ -321,11 +323,26 @@ fun <T> CustomField(
             }
         }
 
-
         is FormField.Select<*> -> {
             SelectFieldRenderer.Render(
                 field = field as FormField.Select<Any?>,
                 onValueChange = onValueChange as (Any?) -> Unit,
+                modifier = modifier,
+            )
+        }
+
+        is FormField.SearchableSelect<*> -> {
+            SelectFieldRenderer.RenderSearchable(
+                field = field as FormField.SearchableSelect<Any?>,
+                onValueChange = onValueChange as (Any?) -> Unit,
+                modifier = modifier,
+            )
+        }
+
+        is FormField.Time -> {
+            TimeFieldRenderer.Render(
+                field = field,
+                onValueChange = onValueChange as (LocalTime?) -> Unit,
                 modifier = modifier,
             )
         }
@@ -334,9 +351,9 @@ fun <T> CustomField(
 
 /**
  * Preview with:
- * - All supported field types: Text, IntNumber, FloatNumber, Select.
+ * - All supported field types: Text, IntNumber, FloatNumber, Select, SearchableSelect, Time.
  * - A [FlowRow] to demonstrate `maxWidth` and wrap behaviour.
- * - Keyboard navigation: Next from Name → Age → Salary, Done on Salary.
+ * - Keyboard navigation: Next from Name → Age → Salary.
  * - A validation button that toggles `showError` and performs simple checks.
  *
  * This preview is only for visual/debug use and should not be referenced from production code.
@@ -350,7 +367,8 @@ private fun CustomFieldPreview() {
         var ageValue by remember { mutableStateOf<Int?>(null) }
         var salaryValue by remember { mutableStateOf<Float?>(2500.5f) }
         var countryValue by remember { mutableStateOf<String?>(null) }
-        var countryValue2 by remember { mutableStateOf<String?>("Switzerland") }
+        var countrySearchValue by remember { mutableStateOf<String?>(null) }
+        var timeValue by remember { mutableStateOf<LocalTime?>(LocalTime.of(9, 30)) }
 
         var showErrors by remember { mutableStateOf(false) }
         var isValid by remember { mutableStateOf<Boolean?>(null) }
@@ -368,7 +386,6 @@ private fun CustomFieldPreview() {
                 maxItemsInEachRow = 3,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Name → on Next focus goes to "Age"
                 CustomField(
                     field = FormField.Text(
                         key = "name",
@@ -385,7 +402,6 @@ private fun CustomFieldPreview() {
                     ),
                 )
 
-                // Age → on Next focus goes to "Monthly salary"
                 CustomField(
                     field = FormField.IntNumber(
                         key = "age",
@@ -400,7 +416,6 @@ private fun CustomFieldPreview() {
                     ),
                 )
 
-                // Salary → Done clears focus
                 CustomField(
                     field = FormField.FloatNumber(
                         key = "salary",
@@ -428,41 +443,38 @@ private fun CustomFieldPreview() {
                         required = true,
                         showError = showErrors,
                         options = countries,
-                        maxWidth = 300.dp,
+                        maxWidth = 250.dp,
                         optionLabel = { it },
                     ),
                     onValueChange = { countryValue = it },
                 )
 
                 CustomField(
-                    field = FormField.Select(
-                        key = "country2",
-                        label = "Country (disabled)",
-                        value = countryValue2,
+                    field = FormField.SearchableSelect(
+                        key = "countrySearch",
+                        label = "Country (searchable)",
+                        value = countrySearchValue,
                         required = true,
-                        enabled = false,
                         showError = showErrors,
                         options = countries,
-                        maxWidth = 300.dp,
+                        maxWidth = 250.dp,
                         optionLabel = { it },
                     ),
-                    onValueChange = { countryValue2 = it },
+                    onValueChange = { countrySearchValue = it },
+                )
+
+                CustomField(
+                    field = FormField.Time(
+                        key = "time",
+                        label = "Time",
+                        value = timeValue,
+                        required = true,
+                        showError = showErrors,
+                        maxWidth = 220.dp,
+                    ),
+                    onValueChange = { timeValue = it },
                 )
             }
-
-            CustomField(
-                field = FormField.Select(
-                    key = "department",
-                    label = "Department (no options loaded)",
-                    value = null,
-                    required = true,
-                    showError = showErrors,
-                    options = null,
-                    maxWidth = 500.dp,
-                    optionLabel = { it },
-                ),
-                onValueChange = {},
-            )
 
             Button(
                 onClick = {
@@ -472,8 +484,9 @@ private fun CustomFieldPreview() {
                     val ageOk = ageValue != null
                     val salaryOk = salaryValue != null
                     val countryOk = !countryValue.isNullOrBlank()
+                    val timeOk = timeValue != null
 
-                    isValid = nameOk && ageOk && salaryOk && countryOk
+                    isValid = nameOk && ageOk && salaryOk && countryOk && timeOk
                 },
                 modifier = Modifier.padding(top = 16.dp),
             ) {
