@@ -117,11 +117,13 @@ fun TrainInfoScreen(
     val verticalSpacing = 12.dp
 
     fun onConfirmButtonClick() {
+        showErrors = !showErrors
         // TODO
     }
 
     fun onEditButtonClick() {
         isFormEnabled = !isFormEnabled
+        // TODO
     }
 
 
