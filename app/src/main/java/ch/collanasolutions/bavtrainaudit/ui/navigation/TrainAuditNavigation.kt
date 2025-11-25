@@ -46,7 +46,7 @@ enum class RoutesNav(
     Import(title = "import", false),
     Import2(title = "import", false),
     Import3(title = "Import", true),
-    TrainsOverview(title = "Trains overview", true),
+    TrainsOverview(title = "Übersicht Züge", true),
     TrainDetail(title = "Train detail", true),
     TrainInfo(title = "Train Information", hasAppBar = true),
     // Add more routes as needed
