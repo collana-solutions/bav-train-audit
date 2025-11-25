@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 data class TabItem(
@@ -48,12 +49,11 @@ fun CustomTabs(
         modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer)
     ) {
         // Logo on the left
-        Image(
-            painter = painterResource(id = R.drawable.logo_rgb_farbig_positiv_copia),
-            contentDescription = null,
+        LogoInfo(
+            maxWidth = 280.dp,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         )
         
         // Centered tabs (in the center of the screen)
