@@ -377,7 +377,7 @@ fun TrainInfoScreen(
             ) {
                 // Left block: End Station + Language + Auditor + Measure
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(verticalSpacing),
+                    verticalArrangement = Arrangement.spacedBy(verticalSpacing - 18.dp),
                 ) {
                     // First logical row: End Station + Language
                     FlowRow(
@@ -470,6 +470,7 @@ fun TrainInfoScreen(
                         enabled = isFormEnabled,
                         maxWidth = 490.dp,
                         singleLine = false,
+                        required = false,
                     ),
                     onValueChange = { comments = it },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -506,8 +507,8 @@ fun TrainInfoScreen(
 
 @Preview(
     showBackground = true,
-    device = "spec:width=1400dp,height=800dp,dpi=300",
-    name = "10.1\""
+    device = "spec:width=1300dp,height=700dp,dpi=300",
+    name = "tablet"
 )
 @Composable
 private fun TrainInfoScreenPreview() {
