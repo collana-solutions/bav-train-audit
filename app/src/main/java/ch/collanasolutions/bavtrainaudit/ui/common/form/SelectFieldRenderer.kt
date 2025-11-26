@@ -1,6 +1,8 @@
 package ch.collanasolutions.bavtrainaudit.ui.common.form
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -10,6 +12,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,7 +25,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
 
 /**
@@ -60,6 +66,13 @@ internal object SelectFieldRenderer {
             else -> MaterialTheme.colorScheme.onSurface
         }
 
+        val optionTextStyle = MaterialTheme.typography.bodyLarge.copy(
+            textIndent = TextIndent(
+                firstLine = 0.sp,
+                restLine = 50.sp,
+            ),
+        )
+
         Column(
             modifier = modifier.widthIn(max = field.maxWidth),
         ) {
@@ -77,7 +90,9 @@ internal object SelectFieldRenderer {
                         expanded.value = !expanded.value
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.onPrimary),
             ) {
                 OutlinedTextField(
                     readOnly = true,
@@ -112,15 +127,30 @@ internal object SelectFieldRenderer {
                     ExposedDropdownMenu(
                         expanded = expanded.value,
                         onDismissRequest = { expanded.value = false },
+                        modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
                     ) {
-                        field.options!!.forEach { option ->
+                        field.options!!.forEachIndexed { index, option ->
+                            if (index > 0) {
+                                HorizontalDivider()
+                            }
                             DropdownMenuItem(
                                 enabled = field.enabled,
-                                text = { Text(field.optionLabel(option)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.onPrimary),
+                                text = {
+                                    Text(
+                                        text = field.optionLabel(option),
+                                        style = optionTextStyle,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
                                 onClick = {
                                     expanded.value = false
                                     onValueChange(option)
                                 },
+                                contentPadding = PaddingValues(12.dp),
                             )
                         }
                     }
@@ -158,12 +188,19 @@ internal object SelectFieldRenderer {
             else -> MaterialTheme.colorScheme.onSurface
         }
 
+        val optionTextStyle = MaterialTheme.typography.bodyLarge.copy(
+            textIndent = TextIndent(
+                firstLine = 0.sp,
+                restLine = 50.sp,
+            ),
+        )
+
         // Local search text
         val initialText = field.value?.let(field.optionLabel).orEmpty()
         val queryState = remember(field.key) { mutableStateOf(initialText) }
         val query = queryState.value
 
-        val allOptions = field.options.orElse(emptyList())
+        val allOptions: List<TOption> = field.options ?: emptyList()
         val filteredOptions = if (query.isBlank()) {
             allOptions
         } else {
@@ -189,7 +226,9 @@ internal object SelectFieldRenderer {
                         expanded.value = !expanded.value
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.onPrimary),
             ) {
                 OutlinedTextField(
                     value = query,
@@ -240,16 +279,28 @@ internal object SelectFieldRenderer {
                     ExposedDropdownMenu(
                         expanded = expanded.value,
                         onDismissRequest = { expanded.value = false },
-                    ) {
-                        filteredOptions.forEach { option ->
+                        modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary),
+
+                        ) {
+                        filteredOptions.forEachIndexed { index, option ->
+                            if (index > 0) {
+                                HorizontalDivider()
+                            }
                             DropdownMenuItem(
                                 enabled = field.enabled,
-                                text = { Text(field.optionLabel(option)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.onPrimary),
+                                text = {
+                                    Text(
+                                        text = field.optionLabel(option),
+                                        style = optionTextStyle,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
                                 onClick = {
-                                    // Return selected option
                                     onValueChange(option)
 
-                                    // Clear search text if requested
                                     queryState.value = if (field.clearOnSelect) {
                                         ""
                                     } else {
@@ -259,6 +310,7 @@ internal object SelectFieldRenderer {
                                     expanded.value = false
                                     keyboardController?.hide()
                                 },
+                                contentPadding = PaddingValues(12.dp),
                             )
                         }
                     }
@@ -266,8 +318,4 @@ internal object SelectFieldRenderer {
             }
         }
     }
-
-    // Small helper to avoid nullable boilerplate
-    private fun <T> List<T>?.orElse(fallback: List<T>): List<T> =
-        this ?: fallback
 }
