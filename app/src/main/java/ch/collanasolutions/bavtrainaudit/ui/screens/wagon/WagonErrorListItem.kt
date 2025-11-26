@@ -1,0 +1,108 @@
+package ch.collanasolutions.bavtrainaudit.ui.screens.wagon
+
+import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
+
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun WagonErrorListItem(
+    entry: WagonErrorEntry,
+    horizontalSpacing: Dp,
+    codeWeight: Float,
+    typeWeight: Float,
+    descriptionWeight: Float,
+    commentsWeight: Float,
+    onLongPressDelete: () -> Unit,
+) {
+    val context = LocalContext.current
+    val textStyle = MaterialTheme.typography.bodyLarge
+    val toastMessage = stringResource(R.string.wagon_error_toast_long_press_to_delete)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = {
+                    // TODO: Configure Toast at project level
+                    Toast
+                        .makeText(context, toastMessage, Toast.LENGTH_SHORT)
+                        .show()
+                },
+                onLongClick = { onLongPressDelete() },
+            )
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
+    ) {
+        Text(
+            text = entry.errorCode.code,
+            style = textStyle,
+            modifier = Modifier.weight(codeWeight),
+        )
+        Text(
+            text = entry.errorCode.type,
+            style = textStyle,
+            modifier = Modifier.weight(typeWeight),
+        )
+        Text(
+            text = entry.errorCode.description,
+            style = textStyle,
+            modifier = Modifier.weight(descriptionWeight),
+        )
+        Text(
+            text = entry.comments,
+            style = textStyle,
+            modifier = Modifier.weight(commentsWeight),
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    widthDp = 1200,
+    heightDp = 60,
+    name = "WagonErrorListItem Preview",
+)
+@Composable
+private fun WagonErrorListItemPreview() {
+    val sampleEntry = WagonErrorEntry(
+        carOwner = "Rail Cargo GmbH",
+        wagonUn = "33/1170",
+        errorCode = WagonErrorCode(
+            code = "3.4.2",
+            type = "Brake system",
+            description = "Brake broken or not responding correctly (dummy long description)",
+        ),
+        comments = "Brake cylinder leaking, needs immediate repair.",
+    )
+
+    BAVTrainAuditTheme {
+        WagonErrorListItem(
+            entry = sampleEntry,
+            horizontalSpacing = 18.dp,
+            codeWeight = 0.12f,
+            typeWeight = 0.18f,
+            descriptionWeight = 0.35f,
+            commentsWeight = 0.35f,
+            onLongPressDelete = {},
+        )
+    }
+}

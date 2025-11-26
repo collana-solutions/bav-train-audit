@@ -47,7 +47,7 @@ fun TrainInfoScreen(
     onNavigate: (String) -> Unit = {},
 ) {
     // Single mutable state for the entire form
-    var formState by remember { mutableStateOf(TrainInfoFormState()) }
+    var formState by remember { mutableStateOf(TrainInfoScreenState()) }
 
     // Global flag to enable/disable the entire form at once
     var isFormEnabled by remember { mutableStateOf(true) }

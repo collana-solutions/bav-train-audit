@@ -1,6 +1,5 @@
 package ch.collanasolutions.bavtrainaudit.ui.screens.info
 
-import timber.log.Timber
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -11,7 +10,7 @@ import java.time.format.DateTimeFormatter
  * This is the single source of truth for all field values.
  * Use [copy] to update individual fields.
  */
-data class TrainInfoFormState(
+data class TrainInfoScreenState(
     // Row 1
     val trainNumber: Int? = null,
     val trainDate: String = LocalDate.now().format(

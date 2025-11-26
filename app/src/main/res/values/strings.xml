@@ -53,4 +53,17 @@
     <string name="train_info_measure_label">Measure</string>
     <string name="train_info_comments_label">Comments</string>
 
+    <!-- Wagon Error Form -->
+    <string name="wagon_error_car_owner_label">Car Owner</string>
+    <string name="wagon_error_wagon_un_label">Wagon UN</string>
+    <string name="wagon_error_error_code_label">Error Code</string>
+    <string name="wagon_error_comments_label">Comments</string>
+
+    <!-- Wagon Error List -->
+    <string name="wagon_error_header_code">Code</string>
+    <string name="wagon_error_header_type">Type</string>
+    <string name="wagon_error_header_description">Description</string>
+    <string name="wagon_error_header_comments">Comments</string>
+    <string name="wagon_error_toast_long_press_to_delete">Long press to delete</string>
+
 </resources>

@@ -131,6 +131,8 @@ sealed class FormField<T>(
         override val maxWidth: Dp = 150.dp,
         val optionLabel: (TOption) -> String,
         val options: List<TOption>?,
+        val clearOnSelect: Boolean = false,
+        val useNumericKeyboard: Boolean = false,
     ) : FormField<TOption?>(key, label, value, error, required, showError, enabled, maxWidth)
 
     /**

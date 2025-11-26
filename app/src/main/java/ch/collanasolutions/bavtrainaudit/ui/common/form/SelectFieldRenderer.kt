@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 
@@ -51,7 +52,6 @@ internal object SelectFieldRenderer {
             field.required && field.value == null -> stringResource(R.string.form_error_required)
             else -> null
         }
-        // Shows error if not null and always if it is missingDataError.
         val isError = (field.showError || baseError == missingDataError) && baseError != null
 
         val labelColor = when {
@@ -63,7 +63,6 @@ internal object SelectFieldRenderer {
         Column(
             modifier = modifier.widthIn(max = field.maxWidth),
         ) {
-            // Fixed label above the select field
             Text(
                 text = field.label,
                 color = labelColor,
@@ -84,7 +83,7 @@ internal object SelectFieldRenderer {
                     readOnly = true,
                     value = field.value?.let(field.optionLabel).orEmpty(),
                     onValueChange = {},
-                    // label removed so it does not float inside
+                    maxLines = 1,
                     isError = isError,
                     enabled = field.enabled,
                     trailingIcon = {
@@ -104,7 +103,6 @@ internal object SelectFieldRenderer {
                                 )
                             }
                         } else {
-                            // Reserve space even when there's no error
                             Text(" ", style = MaterialTheme.typography.bodyLarge)
                         }
                     },
@@ -160,12 +158,12 @@ internal object SelectFieldRenderer {
             else -> MaterialTheme.colorScheme.onSurface
         }
 
-        // Local search text: shown in the text field, separate from the selected value.
+        // Local search text
         val initialText = field.value?.let(field.optionLabel).orEmpty()
         val queryState = remember(field.key) { mutableStateOf(initialText) }
         val query = queryState.value
 
-        val allOptions = field.options.orEmpty()
+        val allOptions = field.options.orElse(emptyList())
         val filteredOptions = if (query.isBlank()) {
             allOptions
         } else {
@@ -204,6 +202,7 @@ internal object SelectFieldRenderer {
                     },
                     isError = isError,
                     enabled = field.enabled,
+                    maxLines = 1,
                     modifier = Modifier
                         .menuAnchor()
                         .fillMaxWidth(),
@@ -226,6 +225,11 @@ internal object SelectFieldRenderer {
                     },
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Done,
+                        keyboardType = if (field.useNumericKeyboard) {
+                            KeyboardType.Number
+                        } else {
+                            KeyboardType.Text
+                        },
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = { keyboardController?.hide() },
@@ -242,9 +246,17 @@ internal object SelectFieldRenderer {
                                 enabled = field.enabled,
                                 text = { Text(field.optionLabel(option)) },
                                 onClick = {
-                                    queryState.value = field.optionLabel(option)
-                                    expanded.value = false
+                                    // Return selected option
                                     onValueChange(option)
+
+                                    // Clear search text if requested
+                                    queryState.value = if (field.clearOnSelect) {
+                                        ""
+                                    } else {
+                                        field.optionLabel(option)
+                                    }
+
+                                    expanded.value = false
                                     keyboardController?.hide()
                                 },
                             )
@@ -254,4 +266,8 @@ internal object SelectFieldRenderer {
             }
         }
     }
+
+    // Small helper to avoid nullable boilerplate
+    private fun <T> List<T>?.orElse(fallback: List<T>): List<T> =
+        this ?: fallback
 }
