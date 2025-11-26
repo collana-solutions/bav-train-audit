@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -416,17 +417,11 @@ fun TrainCard(
                 }
             }
             
-            // Open button
-            OutlinedButton(
+            // Open button REUSED FROM COMMON WIDGETS
+            CustomButton(
                 onClick = onOpen,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = Color(0xFFDC0018)
-                ),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
-                    width = 1.dp,
-                    brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFDC0018))
-                ),
-                shape = RoundedCornerShape(4.dp)
+                height = 40.dp,
+                fillMaxWidth = false
             ) {
                 Text("Öffnen", fontSize = 13.sp)
             }

@@ -11,29 +11,41 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 /**
- * Button white with red borders.
+ * Button white with red borders and needed parameters.
  */
 @Composable
 fun CustomButton(
-    enabled: Boolean, onClick: () -> Unit, content: @Composable () -> Unit
+    enabled: Boolean = true,
+    fillMaxWidth: Boolean = true,
+    height: Dp = 56.dp,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
+    val buttonModifier = if (fillMaxWidth) {
+        Modifier
+            .fillMaxWidth()
+            .height(height)
+    } else {
+        Modifier
+            .height(height)
+    }
+
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
+        modifier = buttonModifier,
         border = BorderStroke(width = 2.dp, color = Color(0xFFB71C1C)),
         shape = RoundedCornerShape(4.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = Color.White,
             contentColor = Color(0xFFB71C1C),
             disabledContainerColor = Color.White,
-            disabledContentColor = Color(0xFFB71C1C).copy(alpha = 0.4f)
+            disabledContentColor = Color(0xFFB71C1C).copy(alpha = 0.4f),
         ),
     ) {
         content()
@@ -41,13 +53,19 @@ fun CustomButton(
 }
 
 @Preview(
-    showBackground = true, widthDp = 200, heightDp = 50, name = "Custom Button"
+    showBackground = true,
+    widthDp = 200,
+    heightDp = 70,
+    name = "Custom Button – default",
 )
 @Composable
-fun CustomButtonPreview() {
+fun CustomButtonPreviewDefault() {
     BAVTrainAuditTheme {
-        CustomButton(onClick = {}, enabled = true, content = {
+        CustomButton(
+            onClick = {},
+            enabled = true,
+        ) {
             Text("Click Me!")
-        })
+        }
     }
 }

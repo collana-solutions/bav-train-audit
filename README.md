@@ -21,7 +21,7 @@ This Android native application enables offline inspection and auditing of cargo
 ## Prerequisites
 
 - Android Studio Hedgehog (2023.1.1) or newer
-- JDK 17
+- JDK 21
 - Android SDK 34
 - Kotlin 1.9.22
 
