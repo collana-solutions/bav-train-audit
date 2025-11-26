@@ -1,32 +1,33 @@
 package ch.collanasolutions.bavtrainaudit.ui.navigation
 
-import android.content.res.Resources
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.data.UiState
@@ -37,60 +38,41 @@ import ch.collanasolutions.bavtrainaudit.data.AppStatus
 @Composable
 fun CustomAppBar(
     uiState: UiState,
+    trainNr: String?,
+    wagonNr: String?,
     currentScreen: RoutesNav,
     canNavigateBack: Boolean,
     navigateUp: () -> Unit,
     logOutClicked: () -> Unit,
+    errorDeleteAction: (String, String) -> Unit,
     //dashClicked: () -> Unit,
     modifier: Modifier = Modifier
 
 ) {
     TopAppBar(
         title = {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Box(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = currentScreen.title +
-                                when (uiState.status) {
-                                    AppStatus.NOT_OPEN -> ""//" NOT STARTED YET"
-                                    AppStatus.OPEN ->  ""//"" STARTED"
-                                    else -> ""
-                                },
-                        style = MaterialTheme.typography.headlineMedium
+                // Left side - Title
+                Text(
+                    text = currentScreen.title +
+                            when (uiState.status) {
+                                AppStatus.NOT_OPEN -> ""//" NOT STARTED YET"
+                                AppStatus.OPEN ->  ""//"" STARTED"
+                                else -> ""
+                            },
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.align(Alignment.CenterStart)
+                )
+                
+                // Center - TrainWagonNrInfo
+                if (currentScreen.name == RoutesNav.WagonErrors.name) {
+                    TrainWagonNrInfo(
+                        trainNumber = trainNr ?: "",
+                        wagonNumber = wagonNr ?: "",
+                        modifier = Modifier.align(Alignment.Center)
                     )
-
-
-                }
-
-                Row(
-                    modifier = Modifier
-                        .wrapContentWidth()
-                        .padding(end = 30.dp)
-                        .clickable { logOutClicked() },
-                    verticalAlignment = Alignment.CenterVertically,
-
-                    ) {
-
-
-              /*      Text(
-                        text = uiState.userName,
-                        color = secondaryContainer,
-                        fontSize = 16.sp,
-                        modifier = Modifier.padding(end = 4.dp, bottom = 0.dp)
-                    )
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Logout,
-                        tint = secondaryContainerLight,
-                        contentDescription = "Logout",
-                        //modifier = Modifier.padding(bottom = 5.dp)
-                    )*/
                 }
             }
         },
@@ -112,8 +94,11 @@ fun CustomAppBar(
         actions = {
             AppBarActions(
                 uiState = uiState,
+                trainNr = trainNr,
+                wagonNr = wagonNr,
                 currentScreen = currentScreen,
                 onLogOutClicked = logOutClicked,
+                onErrorDeleteAction = errorDeleteAction,
 
             )
         }
@@ -124,13 +109,22 @@ fun CustomAppBar(
 @Composable
 fun AppBarActions(
     uiState: UiState,
+    trainNr: String?,
+    wagonNr: String?,
     currentScreen: RoutesNav,
     onLogOutClicked: () -> Unit,
+    onErrorDeleteAction: (String, String) -> Unit,
 
 ) {
 
     if (currentScreen.name == RoutesNav.Home.name) {
         DashboardScreenActions(onLogOutClicked = onLogOutClicked)
+    } else if (currentScreen.name == RoutesNav.WagonErrors.name) {
+        WagonErrorActions(
+            trainNumber = trainNr ?: "",
+            wagonNumber = wagonNr ?: "",
+            onErrorDeleteAction = onErrorDeleteAction
+        )
     }
 
 }
@@ -150,4 +144,131 @@ fun DashboardScreenActions(
     }
 */
     Spacer(modifier = Modifier.width(30.dp))
+}
+
+@Composable
+fun WagonErrorActions(
+    trainNumber: String = "43098",
+    wagonNumber: String = "3385 4506 2001",
+    onErrorDeleteAction: (String, String) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(end = 16.dp)
+    ) {
+        /*
+        // Train number
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Zug_Nummer",
+                fontSize = 14.sp,
+                color = Color.Black
+            )
+            Text(
+                text = trainNumber,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFDC0018)
+            )
+        }
+        
+        // Wagon number
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Wagennr",
+                fontSize = 14.sp,
+                color = Color.Black
+            )
+            Text(
+                text = wagonNumber,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFDC0018)
+            )
+        }
+
+        Spacer(modifier = Modifier.width(280.dp))
+*/
+        // Delete button
+        OutlinedButton(
+            onClick = { onErrorDeleteAction(trainNumber, wagonNumber) },
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = Color.White,
+                contentColor = Color(0xFFDC0018)
+            ),
+            border = ButtonDefaults.outlinedButtonBorder.copy(
+                width = 1.dp,
+                brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFDC0018))
+            ),
+            shape = androidx.compose.ui.graphics.RectangleShape,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.material_symbols_light_delete_outline_rounded),
+                contentDescription = "Delete",
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = "Fehler",
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+@Composable
+fun TrainWagonNrInfo(
+    trainNumber: String,
+    wagonNumber: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        // Train number
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Zug_Nummer",
+                fontSize = 14.sp,
+                color = Color.Black
+            )
+            Text(
+                text = trainNumber,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFDC0018)
+            )
+        }
+
+        // Wagon number
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Wagennr",
+                fontSize = 14.sp,
+                color = Color.Black
+            )
+            Text(
+                text = wagonNumber,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFDC0018)
+            )
+        }
+    }
 }

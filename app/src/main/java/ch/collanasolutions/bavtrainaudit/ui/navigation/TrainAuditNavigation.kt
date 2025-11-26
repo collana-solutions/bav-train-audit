@@ -67,7 +67,13 @@ fun TrainAuditNavigation(
     navController: NavHostController = rememberNavController()
 ) {
 
+    //collect the UI state
     val uiState by viewModel.uiState.collectAsState()
+
+    //collect the trainNr and WagonNr selection
+    val selectedTrainNr by viewModel.selectedTrainNr.collectAsState()
+    val selectedWagonNr by viewModel.selectedWagonNr.collectAsState()
+
 
     // Get current back stack entry
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -120,10 +126,13 @@ fun TrainAuditNavigation(
                     if (currentScreen.hasAppBar) {
                         CustomAppBar(
                             uiState = uiState,
+                            trainNr = selectedTrainNr,
+                            wagonNr = selectedWagonNr,
                             currentScreen = currentScreen,
                             canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                             navigateUp = { navController.navigateUp() },
                             logOutClicked = { navController.popBackStack() },
+                            errorDeleteAction = {trainNr, wagonNr -> Unit}
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                     }
@@ -133,7 +142,7 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.WagonErrors.name,
+                startDestination = RoutesNav.TrainsOverview.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -158,6 +167,12 @@ fun TrainAuditNavigation(
                     TrainsOverview(
                         onNavigateBack = {
                             navController.popBackStack()
+                        },
+                        onTestItemClicked = { trainNr, wagonNr ->
+                            viewModel.setSelectedTrainNr(trainNr)
+                            viewModel.setSelectedWagonNr(wagonNr)
+                            navController.navigate(RoutesNav.WagonErrors.name)
+
                         }
                     )
                     /*

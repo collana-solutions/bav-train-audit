@@ -60,7 +60,8 @@ data class SortState(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainsOverview(
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    onTestItemClicked: (String, String) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var sortState by remember { mutableStateOf<SortState?>(null) }
@@ -192,6 +193,8 @@ fun TrainsOverview(
                     train = train,
                     onOpen = {
                         // Navigate to train detail
+                        //temporary we call error Wagon screen with trainNr and WagonNr
+                        onTestItemClicked("12345", "67890")
                     },
                     onDelete = {
                         // Delete train
