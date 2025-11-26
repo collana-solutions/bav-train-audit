@@ -29,10 +29,12 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.LoadingOverlay
 import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
@@ -61,7 +63,7 @@ fun LoginScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
 
     /**
-    Check user credentials while showing LoadingOverlay (3s)
+     * Check user credentials while showing LoadingOverlay (3s)
      */
     val authenticate: () -> Unit = authenticate@{
         // Early return if already loading
@@ -102,9 +104,11 @@ fun LoginScreen(
 
             // Login Box
             Card(
-                modifier = Modifier.widthIn(max = 500.dp), colors = CardDefaults.cardColors(
+                modifier = Modifier.widthIn(max = 500.dp),
+                colors = CardDefaults.cardColors(
                     containerColor = Color.White
-                ), elevation = CardDefaults.cardElevation(
+                ),
+                elevation = CardDefaults.cardElevation(
                     defaultElevation = 8.dp
                 )
             ) {
@@ -114,7 +118,7 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Login",
+                        text = stringResource(R.string.login_title),
                         style = MaterialTheme.typography.headlineMedium,
                         textAlign = TextAlign.Center
                     )
@@ -124,7 +128,7 @@ fun LoginScreen(
                     CustomField(
                         field = FormField.Text(
                             key = "username",
-                            label = "Username",
+                            label = stringResource(R.string.login_username_label),
                             value = username,
                             enabled = true,
                             required = true,
@@ -142,7 +146,7 @@ fun LoginScreen(
                     CustomField(
                         field = FormField.Text(
                             key = "password",
-                            label = "Password",
+                            label = stringResource(R.string.login_password_label),
                             value = password,
                             isPassword = true,
                             enabled = true,
@@ -153,7 +157,6 @@ fun LoginScreen(
                         onValueChange = { password = it },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { authenticate() })
-
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -166,7 +169,9 @@ fun LoginScreen(
                     ) {
                         if (showError) {
                             Text(
-                                text = "Invalid username or password",
+                                text = stringResource(
+                                    R.string.login_error_invalid_credentials
+                                ),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -180,7 +185,8 @@ fun LoginScreen(
                         onClick = { authenticate() },
                     ) {
                         Text(
-                            text = "Login", style = MaterialTheme.typography.titleMedium
+                            text = stringResource(R.string.login_button),
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
                 }
@@ -191,9 +197,11 @@ fun LoginScreen(
     }
 }
 
-
 @Preview(
-    showBackground = true, widthDp = 400, heightDp = 600, name = "Login Screen"
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 600,
+    name = "Login Screen"
 )
 @Composable
 fun LoginScreenPreview() {

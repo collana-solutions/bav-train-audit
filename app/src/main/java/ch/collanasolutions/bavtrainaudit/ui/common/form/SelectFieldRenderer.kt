@@ -18,9 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.R
 
 /**
  * Internal renderer for [FormField.Select] and [FormField.SearchableSelect].
@@ -40,13 +42,13 @@ internal object SelectFieldRenderer {
     ) {
         val expanded = remember { mutableStateOf(false) }
 
-        val missingDataError = "Missing import data for this field"
+        val missingDataError = stringResource(R.string.form_error_missing_import_data)
 
         val hasOptions = !field.options.isNullOrEmpty()
         val baseError = when {
             !hasOptions -> missingDataError
             field.error != null -> field.error
-            field.required && field.value == null -> "Required"
+            field.required && field.value == null -> stringResource(R.string.form_error_required)
             else -> null
         }
         // Shows error if not null and always if it is missingDataError.
@@ -141,13 +143,13 @@ internal object SelectFieldRenderer {
         val expanded = remember { mutableStateOf(false) }
         val keyboardController = LocalSoftwareKeyboardController.current
 
-        val missingDataError = "Missing import data for this field"
+        val missingDataError = stringResource(R.string.form_error_missing_import_data)
 
         val hasOptions = !field.options.isNullOrEmpty()
         val baseError = when {
             !hasOptions -> missingDataError
             field.error != null -> field.error
-            field.required && field.value == null -> "Required"
+            field.required && field.value == null -> stringResource(R.string.form_error_required)
             else -> null
         }
         val isError = (field.showError || baseError == missingDataError) && baseError != null

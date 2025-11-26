@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -31,6 +32,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.time.LocalTime
+import ch.collanasolutions.bavtrainaudit.R
+
 
 /**
  * Single entry point to render any [FormField] type as a Material3 component.
@@ -115,7 +118,7 @@ fun <T> CustomField(
                         if (field.isPassword) PasswordVisualTransformation()
                         else VisualTransformation.None,
                     singleLine = field.singleLine,
-                    minLines = if (field.singleLine) 1 else 5,
+                    minLines = if (field.singleLine) 1 else 6,
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = {
                         if (field.showError) {
@@ -126,7 +129,7 @@ fun <T> CustomField(
                                 )
 
                                 requiredError -> Text(
-                                    text = "Required",
+                                    text = stringResource(R.string.form_error_required),
                                     style = helperTextStyle,
                                 )
                             }
@@ -204,7 +207,7 @@ fun <T> CustomField(
                                 )
 
                                 requiredError -> Text(
-                                    text = "Required",
+                                    text = stringResource(R.string.form_error_required),
                                     style = helperTextStyle,
                                 )
                             }
@@ -304,12 +307,12 @@ fun <T> CustomField(
                                 )
 
                                 isIntermediateInvalid -> Text(
-                                    text = "Invalid number format",
+                                    text = stringResource(R.string.form_error_invalid_number_format),
                                     style = helperTextStyle,
                                 )
 
                                 requiredError -> Text(
-                                    text = "Required",
+                                    text = stringResource(R.string.form_error_required),
                                     style = helperTextStyle,
                                 )
                             }

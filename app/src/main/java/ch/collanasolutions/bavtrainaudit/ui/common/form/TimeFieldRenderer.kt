@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ch.collanasolutions.bavtrainaudit.R
 import java.time.LocalTime
 
 /**
@@ -164,13 +166,13 @@ internal object TimeFieldRenderer {
                     )
 
                     rangeError -> Text(
-                        text = "\tInvalid time (00–23 / 00–59)",
+                        text = "\t00–23 : 00–59",
                         color = MaterialTheme.colorScheme.error,
                         style = helperTextStyle,
                     )
 
                     requiredError -> Text(
-                        text = "\tRequired",
+                        text = "\t${stringResource(R.string.form_error_required)}",
                         color = MaterialTheme.colorScheme.error,
                         style = helperTextStyle,
                     )

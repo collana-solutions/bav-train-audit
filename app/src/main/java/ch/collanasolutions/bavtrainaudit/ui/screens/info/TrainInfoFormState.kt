@@ -1,0 +1,66 @@
+package ch.collanasolutions.bavtrainaudit.ui.screens.info
+
+import timber.log.Timber
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * Immutable state for the Train Info form in [TrainInfoScreen].
+ *
+ * This is the single source of truth for all field values.
+ * Use [copy] to update individual fields.
+ */
+data class TrainInfoFormState(
+    // Row 1
+    val trainNumber: Int? = null,
+    val trainDate: String = LocalDate.now().format(
+        DateTimeFormatter.ofPattern("dd.MM.yy")
+    ),
+    val startTime: LocalTime? = null,
+    val endTime: LocalTime? = null,
+    val trainId: String = "",
+
+    // Row 2
+    val trainControlStation: String? = null,
+    val totalWagons: Int? = null,
+    val wagonRid: Int? = null,
+    val trainIdEvu: String? = null,
+
+    // Row 3
+    val trainDebiCode: Int? = null,
+    val trainStartStation: String? = null,
+    val trainBorderOne: String? = null,
+
+    // Row 4
+    val trainEndStation: String? = null,
+    val trainLanguage: String? = null,
+    val comments: String = "",
+    val trainIdAuditor: String? = null,
+    val measure: String = "",
+) {
+
+    /**
+     * Basic validation.
+     * Returns a human-readable error message if something is wrong,
+     * or null when the form is valid. No need translation, UI will show
+     * a generic message, the error text only will be printed on logs or
+     * for debug purposes.
+     */
+    fun validate(): String? {
+        if (trainNumber == null) return "Train number is required."
+        if (trainDate.isBlank()) return "Train date is required."
+        if (startTime == null) return "Start time is required."
+        if (endTime == null) return "End time is required."
+        if (endTime.isBefore(startTime)) {
+            return "End time must be after start time."
+        }
+        if (trainControlStation.isNullOrBlank()) return "Train control station is required."
+        if (totalWagons == null) return "Total wagons is required."
+        if (trainStartStation.isNullOrBlank()) return "Train start station is required."
+        if (trainEndStation.isNullOrBlank()) return "Train end station is required."
+        if (trainLanguage.isNullOrBlank()) return "Language is required."
+        // All checks passed
+        return null
+    }
+}

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BAV Train Audit</string>
-    
+
     <!-- Home Screen -->
     <string name="home_title">BAV Train Audit</string>
     <string name="home_subtitle">Operational Inspections of Freight Trains</string>
-    
+
     <!-- Common -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
@@ -13,12 +13,44 @@
     <string name="delete">Delete</string>
     <string name="edit">Edit</string>
     <string name="back">Back</string>
-    
+    <string name="start">Start</string>
+
     <!-- Errors -->
     <string name="error_generic">An error occurred. Please try again.</string>
+    <string name="form_error_required">Required</string>
+    <string name="form_error_invalid_number_format">Invalid number format</string>
+    <string name="login_error_invalid_credentials">Invalid username or password</string>
+    <string name="form_error_missing_import_data">Missing import data for this field</string>
+    <string name="train_info_validation_error">Please check the highlighted fields</string>
 
     <!-- Tabs -->
     <string name="tabs_trains">Trains</string>
     <string name="tabs_import">Import</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Login</string>
+    <string name="login_username_label">Username</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_button">Login</string>
+
+    <!-- Train Info Screen -->
+    <string name="train_info_edit_content_description">Edit Train Info</string>
+    <string name="train_info_train_number_label">Train Number</string>
+    <string name="train_info_train_date_label">Train Date</string>
+    <string name="train_info_start_time_label">Start Time</string>
+    <string name="train_info_end_time_label">End Time</string>
+    <string name="train_info_train_id_label">Train ID</string>
+    <string name="train_info_control_station_label">Train Control Station</string>
+    <string name="train_info_total_wagons_label">Total Wagons</string>
+    <string name="train_info_wagon_rid_label">Wagon RID</string>
+    <string name="train_info_train_id_evu_label">Train ID EVU</string>
+    <string name="train_info_debi_code_label">Train Debi Code</string>
+    <string name="train_info_start_station_label">Train Start Station</string>
+    <string name="train_info_border_one_label">Train Border One</string>
+    <string name="train_info_end_station_label">Train End Station</string>
+    <string name="train_info_language_label">Language</string>
+    <string name="train_info_auditor_label">Train ID Auditor</string>
+    <string name="train_info_measure_label">Measure</string>
+    <string name="train_info_comments_label">Comments</string>
 
 </resources>
