@@ -69,7 +69,7 @@ internal object SelectFieldRenderer {
         val optionTextStyle = MaterialTheme.typography.bodyLarge.copy(
             textIndent = TextIndent(
                 firstLine = 0.sp,
-                restLine = 12.sp,
+                restLine = 50.sp,
             ),
         )
 
@@ -90,7 +90,9 @@ internal object SelectFieldRenderer {
                         expanded.value = !expanded.value
                     }
                 },
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.onPrimary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.onPrimary),
             ) {
                 OutlinedTextField(
                     readOnly = true,
@@ -148,10 +150,7 @@ internal object SelectFieldRenderer {
                                     expanded.value = false
                                     onValueChange(option)
                                 },
-                                /*     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding.copy(
-                                         top = 10.dp,
-                                         bottom = 10.dp,
-                                     ),*/
+                                contentPadding = PaddingValues(12.dp),
                             )
                         }
                     }
@@ -192,7 +191,7 @@ internal object SelectFieldRenderer {
         val optionTextStyle = MaterialTheme.typography.bodyLarge.copy(
             textIndent = TextIndent(
                 firstLine = 0.sp,
-                restLine = 12.sp,
+                restLine = 50.sp,
             ),
         )
 
@@ -227,7 +226,9 @@ internal object SelectFieldRenderer {
                         expanded.value = !expanded.value
                     }
                 },
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.onPrimary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.onPrimary),
             ) {
                 OutlinedTextField(
                     value = query,
