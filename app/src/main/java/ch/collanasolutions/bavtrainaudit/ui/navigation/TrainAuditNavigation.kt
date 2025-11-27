@@ -33,6 +33,7 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorScreen
+import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonOverviewScreen
 import org.koin.compose.koinInject
 
 /**
@@ -51,6 +52,7 @@ enum class RoutesNav(
     TrainDetail(title = "Train detail", true),
     TrainInfo(title = "Train Information", hasAppBar = true),
     WagonErrors(title= "Wagon Errors", hasAppBar = true),
+    WagonOverview(title= "Wagenubersicht", hasAppBar = true),
     // Add more routes as needed
     // const val INSPECTION = "inspection"
     // const val WAGON_LIST = "wagon_list"
@@ -142,7 +144,7 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.TrainsOverview.name,
+                startDestination = RoutesNav.WagonOverview.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -219,6 +221,16 @@ fun TrainAuditNavigation(
                     )
 
                 }
+
+                composable(route = RoutesNav.WagonOverview.name) {
+                    WagonOverviewScreen (
+                        onNavigate = {
+                            navController.popBackStack()
+                        }
+                    )
+
+                }
+
 
             }
         }
