@@ -26,8 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorCode
 
-// Data classes
+// TODO: ALREADY CREATED
 data class TrainInfoData(
     val zugNummer: String,
     val zugKontrolldatum: String,
@@ -36,6 +37,7 @@ data class TrainInfoData(
     val id: String
 )
 
+// TODO DON'T USE VARIABLE NAMES IN GERMAN PLEASE!
 data class WagonData(
     val wagonNr: String,
     val tara: String,
@@ -43,16 +45,12 @@ data class WagonData(
     val brutto: String,
     val unoGs: String,
     val anzahlErfassteFehler: Int,
-    val errors: List<WagonError>,
+    // TODO MUST BE WAGON ERROR ENTRY, with observations added in WaggonErrorScreen
+    val errors: List<WagonErrorCode>,
     val statusColor: WagonStatusColor
 )
 
-data class WagonError(
-    val errorCode: String,
-    val title: String,
-    val description: String,
-    val severity: String
-)
+// TODO: DELETED FOR REUSE
 
 enum class WagonStatusColor {
     GREEN,
@@ -68,8 +66,8 @@ enum class WagonFilterStatus {
 
 @Composable
 fun WagonOverviewScreen(
+    modifier: Modifier = Modifier,
     onNavigate: (String) -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     // Sample data
     val trainInfo = remember {
@@ -102,15 +100,15 @@ fun WagonOverviewScreen(
                 unoGs = "33/1170",
                 anzahlErfassteFehler = 2,
                 errors = listOf(
-                    WagonError(
-                        errorCode = "1.3.1.1",
-                        title = "Radreifen / Teile des Vollrades:",
+                    WagonErrorCode(
+                        code = "1.3.1.1",
+                        type = "Radreifen / Teile des Vollrades:",
                         description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
                         severity = "M) Meldung an EVU /zu untersuchen"
                     ),
-                    WagonError(
-                        errorCode = "1.3.1.2",
-                        title = "Radreifen / Teile des Vollrades:",
+                    WagonErrorCode(
+                        code = "1.3.1.2",
+                        type = "Radreifen / Teile des Vollrades:",
                         description = "Breite: > 140 mm, <133 mm\n*Vorhandensein einer Überwalzung",
                         severity = "L) Beheben vor Weiterfahrt"
                     )
@@ -515,7 +513,7 @@ fun WagonCard(
 }
 
 @Composable
-fun ErrorDetailRow(error: WagonError) {
+fun ErrorDetailRow(error: WagonErrorCode) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -527,7 +525,7 @@ fun ErrorDetailRow(error: WagonError) {
     ) {
         // Error Code
         Text(
-            text = error.errorCode,
+            text = error.code,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.width(80.dp)
@@ -538,7 +536,7 @@ fun ErrorDetailRow(error: WagonError) {
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = error.title,
+                text = error.type,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )
