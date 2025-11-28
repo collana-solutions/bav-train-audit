@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Warning
@@ -17,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -42,10 +44,12 @@ data class ImportFileItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImportScreen3(
+    viewModel: ImportViewModel = org.koin.androidx.compose.koinViewModel(),
     onNavigateBack: () -> Unit = {},
 
 ) {
     val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
     
     // Sample data for import items
     val importItems = remember {
@@ -96,6 +100,21 @@ fun ImportScreen3(
     }
     
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var currentImportItem by remember { mutableStateOf<ImportFileItem?>(null) }
+    
+    // Show loading/success/error dialog based on import state
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is ImportUiState.Error -> {
+                errorMessage = state.message
+                currentImportItem = null
+            }
+            is ImportUiState.Success -> {
+                currentImportItem = null
+            }
+            else -> {}
+        }
+    }
     
     Column(
         modifier = Modifier
@@ -114,21 +133,102 @@ fun ImportScreen3(
                 ImportFileCard(
                     item = item,
                     onFileSelected = { uri ->
-                        // Handle file selection
+                        // Handle file selection based on item type
+                        when (item.id) {
+                            "fehlercodes" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_fehlercodes.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importErrorKatalogue(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "zugliste" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_zugliste.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importZugliste(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "bahnhofe" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_bahnhofe.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importBahnhofe(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            else -> {
+                                // Handle other import types here
+                                errorMessage = "Import für ${item.displayName} noch nicht implementiert"
+                            }
+                        }
                     },
                     onError = { error ->
                         errorMessage = error
-                    }
+                    },
+                    isLoading = currentImportItem?.id == item.id && uiState is ImportUiState.Loading
                 )
             }
         }
 
-        // Error snackbar at bottom
-        errorMessage?.let { message ->
-            ErrorSnackbar(
-                message = message,
-                onDismiss = { errorMessage = null }
-            )
+        // Status messages at bottom
+        when (val state = uiState) {
+            is ImportUiState.Loading -> {
+                LoadingSnackbar(
+                    message = state.message,
+                    progress = state.progress
+                )
+            }
+            is ImportUiState.Success -> {
+                SuccessSnackbar(
+                    message = state.message,
+                    onDismiss = { viewModel.resetState() }
+                )
+            }
+            else -> {
+                // Error snackbar at bottom
+                errorMessage?.let { message ->
+                    ErrorSnackbar(
+                        message = message,
+                        onDismiss = { errorMessage = null }
+                    )
+                }
+            }
         }
     }
 }
@@ -141,6 +241,7 @@ fun ImportFileCard(
     item: ImportFileItem,
     onFileSelected: (Uri) -> Unit,
     onError: (String) -> Unit,
+    isLoading: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -181,13 +282,18 @@ fun ImportFileCard(
         // Upload button
         OutlinedButton(
             onClick = { 
-                val mimeType = when (item.fileExtension.lowercase()) {
-                    ".csv" -> "text/csv"
-                    ".pdf" -> "application/pdf"
-                    else -> "*/*"
+                if (!isLoading) {
+                    // Use */* for CSV to allow selection on all devices
+                    // Some devices don't recognize text/csv properly
+                    val mimeType = when (item.fileExtension.lowercase()) {
+                        ".csv" -> "*/*"
+                        ".pdf" -> "application/pdf"
+                        else -> "*/*"
+                    }
+                    launcher.launch(mimeType)
                 }
-                launcher.launch(mimeType)
             },
+            enabled = !isLoading,
             modifier = Modifier.weight(0.7f),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -204,11 +310,18 @@ fun ImportFileCard(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Upload,
-                    contentDescription = "Upload",
-                    modifier = Modifier.size(20.dp)
-                )
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Upload,
+                        contentDescription = "Upload",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = item.displayName,
@@ -249,6 +362,100 @@ fun ImportFileCard(
                     text = dateFormat.format(date),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Loading snackbar component
+ */
+@Composable
+fun LoadingSnackbar(
+    message: String,
+    progress: Float,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.small
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    strokeWidth = 3.dp
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            LinearProgressIndicator(
+                progress = progress,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+/**
+ * Success snackbar component
+ */
+@Composable
+fun SuccessSnackbar(
+    message: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        color = Color(0xFF4CAF50),
+        shape = MaterialTheme.shapes.small
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = "Success",
+                    tint = Color.White
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White
+                )
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Dismiss",
+                    tint = Color.White
                 )
             }
         }

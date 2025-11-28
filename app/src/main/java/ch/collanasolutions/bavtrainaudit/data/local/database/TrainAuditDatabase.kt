@@ -4,8 +4,12 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import ch.collanasolutions.bavtrainaudit.data.local.dao.BahnhofeDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorKatalogueDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ZuglisteDao
+import ch.collanasolutions.bavtrainaudit.data.local.entities.BahnhofeEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorKatalogueEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ZuglisteEntity
 
 /**
  * Room Database for BAV Train Audit
@@ -13,14 +17,16 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorKatalogueEntit
  */
 @Database(
     entities = [
-        ErrorKatalogueEntity::class
+        ErrorKatalogueEntity::class,
+        ZuglisteEntity::class,
+        BahnhofeEntity::class
         // Add other entities here as they are created
         // TrainInspectionEntity::class,
         // WagonEntity::class,
         // WagonErrorEntity::class,
         // etc.
     ],
-    version = 1,
+    version = 3,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {
@@ -29,6 +35,16 @@ abstract class TrainAuditDatabase : RoomDatabase() {
      * Provides access to ErrorKatalogueDao
      */
     abstract fun errorKatalogueDao(): ErrorKatalogueDao
+    
+    /**
+     * Provides access to ZuglisteDao
+     */
+    abstract fun zuglisteDao(): ZuglisteDao
+    
+    /**
+     * Provides access to BahnhofeDao
+     */
+    abstract fun bahnhofeDao(): BahnhofeDao
     
     // Add other DAOs here as they are created
     // abstract fun trainInspectionDao(): TrainInspectionDao

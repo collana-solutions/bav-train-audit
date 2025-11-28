@@ -1,7 +1,9 @@
 package ch.collanasolutions.bavtrainaudit.di
 
 import ch.collanasolutions.bavtrainaudit.data.local.database.TrainAuditDatabase
+import ch.collanasolutions.bavtrainaudit.data.repository.BahnhofeRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorKatalogueRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ZuglisteRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -23,6 +25,26 @@ val databaseModule = module {
     // Provide ErrorKatalogueRepository
     single {
         ErrorKatalogueRepository(get())
+    }
+    
+    // Provide ZuglisteDao
+    single {
+        get<TrainAuditDatabase>().zuglisteDao()
+    }
+    
+    // Provide ZuglisteRepository
+    single {
+        ZuglisteRepository(get())
+    }
+    
+    // Provide BahnhofeDao
+    single {
+        get<TrainAuditDatabase>().bahnhofeDao()
+    }
+    
+    // Provide BahnhofeRepository
+    single {
+        BahnhofeRepository(get())
     }
     
     // Add other DAOs and repositories here as they are created
