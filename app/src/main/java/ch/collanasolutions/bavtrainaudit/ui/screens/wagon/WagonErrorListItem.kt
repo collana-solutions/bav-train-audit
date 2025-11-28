@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
-
+// TODO: Unify with WagonErrorItem
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WagonErrorListItem(

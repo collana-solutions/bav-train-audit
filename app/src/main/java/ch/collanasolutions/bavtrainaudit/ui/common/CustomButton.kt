@@ -1,6 +1,9 @@
 package ch.collanasolutions.bavtrainaudit.ui.common
 
+
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,13 +19,14 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 /**
- * Button white with red borders and needed parameters.
+ * Button white with colored borders and needed parameters.
  */
 @Composable
 fun CustomButton(
     enabled: Boolean = true,
     fillMaxWidth: Boolean = true,
     height: Dp = 56.dp,
+    color: Color = Color(0xFFB71C1C),
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -39,13 +43,13 @@ fun CustomButton(
         onClick = onClick,
         enabled = enabled,
         modifier = buttonModifier,
-        border = BorderStroke(width = 2.dp, color = Color(0xFFB71C1C)),
+        border = BorderStroke(width = 2.dp, color = color),
         shape = RoundedCornerShape(4.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = Color.White,
-            contentColor = Color(0xFFB71C1C),
+            contentColor = color,
             disabledContainerColor = Color.White,
-            disabledContentColor = Color(0xFFB71C1C).copy(alpha = 0.4f),
+            disabledContentColor = color.copy(alpha = 0.4f),
         ),
     ) {
         content()
@@ -55,17 +59,27 @@ fun CustomButton(
 @Preview(
     showBackground = true,
     widthDp = 200,
-    heightDp = 70,
+    heightDp = 120,
     name = "Custom Button – default",
 )
 @Composable
 fun CustomButtonPreviewDefault() {
     BAVTrainAuditTheme {
-        CustomButton(
-            onClick = {},
-            enabled = true,
-        ) {
-            Text("Click Me!")
+        Column {
+            CustomButton(
+                onClick = {},
+                enabled = true,
+            ) {
+                Text("Click Me!")
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            CustomButton(
+                onClick = {},
+                enabled = true,
+                color = Color.Black
+            ) {
+                Text("Click Me!")
+            }
         }
     }
 }
