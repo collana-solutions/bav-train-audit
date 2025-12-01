@@ -35,14 +35,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
-import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorItem
-import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorCode
-import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonData
-import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonStatusColor
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 /**
@@ -50,8 +52,8 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
  *
  * Features:
  * - Fixed red info icon next to the title.
- * - A tab for each [WagonData] item, using [WagonData.wagonNr] as the tab label.
- * - The content of each tab shows the list of [WagonErrorCode] for that wagon.
+ * - A tab for each [WagonDataState] item, using [WagonDataState.wagonNr] as the tab label.
+ * - The content of each tab shows the list of [WagonErrorCodeState] for that wagon.
  * - Uses [CustomButton] for "Confirm" and "Cancel" actions.
  *
  * The dialog visibility is controlled externally via [visible] to keep state hoisted.
@@ -71,7 +73,7 @@ fun ErrorTabDialog(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String,
-    wagons: List<WagonData>,
+    wagons: List<WagonDataState>,
     confirmText: String = "Confirm",
     cancelText: String = "Cancel",
     onConfirm: () -> Unit,
@@ -179,9 +181,26 @@ fun ErrorTabDialog(
                                     color = Color.Black
                                 )
                             } else {
+                                val horizontalSpacing: Dp = 18.dp
+                                val codeWeight = 0.12f
+                                val typeWeight = 0.18f
+                                val descriptionWeight = 0.25f
+                                val commentsWeight = 0.35f
                                 currentWagon.errors.forEachIndexed { index, error ->
-                                    WagonErrorItem(error = error)
-
+                                    WagonErrorListItem(
+                                        entry = error,
+                                        horizontalSpacing = horizontalSpacing,
+                                        codeWeight = codeWeight,
+                                        typeWeight = typeWeight,
+                                        descriptionWeight = descriptionWeight,
+                                        commentsOrEditWeight = commentsWeight,
+                                        onLongPress = { /* Do Nothing */ },
+                                    )
+                                    HorizontalDivider(
+                                        Modifier,
+                                        DividerDefaults.Thickness,
+                                        DividerDefaults.color
+                                    )
                                     if (index != currentWagon.errors.lastIndex) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         HorizontalDivider(
@@ -237,8 +256,6 @@ fun ErrorTabDialog(
 }
 
 
-
-
 /**
  * Preview for [ErrorTabDialog].
  *
@@ -255,40 +272,51 @@ fun ErrorTabDialog(
 @Composable
 fun ErrorTabDialogPreview() {
     BAVTrainAuditTheme {
-        val wagonError1 = WagonErrorCode(
-            code = "2.1.4.3",
-            type = "Aufbauten / Türen:",
-            description = "Türe nicht vollständig geschlossen.",
-            severity = "L) Beheben vor Weiterfahrt"
+        val wagonError1 = WagonErrorEntryState(
+            errorCode = WagonErrorCodeState(
+                code = "2.1.4.3",
+                type = "Aufbauten / Türen:",
+                description = "Türe nicht vollständig geschlossen.",
+                severity = "L) Beheben vor Weiterfahrt"
+            ),
+            wagonUn = "",
+            carOwner = "",
+            comments = ""
         )
-        val wagonError2 = WagonErrorCode(
-            code = "1.3.1.1",
-            type = "Radreifen / Teile des Vollrades:",
-            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-            severity = "M) Meldung an EVU / zu untersuchen"
+        val wagonError2 = WagonErrorEntryState(
+            errorCode =
+                WagonErrorCodeState(
+                    code = "1.3.1.1",
+                    type = "Radreifen / Teile des Vollrades:",
+                    description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
+                    severity = "M) Meldung an EVU / zu untersuchen"
+                ),
+            wagonUn = "",
+            carOwner = "",
+            comments = ""
         )
-        val wagonData1 = WagonData(
+        val wagonData1 = WagonDataState(
             wagonNr = "3385 4506 2002",
             tara = "21",
-            netto = "60.10",
-            brutto = "81.10",
+            weightNet = "60.10",
+            weightBrute = "81.10",
             unoGs = "33/1203",
-            anzahlErfassteFehler = 1,
+            numberOfRegisteredErrors = 1,
             errors = listOf(
                 wagonError1,
                 wagonError2
             ),
-            statusColor = WagonStatusColor.GREEN
+            statusColor = WagonStatusColorType.GREEN
         )
-        val wagonData2 = WagonData(
+        val wagonData2 = WagonDataState(
             wagonNr = "3385 4506 2001",
             tara = "22",
-            netto = "59.52",
-            brutto = "81.85",
+            weightNet = "59.52",
+            weightBrute = "81.85",
             unoGs = "33/1170",
-            anzahlErfassteFehler = 2,
+            numberOfRegisteredErrors = 2,
             errors = List(18) { if (it % 2 == 0) wagonError1 else wagonError2 },
-            statusColor = WagonStatusColor.YELLOW
+            statusColor = WagonStatusColorType.YELLOW
         )
 
         val sampleWagons = listOf(

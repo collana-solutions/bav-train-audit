@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -73,15 +76,19 @@ internal object SelectFieldRenderer {
             ),
         )
 
+        val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+
+
         Column(
             modifier = modifier.widthIn(max = field.maxWidth),
         ) {
-            Text(
-                text = field.label,
-                color = labelColor,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
+            if (field.outsideLabel)
+                Text(
+                    text = field.label,
+                    color = labelColor,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
 
             ExposedDropdownMenuBox(
                 expanded = expanded.value,
@@ -96,6 +103,17 @@ internal object SelectFieldRenderer {
             ) {
                 OutlinedTextField(
                     readOnly = true,
+                    label = if (field.outsideLabel) {
+                        null
+                    } else {
+                        {
+                            Text(
+                                text = field.label,
+                                color = labelColor,
+                                style = labelTextStyle,
+                            )
+                        }
+                    },
                     value = field.value?.let(field.optionLabel).orEmpty(),
                     onValueChange = {},
                     maxLines = 1,
@@ -195,6 +213,9 @@ internal object SelectFieldRenderer {
             ),
         )
 
+        val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+
+
         // Local search text
         val initialText = field.value?.let(field.optionLabel).orEmpty()
         val queryState = remember(field.key) { mutableStateOf(initialText) }
@@ -212,12 +233,13 @@ internal object SelectFieldRenderer {
         Column(
             modifier = modifier.widthIn(max = field.maxWidth),
         ) {
-            Text(
-                text = field.label,
-                color = labelColor,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
+            if (field.outsideLabel)
+                Text(
+                    text = field.label,
+                    color = labelColor,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
 
             ExposedDropdownMenuBox(
                 expanded = expanded.value,
@@ -232,6 +254,17 @@ internal object SelectFieldRenderer {
             ) {
                 OutlinedTextField(
                     value = query,
+                    label = if (field.outsideLabel) {
+                        null
+                    } else {
+                        {
+                            Text(
+                                text = field.label,
+                                color = labelColor,
+                                style = labelTextStyle,
+                            )
+                        }
+                    },
                     onValueChange = { newText ->
                         if (!field.enabled) return@OutlinedTextField
                         queryState.value = newText
@@ -246,7 +279,10 @@ internal object SelectFieldRenderer {
                         .menuAnchor()
                         .fillMaxWidth(),
                     trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded.value)
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Search"
+                        )
                     },
                     supportingText = {
                         if (field.showError || baseError == missingDataError) {

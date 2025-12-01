@@ -19,6 +19,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
@@ -29,17 +33,24 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WagonErrorForm(
-    formState: WagonErrorScreenState,
-    onFormChange: (WagonErrorScreenState) -> Unit,
+    carOwner: String,
+    onCarOwnerChange: (String) -> Unit,
+    wagonUn: String,
+    selectedErrorCode: WagonErrorCodeState?,
+    onSelectedErrorCodeChange: (WagonErrorCodeState?) -> Unit,
+    comments: String,
+    onCommentsChange: (String) -> Unit,
     showErrors: Boolean,
     validationError: String?,
-    errorCodeOptions: List<WagonErrorCode>,
-    onAddEntry: (WagonErrorEntry) -> Unit,
+    errorCodeOptions: List<WagonErrorCodeState>,
+    onAddEntry: (WagonErrorEntryState) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
@@ -89,13 +100,13 @@ fun WagonErrorForm(
                             field = FormField.Text(
                                 key = "carOwner",
                                 label = stringResource(R.string.wagon_error_car_owner_label),
-                                value = formState.carOwner,
+                                value = carOwner,
                                 showError = showErrors,
                                 enabled = true,
                                 maxWidth = 340.dp,
                                 required = true,
                             ),
-                            onValueChange = { onFormChange(formState.copy(carOwner = it)) },
+                            onValueChange = { onCarOwnerChange(it) },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
                         )
@@ -104,7 +115,7 @@ fun WagonErrorForm(
                             field = FormField.Text(
                                 key = "wagonUn",
                                 label = stringResource(R.string.wagon_error_wagon_un_label),
-                                value = formState.wagonUn,
+                                value = wagonUn,
                                 showError = showErrors,
                                 enabled = false,
                                 maxWidth = 200.dp,
@@ -124,7 +135,7 @@ fun WagonErrorForm(
                             field = FormField.SearchableSelect(
                                 key = "errorCode",
                                 label = stringResource(R.string.wagon_error_error_code_label),
-                                value = formState.selectedErrorCode,
+                                value = selectedErrorCode,
                                 showError = showErrors,
                                 enabled = true,
                                 clearOnSelect = true,
@@ -134,24 +145,19 @@ fun WagonErrorForm(
                                 optionLabel = { it.completeName },
                             ),
                             onValueChange = { selected ->
-
                                 val code = selected ?: return@CustomField
 
-                                val newEntry = WagonErrorEntry(
-                                    carOwner = formState.carOwner,
-                                    wagonUn = formState.wagonUn,
+                                val newEntry = WagonErrorEntryState(
+                                    carOwner = carOwner,
+                                    wagonUn = wagonUn,
                                     errorCode = code,
-                                    comments = formState.comments,
+                                    comments = comments,
                                 )
 
                                 onAddEntry(newEntry)
 
-                                onFormChange(
-                                    formState.copy(
-                                        selectedErrorCode = null,
-                                        comments = "",
-                                    ),
-                                )
+                                onSelectedErrorCodeChange(null)
+                                onCommentsChange("")
                                 focusManager.clearFocus()
                             },
                             keyboardOptions = nextKeyboardOptions,
@@ -164,19 +170,17 @@ fun WagonErrorForm(
                     field = FormField.Text(
                         key = "comments",
                         label = stringResource(R.string.wagon_error_comments_label),
-                        value = formState.comments,
+                        value = comments,
                         showError = showErrors,
                         enabled = true,
                         maxWidth = 475.dp,
                         singleLine = false,
                         required = false,
                     ),
-                    onValueChange = { onFormChange(formState.copy(comments = it)) },
+                    onValueChange = { onCommentsChange(it) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
-                        onDone = {
-                            focusManager.clearFocus()
-                        },
+                        onDone = { focusManager.clearFocus() },
                     ),
                 )
             }
@@ -201,35 +205,42 @@ fun WagonErrorForm(
 )
 @Composable
 private fun WagonErrorFormPreview() {
-    val dummyErrorCodes = listOf(
-        WagonErrorCode(
+    val dummyErrorCodes: List<WagonErrorCodeState> = listOf(
+        WagonErrorCodeState(
             code = "3.4.2",
             type = "Brake",
             description = "Brake system pressure too low after multiple test cycles on departure.",
         ),
-        WagonErrorCode(
+        WagonErrorCodeState(
             code = "2.1.1",
             type = "Door",
             description = "Side door not fully locked, potential risk of cargo loss during transit.",
         ),
-        WagonErrorCode(
+        WagonErrorCodeState(
             code = "4.3.5",
             type = "Load",
             description = "Load securing straps damaged, insufficient securing for current route profile.",
         ),
     )
 
-    val formState = WagonErrorScreenState(
-        carOwner = "SBB Cargo",
-        wagonUn = "33/1170",
-        selectedErrorCode = dummyErrorCodes.first(),
-        comments = "Brake pressure low on departure, re-check at next yard.",
-    )
-
     BAVTrainAuditTheme {
+        var carOwner by remember { mutableStateOf("SBB Cargo") }
+        var wagonUn by remember { mutableStateOf("33/1170") }
+        var selectedErrorCode by remember { mutableStateOf(dummyErrorCodes.first()) }
+        var comments by remember {
+            mutableStateOf(
+                "Brake pressure low on departure, re-check at next yard."
+            )
+        }
+
         WagonErrorForm(
-            formState = formState,
-            onFormChange = { /* no-op for preview */ },
+            carOwner = carOwner,
+            onCarOwnerChange = { carOwner = it },
+            wagonUn = wagonUn,
+            selectedErrorCode = selectedErrorCode,
+            onSelectedErrorCodeChange = { it -> it?.let { selectedErrorCode = it } },
+            comments = comments,
+            onCommentsChange = { comments = it },
             showErrors = false,
             validationError = null,
             errorCodeOptions = dummyErrorCodes,

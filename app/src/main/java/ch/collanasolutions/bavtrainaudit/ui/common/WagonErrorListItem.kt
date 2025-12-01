@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.wagon
+package ch.collanasolutions.bavtrainaudit.ui.common
 
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -7,30 +7,36 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
-// TODO: Unify with WagonErrorItem
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WagonErrorListItem(
-    entry: WagonErrorEntry,
+    entry: WagonErrorEntryState,
+    showEditInsteadOfComments: Boolean = false,
     horizontalSpacing: Dp,
     codeWeight: Float,
     typeWeight: Float,
     descriptionWeight: Float,
-    commentsWeight: Float,
-    onLongPressDelete: () -> Unit,
+    commentsOrEditWeight: Float,
+    onLongPress: () -> Unit,
 ) {
     val context = LocalContext.current
     val textStyle = MaterialTheme.typography.bodyLarge
@@ -46,7 +52,7 @@ fun WagonErrorListItem(
                         .makeText(context, toastMessage, Toast.LENGTH_SHORT)
                         .show()
                 },
-                onLongClick = { onLongPressDelete() },
+                onLongClick = { onLongPress() },
             )
             .padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -67,11 +73,20 @@ fun WagonErrorListItem(
             style = textStyle,
             modifier = Modifier.weight(descriptionWeight),
         )
-        Text(
-            text = entry.comments,
-            style = textStyle,
-            modifier = Modifier.weight(commentsWeight),
-        )
+        if (showEditInsteadOfComments)
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = "Edit",
+                modifier = Modifier.weight(commentsOrEditWeight),
+                tint = Color.Black
+            )
+        else
+            Text(
+                text = entry.comments,
+                style = textStyle,
+                modifier = Modifier.weight(commentsOrEditWeight),
+            )
+
     }
 }
 
@@ -83,10 +98,10 @@ fun WagonErrorListItem(
 )
 @Composable
 private fun WagonErrorListItemPreview() {
-    val sampleEntry = WagonErrorEntry(
+    val sampleEntry = WagonErrorEntryState(
         carOwner = "Rail Cargo GmbH",
         wagonUn = "33/1170",
-        errorCode = WagonErrorCode(
+        errorCode = WagonErrorCodeState(
             code = "3.4.2",
             type = "Brake system",
             description = "Brake broken or not responding correctly (dummy long description)",
@@ -101,8 +116,8 @@ private fun WagonErrorListItemPreview() {
             codeWeight = 0.12f,
             typeWeight = 0.18f,
             descriptionWeight = 0.35f,
-            commentsWeight = 0.35f,
-            onLongPressDelete = {},
+            commentsOrEditWeight = 0.35f,
+            onLongPress = {},
         )
     }
 }

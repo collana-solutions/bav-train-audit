@@ -66,4 +66,9 @@
     <string name="wagon_error_header_comments">Comments</string>
     <string name="wagon_error_toast_long_press_to_delete">Long press to delete</string>
 
+    <!-- Wagon Filters -->
+    <string name="wagon_filter_all">ALL</string>
+    <string name="wagon_filter_with_errors">WITH ERRORS</string>
+    <string name="wagon_filter_no_errors">WITHOUT ERRORS</string>
+
 </resources>

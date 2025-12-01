@@ -28,6 +28,7 @@ sealed class FormField<T>(
     open val showError: Boolean = false,
     open val enabled: Boolean = true,
     open val maxWidth: Dp = 150.dp,
+    open val outsideLabel: Boolean = true,
 ) {
 
     /**
@@ -45,9 +46,21 @@ sealed class FormField<T>(
         override val showError: Boolean = false,
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
+        override val outsideLabel: Boolean = true,
         val singleLine: Boolean = true,
+        val showSearch: Boolean = false,
         val isPassword: Boolean = false,
-    ) : FormField<String>(key, label, value, error, required, showError, enabled, maxWidth)
+    ) : FormField<String>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel
+    )
 
     /**
      * Integer number field.
@@ -64,7 +77,19 @@ sealed class FormField<T>(
         override val showError: Boolean = false,
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
-    ) : FormField<Int?>(key, label, value, error, required, showError, enabled, maxWidth)
+        override val outsideLabel: Boolean = true,
+
+        ) : FormField<Int?>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel
+    )
 
     /**
      * Floating-point number field.
@@ -81,7 +106,18 @@ sealed class FormField<T>(
         override val showError: Boolean = false,
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
-    ) : FormField<Float?>(key, label, value, error, required, showError, enabled, maxWidth)
+        override val outsideLabel: Boolean = true,
+    ) : FormField<Float?>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel
+    )
 
     /**
      * Generic select / dropdown field.
@@ -103,9 +139,20 @@ sealed class FormField<T>(
         override val showError: Boolean = false,
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
+        override val outsideLabel: Boolean = true,
         val optionLabel: (TOption) -> String,
         val options: List<TOption>?,
-    ) : FormField<TOption?>(key, label, value, error, required, showError, enabled, maxWidth)
+    ) : FormField<TOption?>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel
+    )
 
     /**
      * Searchable select / autocomplete field.
@@ -129,11 +176,22 @@ sealed class FormField<T>(
         override val showError: Boolean = false,
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 150.dp,
+        override val outsideLabel: Boolean = true,
         val optionLabel: (TOption) -> String,
         val options: List<TOption>?,
         val clearOnSelect: Boolean = false,
         val useNumericKeyboard: Boolean = false,
-    ) : FormField<TOption?>(key, label, value, error, required, showError, enabled, maxWidth)
+    ) : FormField<TOption?>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel
+    )
 
     /**
      * Simple time field (hours + minutes).
@@ -154,5 +212,17 @@ sealed class FormField<T>(
         override val showError: Boolean = false,
         override val enabled: Boolean = true,
         override val maxWidth: Dp = 140.dp,
-    ) : FormField<LocalTime?>(key, label, value, error, required, showError, enabled, maxWidth)
+        override val outsideLabel: Boolean = true,
+
+        ) : FormField<LocalTime?>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel,
+    )
 }

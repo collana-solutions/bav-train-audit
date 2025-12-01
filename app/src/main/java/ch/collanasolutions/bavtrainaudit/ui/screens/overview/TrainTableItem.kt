@@ -1,0 +1,173 @@
+package ch.collanasolutions.bavtrainaudit.ui.screens.overview
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
+
+@Composable
+fun TrainTableItem(
+    modifier: Modifier = Modifier,
+    train: TrainInfoState,
+    onOpen: () -> Unit,
+    onDelete: () -> Unit,
+    isEvenRow: Boolean = false
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = if (isEvenRow) Color(0xFFF5F5F5) else Color.White,
+        shape = RoundedCornerShape(4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Train number with alert indicator
+            Box(
+                modifier = Modifier.weight(0.6f)
+            ) {
+                Text(
+                    text = train.trainNumber.toString(),
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp
+                )
+                if (train.hasAlert) {
+                    Surface(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .offset(x = (-8).dp, y = (-8).dp),
+                        color = Color(0xFFDC143C),
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "!",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Train ID
+            Text(
+                text = train.trainId,
+                fontSize = 14.sp,
+                modifier = Modifier.weight(1.2f)
+            )
+
+            // From station
+            train.trainStartStation?.let {
+                Text(
+                    text = it,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // To station
+            train.trainEndStation?.let {
+                Text(
+                    text = it,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Import date (already formatted String in TrainInfoState)
+            Text(
+                text = train.trainDate,
+                fontSize = 14.sp,
+                modifier = Modifier.weight(1f)
+            )
+
+            // Status badge wrapped in Box to keep it left-aligned
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Surface(
+                    color = when (train.status) {
+                        TrainStatusType.IN_PROGRESS -> Color(0xFFe7e272)
+                        TrainStatusType.COMPLETED -> Color(0xFF97d7a0)
+                        TrainStatusType.SENT -> Color(0xFFb9e6dd)
+                        TrainStatusType.NOT_OPEN -> Color.Transparent
+                    },
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = when (train.status) {
+                            TrainStatusType.IN_PROGRESS -> "In arbeit"
+                            TrainStatusType.COMPLETED -> "Abgeschlossen"
+                            TrainStatusType.SENT -> "Versendet"
+                            TrainStatusType.NOT_OPEN -> ""
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        fontSize = 13.sp
+                    )
+                }
+            }
+
+            // Open button (reused from common widgets)
+            CustomButton(
+                onClick = onOpen,
+                height = 40.dp,
+                fillMaxWidth = false
+            ) {
+                Text("Öffnen", fontSize = 13.sp)
+            }
+
+            // Email indicator
+            Box(
+                modifier = Modifier.width(32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (train.emailSent) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.material_symbols_light_mail_outline),
+                        contentDescription = "Email sent",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
+            // Delete button
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.material_symbols_light_delete_outline_rounded),
+                    contentDescription = "Delete",
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
+}

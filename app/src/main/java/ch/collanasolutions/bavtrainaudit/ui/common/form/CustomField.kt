@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalTime
 import ch.collanasolutions.bavtrainaudit.R
 
-
 /**
  * Single entry point to render any [FormField] type as a Material3 component.
  * - [FormField.Text]             Simple String input, single or multi line.
@@ -45,7 +49,8 @@ import ch.collanasolutions.bavtrainaudit.R
  * - [FormField.Time]             Simple hours/minutes selector (no system time picker).
  *
  * Design:
- * - Labels for text/number fields are rendered as a fixed text **above** the field
+ * - Labels for text/number fields can be rendered either outside the field (above)
+ *   or inside as the TextField label, depending on [FormField.Text.outsideLabel] and equivalents.
  * - Labels and helper/error text use `bodyLarge` bold to match the Select style.
  *
  * Keyboard:
@@ -76,6 +81,7 @@ fun <T> CustomField(
     when (field) {
 
         is FormField.Text -> {
+
             val error = field.error
             val requiredError = field.required && field.value.isBlank()
             val isError = field.showError && (error != null || requiredError)
@@ -88,30 +94,54 @@ fun <T> CustomField(
 
             // If caller didn't provide keyboardOptions, we set imeAction = Next by default.
             val baseOptions = keyboardOptions ?: KeyboardOptions.Default
-            val effectiveKeyboardOptions = if (keyboardOptions == null) {
-                baseOptions.copy(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Next,
-                )
-            } else {
-                baseOptions.copy(
-                    keyboardType = KeyboardType.Text,
-                )
-            }
+            val effectiveKeyboardOptions = baseOptions
 
             Column(
                 modifier = modifier.widthIn(max = field.maxWidth),
             ) {
-                Text(
-                    text = field.label,
-                    color = labelColor,
-                    style = labelTextStyle,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
+                if (field.outsideLabel) {
+                    Text(
+                        text = field.label,
+                        color = labelColor,
+                        style = labelTextStyle,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
 
                 OutlinedTextField(
                     value = field.value,
                     onValueChange = { onValueChange(it as T) },
+                    label = if (field.outsideLabel) {
+                        null
+                    } else {
+                        {
+                            Text(
+                                text = field.label,
+                                color = labelColor,
+                                style = labelTextStyle,
+                            )
+                        }
+                    },
+                    trailingIcon = if (field.showSearch) {
+                        {
+                            val hasText = field.value.isNotBlank()
+                            IconButton(
+                                onClick = { onValueChange("" as T) },
+                                enabled = field.enabled,
+                            ) {
+                                Icon(
+                                    imageVector = if (hasText) Icons.Filled.SearchOff else Icons.Filled.Search,
+                                    contentDescription = if (hasText) {
+                                        "Clear search"
+                                    } else {
+                                        "Search"
+                                    },
+                                )
+                            }
+                        }
+                    } else {
+                        null
+                    },
                     isError = isError,
                     enabled = field.enabled,
                     visualTransformation =
@@ -170,15 +200,28 @@ fun <T> CustomField(
             Column(
                 modifier = modifier.widthIn(max = field.maxWidth),
             ) {
-                Text(
-                    text = field.label,
-                    color = labelColor,
-                    style = labelTextStyle,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
+                if (field.outsideLabel) {
+                    Text(
+                        text = field.label,
+                        color = labelColor,
+                        style = labelTextStyle,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
 
                 OutlinedTextField(
                     value = text,
+                    label = if (field.outsideLabel) {
+                        null
+                    } else {
+                        {
+                            Text(
+                                text = field.label,
+                                color = labelColor,
+                                style = labelTextStyle,
+                            )
+                        }
+                    },
                     onValueChange = { newText ->
                         // Allow empty → null
                         if (newText.isBlank()) {
@@ -260,15 +303,28 @@ fun <T> CustomField(
             Column(
                 modifier = modifier.widthIn(max = field.maxWidth),
             ) {
-                Text(
-                    text = field.label,
-                    color = labelColor,
-                    style = labelTextStyle,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
+                if (field.outsideLabel) {
+                    Text(
+                        text = field.label,
+                        color = labelColor,
+                        style = labelTextStyle,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
 
                 OutlinedTextField(
                     value = text,
+                    label = if (field.outsideLabel) {
+                        null
+                    } else {
+                        {
+                            Text(
+                                text = field.label,
+                                color = labelColor,
+                                style = labelTextStyle,
+                            )
+                        }
+                    },
                     onValueChange = { newText ->
                         if (newText.isBlank()) {
                             text = ""
@@ -393,12 +449,14 @@ private fun CustomFieldPreview() {
                 CustomField(
                     field = FormField.Text(
                         key = "name",
-                        label = "Name",
+                        label = "Name (searchable)",
                         value = nameValue,
-                        enabled = false,
+                        enabled = true,
                         required = false,
                         showError = showErrors,
                         maxWidth = 220.dp,
+                        outsideLabel = false,
+                        showSearch = true, // demo of trailing search icon
                     ),
                     onValueChange = { nameValue = it },
                     keyboardActions = KeyboardActions(

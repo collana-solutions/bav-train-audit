@@ -1,16 +1,16 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.info
+package ch.collanasolutions.bavtrainaudit.ui.screens.state
 
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Immutable state for the Train Info form in [TrainInfoScreen].
+ * Immutable state for the Train Info form in [ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen].
  *
  * This is the single source of truth for all field values.
  * Use [copy] to update individual fields.
  */
-data class TrainInfoScreenState(
+data class TrainInfoState(
     // Row 1
     val trainNumber: Int? = null,
     val trainDate: String = LocalDate.now().format(
@@ -37,6 +37,14 @@ data class TrainInfoScreenState(
     val comments: String = "",
     val trainIdAuditor: String? = null,
     val measure: String = "",
+
+    // Extra for Wagons
+    val wagons: List<WagonDataState>  = emptyList(),
+
+    // Extra for TrainsOverview
+    val status: TrainStatusType = TrainStatusType.NOT_OPEN,
+    val hasAlert: Boolean = false,
+    val emailSent: Boolean = false
 ) {
 
     /**

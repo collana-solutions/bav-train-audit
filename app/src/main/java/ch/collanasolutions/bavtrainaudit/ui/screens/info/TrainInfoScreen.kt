@@ -39,6 +39,7 @@ import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -47,7 +48,7 @@ fun TrainInfoScreen(
     onNavigate: (String) -> Unit = {},
 ) {
     // Single mutable state for the entire form
-    var formState by remember { mutableStateOf(TrainInfoScreenState()) }
+    var formState by remember { mutableStateOf(TrainInfoState()) }
 
     // Global flag to enable/disable the entire form at once
     var isFormEnabled by remember { mutableStateOf(true) }
@@ -58,7 +59,7 @@ fun TrainInfoScreen(
     // Optional global validation error (from formState.validate())
     var validationError by remember { mutableStateOf<String?>(null) }
 
-    // Static option lists (dummy data for now)
+    // TODO: Static option lists (dummy data for now, SHOULD COME FROM IMPORTS?)
     val stationOptions = listOf(
         "Zurich HB",
         "Bern",

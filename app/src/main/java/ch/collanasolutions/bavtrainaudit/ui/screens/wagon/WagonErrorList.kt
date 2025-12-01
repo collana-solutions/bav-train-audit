@@ -11,11 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 @Composable
 fun WagonErrorList(
-    entries: List<WagonErrorEntry>,
+    entries: List<WagonErrorEntryState>,
     modifier: Modifier = Modifier,
     onDeleteEntryAtIndex: (Int) -> Unit,
 ) {
@@ -40,15 +43,15 @@ fun WagonErrorList(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
         ) {
-            itemsIndexed(entries) { index, entry ->
+            itemsIndexed(entries) { index: Int, entry : WagonErrorEntryState ->
                 WagonErrorListItem(
                     entry = entry,
                     horizontalSpacing = horizontalSpacing,
                     codeWeight = codeWeight,
                     typeWeight = typeWeight,
                     descriptionWeight = descriptionWeight,
-                    commentsWeight = commentsWeight,
-                    onLongPressDelete = { onDeleteEntryAtIndex(index) },
+                    commentsOrEditWeight = commentsWeight,
+                    onLongPress = { onDeleteEntryAtIndex(index) },
                 )
                 HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
             }
@@ -65,30 +68,30 @@ fun WagonErrorList(
 @Composable
 private fun WagonErrorListPreview() {
     val dummyEntries = listOf(
-        WagonErrorEntry(
+        WagonErrorEntryState(
             carOwner = "SBB Cargo",
             wagonUn = "33/1170",
-            errorCode = WagonErrorCode(
+            errorCode = WagonErrorCodeState(
                 code = "3.4.2",
                 type = "Brake",
                 description = "Brake system pressure too low after multiple test cycles on departure",
             ),
             comments = "Check main brake line before next use.",
         ),
-        WagonErrorEntry(
+        WagonErrorEntryState(
             carOwner = "DB Cargo",
             wagonUn = "31/1203",
-            errorCode = WagonErrorCode(
+            errorCode = WagonErrorCodeState(
                 code = "2.1.1",
                 type = "Door",
                 description = "Side door not fully locked, potential risk of cargo loss during transit",
             ),
             comments = "Driver informed, wagon blocked until fixed.",
         ),
-        WagonErrorEntry(
+        WagonErrorEntryState(
             carOwner = "BLS Cargo",
             wagonUn = "35/1350",
-            errorCode = WagonErrorCode(
+            errorCode = WagonErrorCodeState(
                 code = "4.3.5",
                 type = "Load",
                 description = "Load securing straps damaged, insufficient securing for current route profile",
