@@ -192,6 +192,44 @@ fun ImportScreen3(
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
                             }
+                            "auditoren" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_auditoren.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importAuditor(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "grenzbahnhofe" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_grenzbahnhofe.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importGrenzbahnhofe(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
                             else -> {
                                 // Handle other import types here
                                 errorMessage = "Import für ${item.displayName} noch nicht implementiert"
