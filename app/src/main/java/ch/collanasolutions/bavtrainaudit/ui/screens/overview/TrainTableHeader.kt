@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortFieldType
 
@@ -23,35 +25,35 @@ fun TrainTableHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         SortableHeaderCell(
-            text = "Zugnr.",
+            text = stringResource(R.string.train_table_header_train_number),
             field = TrainSortFieldType.TRAIN_NUMBER,
             sortState = sortState,
             onSort = onSort,
             modifier = Modifier.weight(0.6f)
         )
         SortableHeaderCell(
-            text = "ID",
+            text = stringResource(R.string.train_table_header_train_id),
             field = TrainSortFieldType.TRAIN_ID,
             sortState = sortState,
             onSort = onSort,
             modifier = Modifier.weight(1.2f)
         )
         SortableHeaderCell(
-            text = "Von",
+            text = stringResource(R.string.train_table_header_from_station),
             field = TrainSortFieldType.FROM_STATION,
             sortState = sortState,
             onSort = onSort,
             modifier = Modifier.weight(1f)
         )
         SortableHeaderCell(
-            text = "Bis",
+            text = stringResource(R.string.train_table_header_to_station),
             field = TrainSortFieldType.TO_STATION,
             sortState = sortState,
             onSort = onSort,
             modifier = Modifier.weight(1f)
         )
         SortableHeaderCell(
-            text = "Importdatum",
+            text = stringResource(R.string.train_table_header_import_date),
             field = TrainSortFieldType.IMPORT_DATE,
             sortState = sortState,
             onSort = onSort,

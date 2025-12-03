@@ -16,10 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortState
@@ -137,7 +139,7 @@ fun TrainsOverview(
         CustomField(
             field = FormField.Text(
                 key = "trainSearch",
-                label = "Zugnr.",
+                label = stringResource(R.string.train_info_train_number_label),
                 value = searchQuery,
                 enabled = true,
                 required = false,

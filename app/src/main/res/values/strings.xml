@@ -33,6 +33,21 @@
     <string name="login_password_label">Password</string>
     <string name="login_button">Login</string>
 
+    <!-- Train Table / Overview -->
+    <string name="train_table_alert_indicator">!</string>
+    <string name="train_status_in_progress">In progress</string>
+    <string name="train_status_completed">Completed</string>
+    <string name="train_status_sent">Sent</string>
+    <string name="train_table_open_button">Open</string>
+    <string name="email_sent_content_description">Email sent</string>
+
+    <!-- Train Table Header -->
+    <string name="train_table_header_train_number">Train No.</string>
+    <string name="train_table_header_train_id">ID</string>
+    <string name="train_table_header_from_station">From</string>
+    <string name="train_table_header_to_station">To</string>
+    <string name="train_table_header_import_date">Import date</string>
+
     <!-- Train Info Screen -->
     <string name="train_info_edit_content_description">Edit Train Info</string>
     <string name="train_info_train_number_label">Train Number</string>

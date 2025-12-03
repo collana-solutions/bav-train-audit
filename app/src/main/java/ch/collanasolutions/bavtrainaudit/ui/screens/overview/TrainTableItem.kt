@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,7 +66,7 @@ fun TrainTableItem(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
-                                text = "!",
+                                text = stringResource(R.string.train_table_alert_indicator),
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -123,9 +124,9 @@ fun TrainTableItem(
                 ) {
                     Text(
                         text = when (train.status) {
-                            TrainStatusType.IN_PROGRESS -> "In arbeit"
-                            TrainStatusType.COMPLETED -> "Abgeschlossen"
-                            TrainStatusType.SENT -> "Versendet"
+                            TrainStatusType.IN_PROGRESS -> stringResource(R.string.train_status_in_progress)
+                            TrainStatusType.COMPLETED -> stringResource(R.string.train_status_completed)
+                            TrainStatusType.SENT -> stringResource(R.string.train_status_sent)
                             TrainStatusType.NOT_OPEN -> ""
                         },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -140,7 +141,7 @@ fun TrainTableItem(
                 height = 40.dp,
                 fillMaxWidth = false
             ) {
-                Text("Öffnen", fontSize = 13.sp)
+                Text(stringResource(R.string.train_table_open_button), fontSize = 13.sp)
             }
 
             // Email indicator
@@ -151,7 +152,7 @@ fun TrainTableItem(
                 if (train.emailSent) {
                     Icon(
                         painter = painterResource(id = R.drawable.material_symbols_light_mail_outline),
-                        contentDescription = "Email sent",
+                        contentDescription = stringResource(R.string.email_sent_content_description),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -164,7 +165,7 @@ fun TrainTableItem(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.material_symbols_light_delete_outline_rounded),
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete),
                     modifier = Modifier.size(24.dp)
                 )
             }
