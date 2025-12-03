@@ -53,28 +53,30 @@ private const val VALID_PASSWORD = "pass"
 fun LoginScreen(
     onNavigate: (String) -> Unit = {}
 ) {
+    // ---------- VARIABLES ----------
+
+    // Form state
     var username by remember { mutableStateOf("user") }
     var password by remember { mutableStateOf("pass") }
     var showError by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
 
+    // Helpers
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    /**
-     * Check user credentials while showing LoadingOverlay (3s)
-     */
-    val authenticate: () -> Unit = authenticate@{
-        // Early return if already loading
-        if (isLoading) return@authenticate
+    // ---------- ACTIONS ----------
 
-        // Ensure keyboard hide and focus cleared, reset error
+    fun authenticate() {
+        if (isLoading) return
+
+        // Reset focus and error state
         keyboardController?.hide()
-        focusManager.clearFocus(true)
+        focusManager.clearFocus(force = true)
         showError = false
 
-        // Check user-password with delay to mitigate brute-force attacks
+        // Fake async login with delay
         scope.launch {
             isLoading = true
             delay(3000)
@@ -86,6 +88,8 @@ fun LoginScreen(
             isLoading = false
         }
     }
+
+    // ---------- UI ----------
 
     Box(
         modifier = Modifier
@@ -102,7 +106,7 @@ fun LoginScreen(
             LogoInfo()
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Login Box
+            // Login card
             Card(
                 modifier = Modifier.widthIn(max = 500.dp),
                 colors = CardDefaults.cardColors(
@@ -124,7 +128,7 @@ fun LoginScreen(
                     )
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    // User Input
+                    // Username
                     CustomField(
                         field = FormField.Text(
                             key = "username",
@@ -136,13 +140,14 @@ fun LoginScreen(
                             maxWidth = 400.dp,
                         ),
                         onValueChange = { username = it },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(
                             onNext = { focusManager.moveFocus(FocusDirection.Next) },
                         ),
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Password Input
+                    // Password
                     CustomField(
                         field = FormField.Text(
                             key = "password",
@@ -179,7 +184,7 @@ fun LoginScreen(
                     }
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Login Button
+                    // Login button
                     CustomButton(
                         enabled = !isLoading,
                         onClick = { authenticate() },

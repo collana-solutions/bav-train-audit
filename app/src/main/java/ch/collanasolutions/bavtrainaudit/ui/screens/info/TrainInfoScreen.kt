@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,27 +40,31 @@ import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
+import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TrainInfoScreen(
     onNavigate: (String) -> Unit = {},
+    viewModel: MainViewModel = koinInject(),
 ) {
-    // Single mutable state for the entire form
-    var formState by remember { mutableStateOf(TrainInfoState()) }
+    // ---------- VARIABLES ----------
 
-    // Global flag to enable/disable the entire form at once
+    // Form state from ViewModel
+    val formState by viewModel.selectedTrain.collectAsState()
+
+    // Global flag to enable/disable the entire form
     var isFormEnabled by remember { mutableStateOf(true) }
 
-    // Controls if field-level validation messages should be shown
+    // Validation state
     var showErrors by remember { mutableStateOf(false) }
-
-    // Optional global validation error (from formState.validate())
     var validationError by remember { mutableStateOf<String?>(null) }
 
-    // TODO: Static option lists (dummy data for now, SHOULD COME FROM IMPORTS?)
+    // Static option lists (TODO: move to ViewModel when they come from imports)
     val stationOptions = listOf(
         "Zurich HB",
         "Bern",
@@ -90,21 +95,36 @@ fun TrainInfoScreen(
         "Auditor 3",
     )
 
+    // Scroll and focus handling
     val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
 
+    // Common spacing for the layout
     val horizonalSpacing = 50.dp
     val verticalSpacing = 18.dp
 
+    // Keyboard config for "Next" navigation
+    val nextKeyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+    val nextKeyboardActions = KeyboardActions(
+        onNext = { focusManager.moveFocus(FocusDirection.Next) },
+    )
+
+    // ---------- ACTIONS ----------
+
+    fun onUpdateForm(trainInfoUpdated: TrainInfoState) {
+        viewModel.updateSelectedTrain(trainInfoUpdated)
+    }
+
     fun onConfirmButtonClick() {
-        val errorCode = formState.validate()
+        val errorCode = formState!!.validate()
         validationError = errorCode
         showErrors = errorCode != null
 
+        // TODO: handle final confirm action with a valid formState; now always navigates
         if (errorCode == null) {
-            // TODO: handle final confirm action with a valid formState
-            // onNavigate(...)
+            // onNavigate(RoutesNav.WagonOverview.name)
         }
+        onNavigate(RoutesNav.WagonOverview.name)
     }
 
     fun onEditButtonClick() {
@@ -112,11 +132,7 @@ fun TrainInfoScreen(
         // TODO: handle edit mode if needed
     }
 
-    // Common keyboard actions: Next moves to the next focusable field
-    val nextKeyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
-    val nextKeyboardActions = KeyboardActions(
-        onNext = { focusManager.moveFocus(FocusDirection.Next) },
-    )
+    // ---------- UI ----------
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -156,23 +172,25 @@ fun TrainInfoScreen(
                     field = FormField.IntNumber(
                         key = "trainNumber",
                         label = stringResource(R.string.train_info_train_number_label),
-                        value = formState.trainNumber,
+                        value = formState!!.trainNumber,
                         required = true,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 200.dp,
                     ),
-                    onValueChange = { formState = formState.copy(trainNumber = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainNumber = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
 
-                // Train Date (Text, prefilled with today, read-only)
+                // Train Date (Text, read-only)
                 CustomField(
                     field = FormField.Text(
                         key = "trainDate",
                         label = stringResource(R.string.train_info_train_date_label),
-                        value = formState.trainDate,
+                        value = formState!!.trainDate,
                         showError = showErrors,
                         enabled = false,
                         maxWidth = 200.dp,
@@ -185,11 +203,13 @@ fun TrainInfoScreen(
                     field = FormField.Time(
                         key = "startTime",
                         label = stringResource(R.string.train_info_start_time_label),
-                        value = formState.startTime,
+                        value = formState!!.startTime,
                         showError = showErrors,
                         enabled = isFormEnabled,
                     ),
-                    onValueChange = { formState = formState.copy(startTime = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(startTime = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -199,11 +219,13 @@ fun TrainInfoScreen(
                     field = FormField.Time(
                         key = "endTime",
                         label = stringResource(R.string.train_info_end_time_label),
-                        value = formState.endTime,
+                        value = formState!!.endTime,
                         showError = showErrors,
                         enabled = isFormEnabled,
                     ),
-                    onValueChange = { formState = formState.copy(endTime = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(endTime = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -213,13 +235,15 @@ fun TrainInfoScreen(
                     field = FormField.Text(
                         key = "trainId",
                         label = stringResource(R.string.train_info_train_id_label),
-                        value = formState.trainId,
+                        value = formState!!.trainId,
                         showError = showErrors,
-                        enabled = isFormEnabled,
+                        enabled = false,
                         maxWidth = 300.dp,
                         required = false,
                     ),
-                    onValueChange = { formState = formState.copy(trainId = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainId = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -236,14 +260,16 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainControlStation",
                         label = stringResource(R.string.train_info_control_station_label),
-                        value = formState.trainControlStation,
+                        value = formState!!.trainControlStation,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 450.dp,
                         options = stationOptions,
                         optionLabel = { it },
                     ),
-                    onValueChange = { formState = formState.copy(trainControlStation = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainControlStation = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -253,12 +279,14 @@ fun TrainInfoScreen(
                     field = FormField.IntNumber(
                         key = "totalWagons",
                         label = stringResource(R.string.train_info_total_wagons_label),
-                        value = formState.totalWagons,
+                        value = formState!!.totalWagons,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 140.dp,
                     ),
-                    onValueChange = { formState = formState.copy(totalWagons = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(totalWagons = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -268,13 +296,15 @@ fun TrainInfoScreen(
                     field = FormField.IntNumber(
                         key = "wagonRid",
                         label = stringResource(R.string.train_info_wagon_rid_label),
-                        value = formState.wagonRid,
+                        value = formState!!.wagonRid,
                         required = false,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 140.dp,
                     ),
-                    onValueChange = { formState = formState.copy(wagonRid = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(wagonRid = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -284,7 +314,7 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainIdEvu",
                         label = stringResource(R.string.train_info_train_id_evu_label),
-                        value = formState.trainIdEvu,
+                        value = formState!!.trainIdEvu,
                         required = false,
                         showError = showErrors,
                         enabled = isFormEnabled,
@@ -292,7 +322,9 @@ fun TrainInfoScreen(
                         options = evuIdOptions,
                         optionLabel = { it },
                     ),
-                    onValueChange = { formState = formState.copy(trainIdEvu = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainIdEvu = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -309,13 +341,15 @@ fun TrainInfoScreen(
                     field = FormField.IntNumber(
                         key = "trainDebiCode",
                         label = stringResource(R.string.train_info_debi_code_label),
-                        value = formState.trainDebiCode,
+                        value = formState!!.trainDebiCode,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 160.dp,
                         required = false,
                     ),
-                    onValueChange = { formState = formState.copy(trainDebiCode = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainDebiCode = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -325,14 +359,16 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainStartStation",
                         label = stringResource(R.string.train_info_start_station_label),
-                        value = formState.trainStartStation,
+                        value = formState!!.trainStartStation,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 430.dp,
                         options = stationOptions,
                         optionLabel = { it },
                     ),
-                    onValueChange = { formState = formState.copy(trainStartStation = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainStartStation = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -342,7 +378,7 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainBorderOne",
                         label = stringResource(R.string.train_info_border_one_label),
-                        value = formState.trainBorderOne,
+                        value = formState!!.trainBorderOne,
                         required = false,
                         showError = showErrors,
                         enabled = isFormEnabled,
@@ -350,7 +386,9 @@ fun TrainInfoScreen(
                         options = borderOptions,
                         optionLabel = { it },
                     ),
-                    onValueChange = { formState = formState.copy(trainBorderOne = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(trainBorderOne = newValue))
+                    },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
                 )
@@ -376,14 +414,16 @@ fun TrainInfoScreen(
                             field = FormField.SearchableSelect(
                                 key = "trainEndStation",
                                 label = stringResource(R.string.train_info_end_station_label),
-                                value = formState.trainEndStation,
+                                value = formState!!.trainEndStation,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 450.dp,
                                 options = stationOptions,
                                 optionLabel = { it },
                             ),
-                            onValueChange = { formState = formState.copy(trainEndStation = it) },
+                            onValueChange = { newValue ->
+                                onUpdateForm(formState!!.copy(trainEndStation = newValue))
+                            },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
                         )
@@ -393,14 +433,16 @@ fun TrainInfoScreen(
                             field = FormField.Select(
                                 key = "trainLanguage",
                                 label = stringResource(R.string.train_info_language_label),
-                                value = formState.trainLanguage,
+                                value = formState!!.trainLanguage,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 140.dp,
                                 options = languageOptions,
                                 optionLabel = { it },
                             ),
-                            onValueChange = { formState = formState.copy(trainLanguage = it) },
+                            onValueChange = { newValue ->
+                                onUpdateForm(formState!!.copy(trainLanguage = newValue))
+                            },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
                         )
@@ -416,7 +458,7 @@ fun TrainInfoScreen(
                             field = FormField.SearchableSelect(
                                 key = "trainIdAuditor",
                                 label = stringResource(R.string.train_info_auditor_label),
-                                value = formState.trainIdAuditor,
+                                value = formState!!.trainIdAuditor,
                                 required = false,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
@@ -424,7 +466,9 @@ fun TrainInfoScreen(
                                 options = auditorOptions,
                                 optionLabel = { it },
                             ),
-                            onValueChange = { formState = formState.copy(trainIdAuditor = it) },
+                            onValueChange = { newValue ->
+                                onUpdateForm(formState!!.copy(trainIdAuditor = newValue))
+                            },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
                         )
@@ -434,13 +478,15 @@ fun TrainInfoScreen(
                             field = FormField.Text(
                                 key = "measure",
                                 label = stringResource(R.string.train_info_measure_label),
-                                value = formState.measure,
+                                value = formState!!.measure,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 350.dp,
                                 required = false,
                             ),
-                            onValueChange = { formState = formState.copy(measure = it) },
+                            onValueChange = { newValue ->
+                                onUpdateForm(formState!!.copy(measure = newValue))
+                            },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
                         )
@@ -452,14 +498,16 @@ fun TrainInfoScreen(
                     field = FormField.Text(
                         key = "comments",
                         label = stringResource(R.string.train_info_comments_label),
-                        value = formState.comments,
+                        value = formState!!.comments,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 490.dp,
                         singleLine = false,
                         required = false,
                     ),
-                    onValueChange = { formState = formState.copy(comments = it) },
+                    onValueChange = { newValue ->
+                        onUpdateForm(formState!!.copy(comments = newValue))
+                    },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = { focusManager.clearFocus() },
@@ -480,7 +528,7 @@ fun TrainInfoScreen(
             }
         }
 
-        // Bottom row (non-scrollable): confirm button always visible
+        // Bottom row: confirm button always visible
         FlowRow(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier.fillMaxWidth(),
@@ -500,7 +548,7 @@ fun TrainInfoScreen(
             ) {
                 CustomButton(
                     enabled = true,
-                    onClick = { onConfirmButtonClick() },
+                    onClick = :: onConfirmButtonClick,
                 ) {
                     Text(
                         text = stringResource(R.string.start).uppercase(),

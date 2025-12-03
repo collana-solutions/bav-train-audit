@@ -22,6 +22,7 @@
     <string name="login_error_invalid_credentials">Invalid username or password</string>
     <string name="form_error_missing_import_data">Missing import data for this field</string>
     <string name="train_info_validation_error">Please check the highlighted fields</string>
+    <string name="wagon_error_car_owner_required">Car owner is required</string>
 
     <!-- Tabs -->
     <string name="tabs_trains">Trains</string>
@@ -47,6 +48,12 @@
     <string name="train_table_header_from_station">From</string>
     <string name="train_table_header_to_station">To</string>
     <string name="train_table_header_import_date">Import date</string>
+
+    <!-- Delete train dialog -->
+    <string name="dialog_delete_train_title">Delete train</string>
+    <string name="dialog_delete_train_message">
+        Are you sure you want to delete the train with ID ***%1$s***? This action cannot be undone.
+    </string>
 
     <!-- Train Info Screen -->
     <string name="train_info_edit_content_description">Edit Train Info</string>

@@ -2,12 +2,18 @@ package ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels
 
 import androidx.lifecycle.ViewModel
 import ch.collanasolutions.bavtrainaudit.data.UiState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.koin.core.component.KoinComponent
 
-class MainViewModel(): ViewModel(), KoinComponent {
+class MainViewModel() : ViewModel(), KoinComponent {
 
     //managing UI states
     private val _uiState = MutableStateFlow(UiState())
@@ -34,6 +40,464 @@ class MainViewModel(): ViewModel(), KoinComponent {
 
     fun resetSelectedWagonNr() {
         _selectedWagonNr.value = null
+    }
+
+    // ---------- DOMAIN STATE USED FIELDS ----------
+
+    private val _allTrains = MutableStateFlow<List<TrainInfoState>>(emptyList())
+    val allTrains: StateFlow<List<TrainInfoState>> = _allTrains.asStateFlow()
+
+    private val _selectedTrain = MutableStateFlow<TrainInfoState?>(null)
+    val selectedTrain: StateFlow<TrainInfoState?> = _selectedTrain.asStateFlow()
+
+    private val _selectedWagon = MutableStateFlow<WagonDataState?>(null)
+    val selectedWagon: StateFlow<WagonDataState?> = _selectedWagon.asStateFlow()
+
+    private val _errorCodes = MutableStateFlow<List<WagonErrorCodeState>>(emptyList())
+    val errorCodes: StateFlow<List<WagonErrorCodeState>> = _errorCodes.asStateFlow()
+
+    // ---------- TRAIN SELECTION & UPDATE ----------
+
+    fun selectTrain(train: TrainInfoState?) {
+        _selectedTrain.value = train
+        _selectedWagon.value = null
+    }
+
+    fun deleteTrain(train: TrainInfoState) {
+        _allTrains.value = _allTrains.value.filterNot { it.trainId == train.trainId }
+        _selectedTrainNr.value = null
+        if (_selectedTrain.value?.trainId == train.trainId) {
+            _selectedTrain.value = null
+            _selectedWagon.value = null
+        }
+        // TODO: Delete from local database
+    }
+
+    /**
+     * Updates selectedTrain and keeps allTrains in sync.
+     */
+    fun updateSelectedTrain(trainInfoUpdated: TrainInfoState) {
+        updateTrainInLists(trainInfoUpdated)
+    }
+
+    /**
+     * Helper to replace a train in selectedTrain and allTrains.
+     */
+    private fun updateTrainInLists(updatedTrain: TrainInfoState) {
+        _selectedTrain.value = updatedTrain
+        _allTrains.value = _allTrains.value.map { train ->
+            if (train.trainId == updatedTrain.trainId) updatedTrain else train
+        }
+    }
+
+    // ---------- WAGON SELECTION & ERRORS ----------
+
+    fun selectWagon(wagon: WagonDataState?) {
+        _selectedWagon.value = wagon
+        _selectedWagonNr.value = wagon?.wagonNr
+    }
+
+    /**
+     * Helper to update a single wagon in the currently selected train,
+     * and then propagate the change to allTrains.
+     */
+    private fun updateSelectedWagonAndTrain(updatedWagon: WagonDataState) {
+        val currentTrain = _selectedTrain.value ?: return
+        val updatedWagons = currentTrain.wagons.map { wagon ->
+            if (wagon.wagonNr == updatedWagon.wagonNr) updatedWagon else wagon
+        }
+        val updatedTrain = currentTrain.copy(wagons = updatedWagons)
+        _selectedWagon.value = updatedWagon
+        updateTrainInLists(updatedTrain)
+    }
+
+    fun addWagonError(errorEntry: WagonErrorEntryState) {
+        val current = _selectedWagon.value ?: return
+        val updatedErrors = current.errors + errorEntry
+        val updatedWagon = current.copy(
+            errors = updatedErrors, numberOfRegisteredErrors = updatedErrors.size
+        )
+        updateSelectedWagonAndTrain(updatedWagon)
+    }
+
+    fun removeWagonError(errorEntry: WagonErrorEntryState) {
+        val current = _selectedWagon.value ?: return
+        val updatedErrors = current.errors.filterNot { it == errorEntry }
+        val updatedWagon = current.copy(
+            errors = updatedErrors, numberOfRegisteredErrors = updatedErrors.size
+        )
+        updateSelectedWagonAndTrain(updatedWagon)
+    }
+
+    // ---------- DUMMY DATA ----------
+
+    fun loadDummyDataToTest() {
+        // In case is triggered again
+        if (_allTrains.value.isNotEmpty()) return
+        val errorCode1 = WagonErrorCodeState(
+            code = "1.3.1.1",
+            type = "Radreifen / Teile des Vollrades:",
+            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
+            severity = "M) Meldung an EVU /zu untersuchen"
+        )
+        val errorCode2 = WagonErrorCodeState(
+            code = "3.3.3.3",
+            type = "Radreifen / Teile des Vollrades:",
+            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
+            severity = "M) Meldung an EVU /zu untersuchen"
+        )
+        val errorCode3 = WagonErrorCodeState(
+            code = "6.6.6.6",
+            type = "Radreifen / Teile des Vollrades:",
+            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
+            severity = "M) Meldung an EVU /zu untersuchen"
+        )
+
+        _errorCodes.value = listOf(
+            errorCode1, errorCode2, errorCode3,
+        )
+
+        _allTrains.value = listOf(
+            // ===== TRAIN 43099 =====
+            TrainInfoState(
+                trainNumber = 43099,
+                trainId = "43099_041120250917",
+                trainStartStation = "Kaan-Marienborn",
+                trainEndStation = "Zabcice",
+                trainDate = "20.10.2025 09:11",
+                status = TrainStatusType.IN_PROGRESS,
+                hasAlert = true,
+                emailSent = true,
+                wagons = listOf(
+                    WagonDataState(
+                        wagonNr = "3385 4506 2014",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ),
+                    WagonDataState(
+                        wagonNr = "3385 4506 2001",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 2,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode1,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ), WagonErrorEntryState(
+                                errorCode = errorCode2,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            )
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    ),
+                    WagonDataState(
+                        wagonNr = "3385 4506 2067",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 5,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode1,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode2,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    ),
+                    WagonDataState(
+                        wagonNr = "3385 4506 2066",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ),
+                )
+            ),
+
+            // ===== TRAIN 43098 =====
+            TrainInfoState(
+                trainNumber = 43098,
+                trainId = "43098_041120250917",
+                trainStartStation = "Milano",
+                trainEndStation = "Zürich HB",
+                trainDate = "20.10.2025 09:11",
+                status = TrainStatusType.IN_PROGRESS,
+                hasAlert = true,
+                emailSent = false,
+                wagons = listOf(
+                    WagonDataState(
+                        wagonNr = "3385 1111 0001",
+                        tara = "21",
+                        weightNet = "58.00",
+                        weightBrute = "79.00",
+                        unoGs = "33/1203",
+                        numberOfRegisteredErrors = 1,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode1,
+                                carOwner = "FS",
+                                wagonUn = "1203",
+                                comments = "Left wheel",
+                            )
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    ), WagonDataState(
+                        wagonNr = "3385 1111 0002",
+                        tara = "23",
+                        weightNet = "60.10",
+                        weightBrute = "83.10",
+                        unoGs = "30/1993",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ), WagonDataState(
+                        wagonNr = "3385 1111 0003",
+                        tara = "24",
+                        weightNet = "61.45",
+                        weightBrute = "85.45",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 3,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode2,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "Repeated defect",
+                            ),
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    )
+                )
+            ),
+
+            // ===== TRAIN 41022 =====
+            TrainInfoState(
+                trainNumber = 41022,
+                trainId = "41022_041120250917",
+                trainStartStation = "Basel SBB",
+                trainEndStation = "Rotterdam",
+                trainDate = "20.10.2025 09:11",
+                status = TrainStatusType.COMPLETED,
+                hasAlert = false,
+                emailSent = false,
+                wagons = listOf(
+                    WagonDataState(
+                        wagonNr = "3385 2222 1001",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ), WagonDataState(
+                        wagonNr = "3385 2222 1002",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 2,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode2,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode2,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "Same side",
+                            ),
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    )
+                )
+            ),
+
+            // ===== TRAIN 41020 =====
+            TrainInfoState(
+                trainNumber = 41020,
+                trainId = "41020_041120250917",
+                trainStartStation = "Basel SBB",
+                trainEndStation = "München",
+                trainDate = "19.10.2025 09:50",
+                status = TrainStatusType.SENT,
+                hasAlert = false,
+                emailSent = true,
+                wagons = listOf(
+                    WagonDataState(
+                        wagonNr = "3385 3333 2001",
+                        tara = "21",
+                        weightNet = "57.00",
+                        weightBrute = "78.00",
+                        unoGs = "33/1202",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ), WagonDataState(
+                        wagonNr = "3385 3333 2002",
+                        tara = "22",
+                        weightNet = "59.00",
+                        weightBrute = "81.00",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 1,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode1,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "",
+                            )
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    )
+                )
+            ),
+
+            // ===== TRAIN 41323 =====
+            TrainInfoState(
+                trainNumber = 41323,
+                trainId = "41323_041120250917",
+                trainStartStation = "Bern SBB",
+                trainEndStation = "Prague",
+                trainDate = "19.10.2025 09:50",
+                status = TrainStatusType.NOT_OPEN,
+                hasAlert = false,
+                emailSent = false,
+                wagons = listOf(
+                    WagonDataState(
+                        wagonNr = "3385 4444 3001",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ), WagonDataState(
+                        wagonNr = "3385 4444 3002",
+                        tara = "22",
+                        weightNet = "59.52",
+                        weightBrute = "81.85",
+                        unoGs = "33/1170",
+                        numberOfRegisteredErrors = 4,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode1, carOwner = "", wagonUn = "", comments = ""
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode2, carOwner = "", wagonUn = "", comments = ""
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3, carOwner = "", wagonUn = "", comments = ""
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3,
+                                carOwner = "",
+                                wagonUn = "",
+                                comments = "Critical"
+                            ),
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    )
+                )
+            ),
+
+            // ===== TRAIN 41042 =====
+            TrainInfoState(
+                trainNumber = 41042,
+                trainId = "41042_041120250917",
+                trainStartStation = "Alicante SBB",
+                trainEndStation = "Granada",
+                trainDate = "19.10.2025 09:50",
+                status = TrainStatusType.NOT_OPEN,
+                hasAlert = false,
+                emailSent = false,
+                wagons = listOf(
+                    WagonDataState(
+                        wagonNr = "3385 5555 4001",
+                        tara = "21",
+                        weightNet = "58.30",
+                        weightBrute = "79.30",
+                        unoGs = "33/1202",
+                        numberOfRegisteredErrors = 0,
+                        errors = emptyList(),
+                        statusColor = WagonStatusColorType.GREEN
+                    ), WagonDataState(
+                        wagonNr = "3385 5555 4002",
+                        tara = "23",
+                        weightNet = "60.00",
+                        weightBrute = "83.00",
+                        unoGs = "33/1993",
+                        numberOfRegisteredErrors = 2,
+                        errors = listOf(
+                            WagonErrorEntryState(
+                                errorCode = errorCode2, carOwner = "", wagonUn = "", comments = ""
+                            ),
+                            WagonErrorEntryState(
+                                errorCode = errorCode3, carOwner = "", wagonUn = "", comments = ""
+                            ),
+                        ),
+                        statusColor = WagonStatusColorType.YELLOW
+                    )
+                )
+            ),
+        )
     }
 
 

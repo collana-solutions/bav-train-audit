@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,160 +30,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
+import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusFilterType
+import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
-
-// Sample data for preview / initial state TODO DELETE
-var trainInfoSampleData =
-    TrainInfoState(
-        wagons = listOf(
-            WagonDataState(
-                wagonNr = "3385 4506 2014",
-                tara = "22",
-                weightNet = "59.52",
-                weightBrute = "81.85",
-                unoGs = "33/1170",
-                numberOfRegisteredErrors = 0,
-                errors = emptyList(),
-                statusColor = WagonStatusColorType.GREEN
-            ),
-            WagonDataState(
-                wagonNr = "3385 4506 2001",
-                tara = "22",
-                weightNet = "59.52",
-                weightBrute = "81.85",
-                unoGs = "33/1170",
-                numberOfRegisteredErrors = 2,
-                errors = listOf(
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "1.3.1.1",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    ),
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "3.3.3.3",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    )
-                ),
-                statusColor = WagonStatusColorType.YELLOW
-            ),
-            WagonDataState(
-                wagonNr = "3385 4506 2067",
-                tara = "22",
-                weightNet = "59.52",
-                weightBrute = "81.85",
-                unoGs = "33/1170",
-                numberOfRegisteredErrors = 6,
-                errors = listOf(
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "1.3.1.1",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    ),
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "3.3.3.3",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    ),
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "6.6.6.6",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    ),
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "6.6.6.6",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    ),
-                    WagonErrorEntryState(
-                        errorCode = WagonErrorCodeState(
-                            code = "6.6.6.6",
-                            type = "Radreifen / Teile des Vollrades:",
-                            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                            severity = "M) Meldung an EVU /zu untersuchen"
-                        ),
-                        carOwner = "",
-                        wagonUn = "",
-                        comments = "",
-                    )
-                ),
-                statusColor = WagonStatusColorType.YELLOW
-            ),
-            WagonDataState(
-                wagonNr = "3385 4506 2066",
-                tara = "22",
-                weightNet = "59.52",
-                weightBrute = "81.85",
-                unoGs = "33/1170",
-                numberOfRegisteredErrors = 0,
-                errors = emptyList(),
-                statusColor = WagonStatusColorType.GREEN
-            ),
-        ),
-    )
+import org.koin.compose.koinInject
 
 @Composable
 fun WagonOverviewScreen(
     modifier: Modifier = Modifier,
     onNavigate: (String) -> Unit = {},
+    viewModel: MainViewModel = koinInject(),
 ) {
-    fun onWagonOkClick(wagon: WagonDataState) {
-        // TODO: Validate and change State of the Wagon
-    }
+    // ---------- VARIABLES ----------
 
-    fun onWagonAddErrorOrErrorClick(wagon: WagonDataState) {
-        // TODO: Navigate to WagonErrorScreen
-    }
+    // From ViewModel
+    val trainInfo by viewModel.selectedTrain.collectAsState()
 
-    // Sample data for preview / initial state - TODO: Should come from ViewModel
-    var trainInfo = remember { trainInfoSampleData }
     val context = LocalContext.current
-    val isTrainInfoHeaderEnabled = remember { mutableStateOf(false) }
+
+    // Header editable state
+    var isTrainInfoHeaderEnabled by remember { mutableStateOf(false) }
+
+    // Filters
     var searchQuery by remember { mutableStateOf("") }
     var selectedStatus by remember { mutableStateOf(WagonStatusFilterType.ALL) }
-    val filteredWagons: List<WagonDataState> = trainInfo.wagons.filter { wagon: WagonDataState ->
+
+    // Filtered wagons
+    val filteredWagons: List<WagonDataState> = trainInfo!!.wagons.filter { wagon: WagonDataState ->
         val matchesSearch = wagon.wagonNr.contains(searchQuery, ignoreCase = true)
         val matchesStatus = when (selectedStatus) {
             WagonStatusFilterType.ALL -> true
@@ -191,14 +68,33 @@ fun WagonOverviewScreen(
         }
         matchesSearch && matchesStatus
     }
-    val totalWagons = trainInfo.wagons.size
+
+    // Stats
+    val totalWagons = trainInfo!!.wagons.size
     var wagonsWithErrors = 0
     var totalErrors = 0
-    trainInfo.wagons.forEach { wagon: WagonDataState ->
+    trainInfo!!.wagons.forEach { wagon: WagonDataState ->
         val errorCount = wagon.errors.size
         if (errorCount > 0) wagonsWithErrors++
         totalErrors += errorCount
     }
+
+    // ---------- ACTIONS ----------
+
+    fun onWagonAddErrorOrErrorClick(wagon: WagonDataState) {
+        viewModel.selectWagon(wagon)
+        onNavigate(RoutesNav.WagonErrors.name)
+    }
+
+    fun onWagonOkClick(wagon: WagonDataState) {
+        // TODO: Validate and change state of the wagon
+    }
+
+    fun onUpdateHeaderTrainInfo(trainInfoUpdated: TrainInfoState) {
+        viewModel.updateSelectedTrain(trainInfoUpdated)
+    }
+
+    // ---------- UI ----------
 
     Column(
         modifier = modifier
@@ -207,15 +103,15 @@ fun WagonOverviewScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Train Info Card
+        // Train info header
         TrainInfoHeader(
-            trainInfo = trainInfo,
-            enabled = isTrainInfoHeaderEnabled.value,
-            onEditClick = { isTrainInfoHeaderEnabled.value = !isTrainInfoHeaderEnabled.value },
-            onTrainInfoChanged = { updatedTrainInfo -> trainInfo = updatedTrainInfo }
+            trainInfo = trainInfo!!,
+            enabled = isTrainInfoHeaderEnabled,
+            onEditClick = { isTrainInfoHeaderEnabled = !isTrainInfoHeaderEnabled },
+            onTrainInfoChanged = ::onUpdateHeaderTrainInfo,
         )
 
-        // Search and Filter Row
+        // Search and filter row
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -224,7 +120,7 @@ fun WagonOverviewScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            // Search Field
+            // Search field
             CustomField(
                 field = FormField.Text(
                     key = "wagonSearch",
@@ -243,7 +139,7 @@ fun WagonOverviewScreen(
                 )
             )
 
-            // Status Dropdown
+            // Status dropdown
             CustomField(
                 field = FormField.Select(
                     key = "status",
@@ -255,7 +151,7 @@ fun WagonOverviewScreen(
                     maxWidth = 250.dp,
                     optionLabel = { status -> context.getString(status.labelRes) },
                 ),
-                onValueChange = { it?.let { selectedStatus = it } },
+                onValueChange = { newValue -> newValue?.let { selectedStatus = it } },
             )
 
             // Stats
@@ -273,12 +169,12 @@ fun WagonOverviewScreen(
             )
         }
 
-        // Wagon List
+        // Wagon list
         if (filteredWagons.isNotEmpty()) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                itemsIndexed(filteredWagons) { index: Int, wagon: WagonDataState ->
+                itemsIndexed(filteredWagons) { _: Int, wagon: WagonDataState ->
                     WagonItem(
                         wagon = wagon,
                         onOkClick = { onWagonOkClick(wagon) },
@@ -286,24 +182,22 @@ fun WagonOverviewScreen(
                     )
                 }
             }
-        } else Box(modifier = Modifier.fillMaxSize()) {
-            Text(
-                "No Coincidences",
-                color = Color.Red,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 20.dp)
-            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Text(
+                    "No Coincidences",
+                    color = Color.Red,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 20.dp)
+                )
+            }
         }
     }
 }
 
-
 /**
  * Preview for [WagonOverviewScreen].
- *
- * Uses the same sample data defined inside the composable and renders
- * the full screen inside the app theme.
  */
 @Preview(
     showBackground = true,

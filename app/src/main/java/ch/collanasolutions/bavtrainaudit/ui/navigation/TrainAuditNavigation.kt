@@ -9,6 +9,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,12 +26,12 @@ import androidx.navigation.compose.rememberNavController
 import ch.collanasolutions.bavtrainaudit.BuildConfig
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.EnvironmentLabel
-import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverview
 import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen2
 import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen3
 import ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
+import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverviewScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonOverviewScreen
@@ -51,8 +52,8 @@ enum class RoutesNav(
     TrainsOverview(title = "Übersicht Züge", true),
     TrainDetail(title = "Train detail", true),
     TrainInfo(title = "Train Information", hasAppBar = true),
-    WagonErrors(title= "Wagon Errors", hasAppBar = true),
-    WagonOverview(title= "Wagenubersicht", hasAppBar = true),
+    WagonErrors(title = "Wagon Errors", hasAppBar = true),
+    WagonOverview(title = "Wagenubersicht", hasAppBar = true),
     // Add more routes as needed
     // const val INSPECTION = "inspection"
     // const val WAGON_LIST = "wagon_list"
@@ -68,6 +69,10 @@ fun TrainAuditNavigation(
     viewModel: MainViewModel = koinInject(),
     navController: NavHostController = rememberNavController()
 ) {
+    // FIXME: DELETE LOAD INITIAL DUMMY TRAIN DATA TO TEST
+    LaunchedEffect(Unit) {
+        viewModel.loadDummyDataToTest()
+    }
 
     //collect the UI state
     val uiState by viewModel.uiState.collectAsState()
@@ -134,7 +139,7 @@ fun TrainAuditNavigation(
                             canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                             navigateUp = { navController.navigateUp() },
                             logOutClicked = { navController.popBackStack() },
-                            errorDeleteAction = {trainNr, wagonNr -> Unit}
+                            errorDeleteAction = { trainNr, wagonNr -> Unit }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                     }
@@ -144,7 +149,7 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.WagonOverview.name,
+                startDestination = RoutesNav.TrainsOverview.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -166,15 +171,11 @@ fun TrainAuditNavigation(
                 }
 
                 composable(route = RoutesNav.TrainsOverview.name) {
-                    TrainsOverview(
-                        onNavigateBack = {
-                            navController.popBackStack()
-                        },
-                        onTestItemClicked = { trainNr, wagonNr ->
-                            viewModel.setSelectedTrainNr(trainNr)
-                            viewModel.setSelectedWagonNr(wagonNr)
-                            navController.navigate(RoutesNav.WagonErrors.name)
-
+                    TrainsOverviewScreen(
+                        onOpenTrain = {
+                            //viewModel.setSelectedTrainNr(trainNr)
+                            //viewModel.setSelectedWagonNr(wagonNr)
+                            navController.navigate(RoutesNav.TrainInfo.name)
                         }
                     )
                     /*
@@ -192,7 +193,6 @@ fun TrainAuditNavigation(
                             navController.popBackStack()
                         }
                     )
-
                 }
 
                 composable(route = RoutesNav.Import3.name) {
@@ -201,36 +201,27 @@ fun TrainAuditNavigation(
                             navController.popBackStack()
                         }
                     )
-
                 }
 
                 composable(route = RoutesNav.TrainInfo.name) {
-                    TrainInfoScreen (
-                        onNavigate = {
-                            navController.popBackStack()
+                    TrainInfoScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route)
                         }
                     )
-
-                }
-
-                composable(route = RoutesNav.WagonErrors.name) {
-                    WagonErrorScreen (
-                        onNavigate = {
-                            navController.popBackStack()
-                        }
-                    )
-
                 }
 
                 composable(route = RoutesNav.WagonOverview.name) {
-                    WagonOverviewScreen (
-                        onNavigate = {
-                            navController.popBackStack()
+                    WagonOverviewScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route)
                         }
                     )
-
                 }
 
+                composable(route = RoutesNav.WagonErrors.name) {
+                    WagonErrorScreen()
+                }
 
             }
         }
