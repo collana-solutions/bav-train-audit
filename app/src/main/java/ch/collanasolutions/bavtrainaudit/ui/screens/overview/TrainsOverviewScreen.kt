@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
+import ch.collanasolutions.bavtrainaudit.ui.common.dialog.ErrorTabDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
@@ -44,6 +45,7 @@ fun TrainsOverviewScreen(
     var searchQuery by remember { mutableStateOf("") }
     var sortState by remember { mutableStateOf<TrainSortState?>(null) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showWagonErrorsDialog by remember { mutableStateOf(false) }
 
     // ViewModel state
     val allTrains by viewModel.allTrains.collectAsState()
@@ -100,6 +102,11 @@ fun TrainsOverviewScreen(
         showDeleteDialog = true
     }
 
+    fun onTrainErrorBadgeClickOpenTabDialog(train: TrainInfoState) {
+        viewModel.selectTrain(train)
+        showWagonErrorsDialog = true
+    }
+
     // ---------- UI ----------
 
     BasicDialog(
@@ -116,6 +123,26 @@ fun TrainsOverviewScreen(
             selectedTrain?.let { viewModel.deleteTrain(it) }
         },
     )
+
+    if (showWagonErrorsDialog && selectedTrain != null) {
+        ErrorTabDialog(
+            visible = true,
+            title = stringResource(R.string.detected_wagon_errors),
+            wagons = selectedTrain!!.wagons.filter { it.errors.isNotEmpty() },
+            onCancel = {
+                showWagonErrorsDialog = false
+                viewModel.selectTrain(null)
+            },
+            onConfirm = {
+                showWagonErrorsDialog = false
+                viewModel.selectTrain(null)
+            },
+            onDismiss = {
+                showWagonErrorsDialog = false
+                viewModel.selectTrain(null)
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -158,6 +185,7 @@ fun TrainsOverviewScreen(
                     train = train,
                     onOpen = { onTrainOpenClickNavigate(train) },
                     onDelete = { onTrainDeleteClickOpenDeleteDialog(train) },
+                    onOpenErrors = { onTrainErrorBadgeClickOpenTabDialog(train) },
                     isEvenRow = index % 2 == 0
                 )
             }

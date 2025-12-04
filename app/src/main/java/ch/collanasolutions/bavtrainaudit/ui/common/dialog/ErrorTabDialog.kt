@@ -34,11 +34,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
@@ -195,11 +197,7 @@ fun ErrorTabDialog(
                                         descriptionWeight = descriptionWeight,
                                         commentsOrEditWeight = commentsWeight,
                                         onLongPress = { /* Do Nothing */ },
-                                    )
-                                    HorizontalDivider(
-                                        Modifier,
-                                        DividerDefaults.Thickness,
-                                        DividerDefaults.color
+                                        toastMessage =  stringResource(R.string.no_action_toast)
                                     )
                                     if (index != currentWagon.errors.lastIndex) {
                                         Spacer(modifier = Modifier.height(8.dp))

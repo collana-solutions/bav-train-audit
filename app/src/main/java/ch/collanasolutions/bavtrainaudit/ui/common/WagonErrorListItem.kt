@@ -37,10 +37,10 @@ fun WagonErrorListItem(
     descriptionWeight: Float,
     commentsOrEditWeight: Float,
     onLongPress: () -> Unit,
+    toastMessage: String
 ) {
     val context = LocalContext.current
     val textStyle = MaterialTheme.typography.bodyLarge
-    val toastMessage = stringResource(R.string.wagon_error_toast_long_press_to_delete)
 
     Row(
         modifier = Modifier
@@ -118,6 +118,7 @@ private fun WagonErrorListItemPreview() {
             descriptionWeight = 0.35f,
             commentsOrEditWeight = 0.35f,
             onLongPress = {},
+            toastMessage =  stringResource(R.string.wagon_error_toast_long_press_to_delete)
         )
     }
 }

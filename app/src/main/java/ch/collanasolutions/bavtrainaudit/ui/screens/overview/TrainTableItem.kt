@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -33,6 +35,7 @@ fun TrainTableItem(
     train: TrainInfoState,
     onOpen: () -> Unit,
     onDelete: () -> Unit,
+    onOpenErrors: () -> Unit,
     isEvenRow: Boolean = false
 ) {
     Surface(
@@ -54,64 +57,53 @@ fun TrainTableItem(
                 Text(
                     text = train.trainNumber.toString(),
                     fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp
+                    fontSize = 16.sp,
+                    modifier = Modifier.align(Alignment.CenterStart)
                 )
                 if (train.hasAlert) {
-                    Surface(
+                    IconButton(
+                        onClick = onOpenErrors,
                         modifier = Modifier
-                            .size(20.dp)
-                            .offset(x = (-8).dp, y = (-8).dp),
-                        color = Color(0xFFDC143C),
-                        shape = RoundedCornerShape(50)
+                            .size(34.dp)
+                            .padding(end = 8.dp)
+                            .offset(x = (-15).dp, y = (-15).dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = stringResource(R.string.train_table_alert_indicator),
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = stringResource(R.string.detected_wagon_errors),
+                            tint = Color(0xFFB71C1C),
+                        )
                     }
                 }
             }
 
             // Train ID
             Text(
-                text = train.trainId,
-                fontSize = 14.sp,
-                modifier = Modifier.weight(1.2f)
+                text = train.trainId, fontSize = 14.sp, modifier = Modifier.weight(1.2f),
             )
 
             // From station
             train.trainStartStation?.let {
                 Text(
-                    text = it,
-                    fontSize = 14.sp,
-                    modifier = Modifier.weight(1f)
+                    text = it, fontSize = 14.sp, modifier = Modifier.weight(1f),
                 )
             }
 
             // To station
             train.trainEndStation?.let {
                 Text(
-                    text = it,
-                    fontSize = 14.sp,
-                    modifier = Modifier.weight(1f)
+                    text = it, fontSize = 14.sp, modifier = Modifier.weight(1f),
                 )
             }
 
             // Import date (already formatted String in TrainInfoState)
             Text(
-                text = train.trainDate,
-                fontSize = 14.sp,
-                modifier = Modifier.weight(1f)
+                text = train.trainDate, fontSize = 14.sp, modifier = Modifier.weight(1f),
             )
 
             // Status badge wrapped in Box to keep it left-aligned
             Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart
+                modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart,
             ) {
                 Surface(
                     color = when (train.status) {
@@ -119,8 +111,7 @@ fun TrainTableItem(
                         TrainStatusType.COMPLETED -> Color(0xFF97d7a0)
                         TrainStatusType.SENT -> Color(0xFFb9e6dd)
                         TrainStatusType.NOT_OPEN -> Color.Transparent
-                    },
-                    shape = RoundedCornerShape(16.dp)
+                    }, shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         text = when (train.status) {
@@ -137,17 +128,14 @@ fun TrainTableItem(
 
             // Open button (reused from common widgets)
             CustomButton(
-                onClick = onOpen,
-                height = 40.dp,
-                fillMaxWidth = false
+                onClick = onOpen, height = 40.dp, fillMaxWidth = false
             ) {
                 Text(stringResource(R.string.train_table_open_button), fontSize = 13.sp)
             }
 
             // Email indicator
             Box(
-                modifier = Modifier.width(32.dp),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.width(32.dp), contentAlignment = Alignment.Center
             ) {
                 if (train.emailSent) {
                     Icon(
@@ -160,8 +148,7 @@ fun TrainTableItem(
 
             // Delete button
             IconButton(
-                onClick = onDelete,
-                modifier = Modifier.size(32.dp)
+                onClick = onDelete, modifier = Modifier.size(32.dp)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.material_symbols_light_delete_outline_rounded),

@@ -8,9 +8,11 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
@@ -52,6 +54,7 @@ fun WagonErrorList(
                     descriptionWeight = descriptionWeight,
                     commentsOrEditWeight = commentsWeight,
                     onLongPress = { onDeleteEntryAtIndex(index) },
+                    toastMessage =  stringResource(R.string.wagon_error_toast_long_press_to_delete),
                 )
                 HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
             }
