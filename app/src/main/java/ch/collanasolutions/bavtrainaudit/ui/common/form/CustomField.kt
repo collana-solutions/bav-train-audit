@@ -69,7 +69,7 @@ fun <T> CustomField(
     val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
     val helperTextStyle = MaterialTheme.typography.bodyLarge
     val normalLabelColor = MaterialTheme.colorScheme.onSurface
-    val disabledLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    val disabledLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
     val errorLabelColor = MaterialTheme.colorScheme.error
 
     val focusManager = LocalFocusManager.current
@@ -424,7 +424,7 @@ fun <T> CustomField(
 private fun CustomFieldPreview() {
     MaterialTheme {
         var nameValue by remember { mutableStateOf("John Doe") }
-        var ageValue by remember { mutableStateOf<Int?>(null) }
+        var ageValue by remember { mutableStateOf<Int?>(4) }
         var salaryValue by remember { mutableStateOf<Float?>(2500.5f) }
         var countryValue by remember { mutableStateOf<String?>(null) }
         var countrySearchValue by remember { mutableStateOf<String?>(null) }
@@ -470,6 +470,7 @@ private fun CustomFieldPreview() {
                         label = "Age",
                         value = ageValue,
                         required = true,
+                        enabled = false,
                         showError = showErrors,
                     ),
                     onValueChange = { ageValue = it },

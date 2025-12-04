@@ -3,83 +3,38 @@ package ch.collanasolutions.bavtrainaudit.data.service
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
-
 
 class DatabaseServiceImpl(
     //private val auditorRepository: AuditorRepository,
-    // TODO: Add here all the database repositories
+    // TODO: Add here all needed database repositories
 ) : DatabaseService {
 
     override suspend fun getAllTrains(): List<TrainInfoState> {
-        TODO("Not yet implemented")
+        throw Exception("Not yet implemented, gets all trains with all the information nested")
     }
 
     override suspend fun getSelectedTrain(): TrainInfoState? {
-        TODO("Not yet implemented")
+        throw Exception("Not yet implemented, gets current selected train")
     }
 
-    override suspend fun getTrainById(trainId: String): TrainInfoState? {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun upsertTrain(train: TrainInfoState) {
-        TODO("Not yet implemented")
+    override suspend fun setSelectedTrain(train: TrainInfoState?) {
+        throw Exception("Not yet implemented, used to selected working train for inspection")
     }
 
     override suspend fun upsertTrainList(trains: List<TrainInfoState>) {
-        TODO("Not yet implemented")
+        throw Exception("Not yet implemented, used to update train list when selected train updates")
     }
 
-    override suspend fun deleteTrain(trainId: String) {
-        TODO("Not yet implemented")
+    override suspend fun deleteTrain(train: TrainInfoState) {
+        throw Exception("Not yet implemented, used from TrainOverview")
     }
 
-    override suspend fun getWagonsForTrain(trainId: String): List<WagonDataState> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun upsertWagon(trainId: String, wagon: WagonDataState) {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun upsertWagonList(trainId: String, wagons: List<WagonDataState>) {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun deleteWagon(trainId: String, wagonNr: String) {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getErrorsForWagon(
-        trainId: String,
-        wagonNr: String
-    ): List<WagonErrorEntryState> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun addErrorToWagon(
-        trainId: String,
-        wagonNr: String,
-        entry: WagonErrorEntryState
-    ) {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun removeErrorFromWagon(
-        trainId: String,
-        wagonNr: String,
-        entry: WagonErrorEntryState
-    ) {
-        TODO("Not yet implemented")
+    override suspend fun setSelectedWagon(train: TrainInfoState?, wagon: WagonDataState?) {
+        throw Exception("Not yet implemented, used on WagonOverview")
     }
 
     override suspend fun getAllErrorCodes(): List<WagonErrorCodeState> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun upsertErrorCodes(errorCodes: List<WagonErrorCodeState>) {
-        TODO("Not yet implemented")
+        throw Exception("Not yet implemented, should be used for WagonErrorScreen")
     }
 
 }

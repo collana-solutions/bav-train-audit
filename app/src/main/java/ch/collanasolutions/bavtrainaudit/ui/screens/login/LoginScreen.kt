@@ -40,7 +40,6 @@ import ch.collanasolutions.bavtrainaudit.ui.common.LoadingOverlay
 import ch.collanasolutions.bavtrainaudit.ui.common.LogoInfo
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
-import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -51,11 +50,11 @@ private const val VALID_PASSWORD = "pass"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
-    onNavigate: (String) -> Unit = {}
+    onNavigate: () -> Unit = {}
 ) {
     // ---------- VARIABLES ----------
 
-    // Form state
+    // Form state TODO: Change to empty strings "" in production
     var username by remember { mutableStateOf("user") }
     var password by remember { mutableStateOf("pass") }
     var showError by remember { mutableStateOf(false) }
@@ -79,9 +78,10 @@ fun LoginScreen(
         // Fake async login with delay
         scope.launch {
             isLoading = true
-            delay(3000)
+            // TODO: Change to 3000 in production
+            delay(1000)
             if (username == VALID_USERNAME && password == VALID_PASSWORD) {
-                onNavigate(RoutesNav.TrainsOverview.name)
+                onNavigate()
             } else {
                 showError = true
             }

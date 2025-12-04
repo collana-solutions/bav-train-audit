@@ -38,29 +38,6 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonOverviewS
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * Navigation routes for the app
- */
-enum class RoutesNav(
-    val title: String,
-    val hasAppBar: Boolean
-) {
-    Login(title = "login", false),
-    Home(title = "home", false),
-    Import(title = "import", false),
-    Import2(title = "import", false),
-    Import3(title = "Import", true),
-    TrainsOverview(title = "Übersicht Züge", true),
-    TrainDetail(title = "Train detail", true),
-    TrainInfo(title = "Train Information", hasAppBar = true),
-    WagonErrors(title = "Wagon Errors", hasAppBar = true),
-    WagonOverview(title = "Wagenubersicht", hasAppBar = true),
-    // Add more routes as needed
-    // const val INSPECTION = "inspection"
-    // const val WAGON_LIST = "wagon_list"
-    // const val MASTER_DATA = "master_data"
-}
-
-/**
  * Main navigation graph for the application
  */
 @Composable
@@ -69,7 +46,7 @@ fun TrainAuditNavigation(
     navController: NavHostController = rememberNavController(),
     viewModel: MainViewModel = koinViewModel()
 ) {
-    // FIXME: DELETE LOAD INITIAL DUMMY TRAIN DATA TO TEST
+    // TODO: Load real data from local database
     LaunchedEffect(Unit) {
         viewModel.loadDummyDataToTest()
     }
@@ -81,7 +58,6 @@ fun TrainAuditNavigation(
     val selectedTrainNr by viewModel.selectedTrainNr.collectAsState()
     val selectedWagonNr by viewModel.selectedWagonNr.collectAsState()
 
-
     // Get current back stack entry
     val backStackEntry by navController.currentBackStackEntryAsState()
 
@@ -91,13 +67,17 @@ fun TrainAuditNavigation(
     )
 
     val tabs = listOf(
-        TabItem(R.string.tabs_trains, R.drawable.material_symbols_light_train_outline),
-        TabItem(R.string.tabs_import, R.drawable.material_symbols_light_upload_file_outline),
+        TabItem(
+            R.string.tabs_trains,
+            R.drawable.material_symbols_light_train_outline,
+        ),
+        TabItem(
+            R.string.tabs_import,
+            R.drawable.material_symbols_light_upload_file_outline,
+        ),
     )
 
-    var selectedTabIndex by remember {
-        mutableIntStateOf(0)
-    }
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -149,15 +129,27 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.TrainsOverview.name,
+                startDestination = RoutesNav.Login.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
                 composable(route = RoutesNav.Login.name) {
                     LoginScreen(
-                        onNavigate = { route ->
-                            navController.navigate(route)
+                        onNavigate = {
+                            // Navigation logic after Login, nest routes to be able to pop later
+                            navController.navigate(RoutesNav.TrainsOverview.name)
+
+                            if (viewModel.selectedTrain.value != null) {
+                                navController.navigate(RoutesNav.TrainInfo.name)
+
+                                // TODO: Create new flag, isOnEdition in UIState for next route
+                                navController.navigate(RoutesNav.WagonOverview.name)
+
+                                if (viewModel.selectedWagon.value != null) {
+                                    navController.navigate(RoutesNav.WagonErrors.name)
+                                }
+                            }
                         }
                     )
                 }

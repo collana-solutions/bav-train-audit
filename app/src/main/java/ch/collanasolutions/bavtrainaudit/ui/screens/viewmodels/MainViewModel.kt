@@ -1,6 +1,7 @@
 package ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.UiState
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
@@ -9,10 +10,13 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
+import timber.log.Timber
 
 class MainViewModel(
     private val databaseService: DatabaseService
@@ -64,32 +68,50 @@ class MainViewModel(
     fun selectTrain(train: TrainInfoState?) {
         _selectedTrain.value = train
         _selectedWagon.value = null
+
+        // Persist selection in DB on a background thread
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseService.setSelectedTrain(train)
+            } catch (e: Exception) {
+                // Handle persistence error:
+                Timber.log(1, "DBError selectTrain $e")
+            }
+        }
     }
 
     fun deleteTrain(train: TrainInfoState) {
         _allTrains.value = _allTrains.value.filterNot { it.trainId == train.trainId }
         _selectedTrainNr.value = null
-        if (_selectedTrain.value?.trainId == train.trainId) {
-            _selectedTrain.value = null
-            _selectedWagon.value = null
+        _selectedWagon.value = null
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseService.deleteTrain(train)
+                databaseService.setSelectedTrain(null)
+            } catch (e: Exception) {
+                // Handle persistence error:
+                Timber.log(1, "DBError deleteTrain $e")
+            }
         }
-        // TODO: Delete from local database
     }
 
     /**
      * Updates selectedTrain and keeps allTrains in sync.
      */
     fun updateSelectedTrain(trainInfoUpdated: TrainInfoState) {
-        updateTrainInLists(trainInfoUpdated)
-    }
-
-    /**
-     * Helper to replace a train in selectedTrain and allTrains.
-     */
-    private fun updateTrainInLists(updatedTrain: TrainInfoState) {
-        _selectedTrain.value = updatedTrain
-        _allTrains.value = _allTrains.value.map { train ->
-            if (train.trainId == updatedTrain.trainId) updatedTrain else train
+        _selectedTrain.value = trainInfoUpdated
+        val allTrainsUpdated = _allTrains.value.map { train ->
+            if (train.trainId == trainInfoUpdated.trainId) trainInfoUpdated else train
+        }
+        _allTrains.value = allTrainsUpdated
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseService.upsertTrainList(allTrainsUpdated)
+            } catch (e: Exception) {
+                // Handle persistence error:
+                Timber.log(1, "DBError updatedSelectedTrain $e")
+            }
         }
     }
 
@@ -97,7 +119,14 @@ class MainViewModel(
 
     fun selectWagon(wagon: WagonDataState?) {
         _selectedWagon.value = wagon
-        _selectedWagonNr.value = wagon?.wagonNr
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseService.setSelectedWagon(_selectedTrain.value, wagon)
+            } catch (e: Exception) {
+                // Handle persistence error:
+                Timber.log(1, "DBError selectWagon $e")
+            }
+        }
     }
 
     /**
@@ -111,7 +140,7 @@ class MainViewModel(
         }
         val updatedTrain = currentTrain.copy(wagons = updatedWagons)
         _selectedWagon.value = updatedWagon
-        updateTrainInLists(updatedTrain)
+        updateSelectedTrain(updatedTrain)
     }
 
     fun addWagonError(errorEntry: WagonErrorEntryState) {
@@ -132,8 +161,10 @@ class MainViewModel(
         updateSelectedWagonAndTrain(updatedWagon)
     }
 
+
     // ---------- DUMMY DATA ----------
 
+    // FIXME: This must be changed for a database call that fills everything previously saved
     fun loadDummyDataToTest() {
         val errorCode1 = WagonErrorCodeState(
             code = "1.3.1.1",
