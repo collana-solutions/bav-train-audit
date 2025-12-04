@@ -38,14 +38,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
+import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
-import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
 
 @Composable
 fun WagonItem(
@@ -59,7 +60,17 @@ fun WagonItem(
         label = "rotation"
     )
 
+    val hasErrors = wagon.errors.isNotEmpty()
+    val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+    val iconSize = 24.dp
+    val textSeparator = 4.dp
+
+    // Weights for header/value grid
+    val cellWeight = 1f
+    val errorCellWeight = 3f
+
     Row {
+        // Main card with wagon information
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -68,19 +79,18 @@ fun WagonItem(
             border = BorderStroke(1.dp, Color.LightGray)
         ) {
             Column {
-                // Main wagon info row
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { if (wagon.errors.isNotEmpty()) expanded = !expanded }
+                        .clickable(enabled = hasErrors) { if (hasErrors) expanded = !expanded }
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Status Color Indicator
+                    // Status color bar
                     Box(
                         modifier = Modifier
                             .width(4.dp)
-                            .height(48.dp)
+                            .height(60.dp)
                             .background(
                                 when (wagon.statusColor) {
                                     WagonStatusColorType.GREEN -> Color(0xFF4CAF50)
@@ -92,88 +102,200 @@ fun WagonItem(
 
                     Spacer(modifier = Modifier.width(16.dp))
 
-                    // Wagon Icon
-                    Icon(
-                        painter = painterResource(id = R.drawable.material_symbols_light_logout_rounded),
-                        contentDescription = "Wagon",
-                        modifier = Modifier.size(32.dp),
-                        tint = Color.Black
-                    )
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    // Wagon Number
-                    Text(
-                        text = wagon.wagonNr,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(150.dp)
-                    )
-
-                    // Tara
-                    Text(
-                        text = wagon.tara,
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.width(60.dp)
-                    )
-
-                    // Netto
-                    Text(
-                        text = wagon.weightNet,
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.width(80.dp)
-                    )
-
-                    // Brutto
-                    Text(
-                        text = wagon.weightBrute,
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.width(80.dp)
-                    )
-
-                    // UNO G/S
-                    Text(
-                        text = wagon.unoGs,
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.width(100.dp)
-                    )
-
-                    // Anzahl erfasste Fehler
+                    // Two-row layout (headers + values)
                     Column(
-                        modifier = Modifier.width(180.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text(
-                            text = "Anzahl erfasste Fehler",
-                            fontSize = 12.sp,
-                            color = Color.Gray
-                        )
-                        Text(
-                            text = wagon.numberOfRegisteredErrors.toString(),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
+
+                        // Header row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Icon header cell
+                            Box(
+                                modifier = Modifier.weight(cellWeight * 2),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.material_symbols_light_train_outline),
+                                    contentDescription = stringResource(R.string.wagon_header_icon_content_description),
+                                    modifier = Modifier.size(28.dp),
+                                    tint = Color.Black
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wagon_header_tara),
+                                    fontSize = 12.sp,
+                                    color = Color.Gray,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wagon_header_net),
+                                    fontSize = 12.sp,
+                                    color = Color.Gray,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wagon_header_brute),
+                                    fontSize = 12.sp,
+                                    color = Color.Gray,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wagon_header_uno_gs),
+                                    fontSize = 12.sp,
+                                    color = Color.Gray,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // Fehler header with triple weight
+                            Box(
+                                modifier = Modifier.weight(errorCellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wagon_header_registered_errors),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        // Values row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Wagon number
+                            Box(
+                                modifier = Modifier.weight(cellWeight * 2),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = wagon.wagonNr,
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // Tara
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = wagon.tara,
+                                    fontSize = 14.sp,
+                                    color = Color.Gray,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // Netto
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = wagon.weightNet,
+                                    fontSize = 14.sp,
+                                    color = Color.Gray,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // Brutto
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = wagon.weightBrute,
+                                    fontSize = 14.sp,
+                                    color = Color.Gray,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // UNO G/S
+                            Box(
+                                modifier = Modifier.weight(cellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = wagon.unoGs,
+                                    fontSize = 14.sp,
+                                    color = Color.Gray,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // Errors count (triple width, same space even with 0 errors)
+                            Box(
+                                modifier = Modifier.weight(errorCellWeight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = wagon.numberOfRegisteredErrors.toString(),
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (hasErrors) Color(0xFF52031F) else Color(0xFF022D04),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
                     }
 
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    // Dropdown arrow
-                    if (wagon.errors.isNotEmpty()) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = if (expanded) "Collapse" else "Expand",
-                            modifier = Modifier
-                                .size(32.dp)
-                                .rotate(rotationAngle),
-                            tint = Color.Black
-                        )
-                    }
+                    // Expand/collapse arrow (outside the 6 cells)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.ArrowDropDown,
+                        contentDescription = if (expanded) {
+                            stringResource(R.string.wagon_collapse_errors_content_description)
+                        } else {
+                            stringResource(R.string.wagon_expand_errors_content_description)
+                        },
+                        modifier = Modifier
+                            .size(32.dp)
+                            .rotate(rotationAngle),
+                        tint = if (hasErrors) Color.Black else Color.Transparent
+                    )
                 }
+
+                // Error list layout constants
                 val horizontalSpacing: Dp = 18.dp
                 val codeWeight = 0.12f
                 val typeWeight = 0.28f
@@ -181,7 +303,7 @@ fun WagonItem(
                 val editWeight = 0.10f
 
                 // Expanded error list
-                AnimatedVisibility(visible = expanded && wagon.errors.isNotEmpty()) {
+                AnimatedVisibility(visible = expanded && hasErrors) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -200,7 +322,7 @@ fun WagonItem(
                                 descriptionWeight = descriptionWeight,
                                 commentsOrEditWeight = editWeight,
                                 onLongPress = onAddErrorClick,
-                                toastMessage =  stringResource(R.string.wagon_item_navigate)
+                                toastMessage = stringResource(R.string.wagon_item_navigate)
                             )
                             if (!isLast) {
                                 HorizontalDivider(
@@ -215,11 +337,7 @@ fun WagonItem(
             }
         }
 
-        val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-        val iconSize = 24.dp
-        val textSeparator = 4.dp
-
-        // Action Buttons
+        // Action buttons
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -227,18 +345,18 @@ fun WagonItem(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Fehler Button
+            // Fehler button
             CustomButton(fillMaxWidth = false, onClick = onAddErrorClick) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add Error",
+                    contentDescription = stringResource(R.string.wagon_add_error_content_description),
                     modifier = Modifier.size(iconSize)
                 )
                 Spacer(modifier = Modifier.width(textSeparator))
-                Text("Fehler", style = labelTextStyle)
+                Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
             }
 
-            // OK Button
+            // OK button
             CustomButton(
                 fillMaxWidth = false,
                 onClick = onOkClick,
@@ -246,11 +364,11 @@ fun WagonItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.CheckCircleOutline,
-                    contentDescription = "OK",
+                    contentDescription = stringResource(R.string.ok),
                     modifier = Modifier.size(iconSize)
                 )
                 Spacer(modifier = Modifier.width(textSeparator))
-                Text("OK", style = labelTextStyle)
+                Text(stringResource(R.string.ok), style = labelTextStyle)
             }
         }
     }

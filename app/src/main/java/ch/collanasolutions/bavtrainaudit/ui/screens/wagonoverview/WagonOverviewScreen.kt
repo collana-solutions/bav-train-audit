@@ -22,12 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
@@ -124,7 +126,7 @@ fun WagonOverviewScreen(
             CustomField(
                 field = FormField.Text(
                     key = "wagonSearch",
-                    label = "Wagennr.",
+                    label = stringResource(R.string.wagon_overview_search_label),
                     value = searchQuery,
                     enabled = true,
                     required = false,
@@ -143,7 +145,7 @@ fun WagonOverviewScreen(
             CustomField(
                 field = FormField.Select(
                     key = "status",
-                    label = "Status",
+                    label = stringResource(R.string.wagon_overview_status_label),
                     value = selectedStatus,
                     required = false,
                     outsideLabel = false,
@@ -154,15 +156,23 @@ fun WagonOverviewScreen(
                 onValueChange = { newValue -> newValue?.let { selectedStatus = it } },
             )
 
-            // Stats
+            // Stats: wagons with errors
             Text(
-                text = "Anzahl wagen mit Fehler  $wagonsWithErrors / $totalWagons",
+                text = stringResource(
+                    R.string.wagon_overview_stats_wagons_with_errors,
+                    wagonsWithErrors,
+                    totalWagons
+                ),
                 fontSize = 14.sp,
                 color = Color.Black
             )
 
+            // Stats: total errors
             Text(
-                text = "Fehler Total  $totalErrors",
+                text = stringResource(
+                    R.string.wagon_overview_stats_total_errors,
+                    totalErrors
+                ),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -185,7 +195,7 @@ fun WagonOverviewScreen(
         } else {
             Box(modifier = Modifier.fillMaxSize()) {
                 Text(
-                    "No Coincidences",
+                    text = stringResource(R.string.wagon_overview_no_matches),
                     color = Color.Red,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
