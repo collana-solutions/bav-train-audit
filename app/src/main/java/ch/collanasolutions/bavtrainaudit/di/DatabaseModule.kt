@@ -6,6 +6,8 @@ import ch.collanasolutions.bavtrainaudit.data.repository.BahnhofeRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorKatalogueRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.GrenzbahnhofeRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ZuglisteRepository
+import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
+import ch.collanasolutions.bavtrainaudit.data.service.DatabaseServiceImpl
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -70,4 +72,14 @@ val databaseModule = module {
     }
     
     // Add other DAOs and repositories here as they are created
+
+    // DatabaseService
+    single<DatabaseService> {
+        DatabaseServiceImpl(
+            // Inject DATABASE or IMPORT repositories here:
+            // errorKatalogueRepository = get(),
+            // zuglisteRepository = get(),
+            // ...
+        )
+    }
 }

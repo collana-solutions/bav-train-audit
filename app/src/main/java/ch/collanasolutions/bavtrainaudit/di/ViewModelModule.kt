@@ -9,11 +9,11 @@ import org.koin.dsl.module
  * Koin module for ViewModels
  */
 val viewModelModule = module {
-    
+
     // Import ViewModel
     viewModel { ImportViewModel(get(), get(), get(), get(), get()) }
 
-    single { MainViewModel() }
-
+    // Main ViewModel
+    viewModel { MainViewModel(databaseService = get()) }
 
 }

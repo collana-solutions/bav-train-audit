@@ -2,6 +2,7 @@ package ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels
 
 import androidx.lifecycle.ViewModel
 import ch.collanasolutions.bavtrainaudit.data.UiState
+import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
@@ -13,7 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.koin.core.component.KoinComponent
 
-class MainViewModel() : ViewModel(), KoinComponent {
+class MainViewModel(
+    private val databaseService: DatabaseService
+) : ViewModel(), KoinComponent {
 
     //managing UI states
     private val _uiState = MutableStateFlow(UiState())
@@ -132,8 +135,6 @@ class MainViewModel() : ViewModel(), KoinComponent {
     // ---------- DUMMY DATA ----------
 
     fun loadDummyDataToTest() {
-        // In case is triggered again
-        if (_allTrains.value.isNotEmpty()) return
         val errorCode1 = WagonErrorCodeState(
             code = "1.3.1.1",
             type = "Radreifen / Teile des Vollrades:",

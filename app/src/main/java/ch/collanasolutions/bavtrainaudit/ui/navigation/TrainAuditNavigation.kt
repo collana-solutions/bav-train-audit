@@ -35,7 +35,7 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverviewScree
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonOverviewScreen
-import org.koin.compose.koinInject
+import org.koin.androidx.compose.koinViewModel
 
 /**
  * Navigation routes for the app
@@ -66,8 +66,8 @@ enum class RoutesNav(
 @Composable
 fun TrainAuditNavigation(
     modifier: Modifier = Modifier,
-    viewModel: MainViewModel = koinInject(),
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    viewModel: MainViewModel = koinViewModel()
 ) {
     // FIXME: DELETE LOAD INITIAL DUMMY TRAIN DATA TO TEST
     LaunchedEffect(Unit) {
@@ -172,6 +172,7 @@ fun TrainAuditNavigation(
 
                 composable(route = RoutesNav.TrainsOverview.name) {
                     TrainsOverviewScreen(
+                        viewModel = viewModel,
                         onOpenTrain = {
                             //viewModel.setSelectedTrainNr(trainNr)
                             //viewModel.setSelectedWagonNr(wagonNr)
@@ -205,6 +206,7 @@ fun TrainAuditNavigation(
 
                 composable(route = RoutesNav.TrainInfo.name) {
                     TrainInfoScreen(
+                        viewModel = viewModel,
                         onNavigate = { route ->
                             navController.navigate(route)
                         }
@@ -213,6 +215,7 @@ fun TrainAuditNavigation(
 
                 composable(route = RoutesNav.WagonOverview.name) {
                     WagonOverviewScreen(
+                        viewModel = viewModel,
                         onNavigate = { route ->
                             navController.navigate(route)
                         }
@@ -220,7 +223,9 @@ fun TrainAuditNavigation(
                 }
 
                 composable(route = RoutesNav.WagonErrors.name) {
-                    WagonErrorScreen()
+                    WagonErrorScreen(
+                        viewModel = viewModel,
+                    )
                 }
 
             }
