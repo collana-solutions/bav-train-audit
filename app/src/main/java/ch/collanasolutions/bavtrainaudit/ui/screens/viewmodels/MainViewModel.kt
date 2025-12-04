@@ -192,12 +192,12 @@ class MainViewModel(
                                 errorCode = errorCode1,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ), WagonErrorEntryState(
                                 errorCode = errorCode2,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             )
                         ),
                         statusColor = WagonStatusColorType.YELLOW
@@ -214,31 +214,31 @@ class MainViewModel(
                                 errorCode = errorCode1,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode2,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode3,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode3,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode3,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                         ),
                         statusColor = WagonStatusColorType.YELLOW
@@ -304,13 +304,13 @@ class MainViewModel(
                                 errorCode = errorCode2,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode3,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode3,
@@ -356,7 +356,7 @@ class MainViewModel(
                                 errorCode = errorCode2,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode2,
@@ -402,7 +402,7 @@ class MainViewModel(
                                 errorCode = errorCode1,
                                 carOwner = "",
                                 wagonUn = "",
-                                comments = "",
+                                comments = "comments of the error",
                             )
                         ),
                         statusColor = WagonStatusColorType.YELLOW
@@ -439,13 +439,13 @@ class MainViewModel(
                         numberOfRegisteredErrors = 4,
                         errors = listOf(
                             WagonErrorEntryState(
-                                errorCode = errorCode1, carOwner = "", wagonUn = "", comments = ""
+                                errorCode = errorCode1, carOwner = "", wagonUn = "", comments = "comments of the error"
                             ),
                             WagonErrorEntryState(
-                                errorCode = errorCode2, carOwner = "", wagonUn = "", comments = ""
+                                errorCode = errorCode2, carOwner = "", wagonUn = "", comments = "comments of the error"
                             ),
                             WagonErrorEntryState(
-                                errorCode = errorCode3, carOwner = "", wagonUn = "", comments = ""
+                                errorCode = errorCode3, carOwner = "", wagonUn = "", comments = "comments of the error"
                             ),
                             WagonErrorEntryState(
                                 errorCode = errorCode3,
@@ -488,10 +488,10 @@ class MainViewModel(
                         numberOfRegisteredErrors = 2,
                         errors = listOf(
                             WagonErrorEntryState(
-                                errorCode = errorCode2, carOwner = "", wagonUn = "", comments = ""
+                                errorCode = errorCode2, carOwner = "", wagonUn = "", comments = "comments of the error"
                             ),
                             WagonErrorEntryState(
-                                errorCode = errorCode3, carOwner = "", wagonUn = "", comments = ""
+                                errorCode = errorCode3, carOwner = "", wagonUn = "", comments = "comments of the error"
                             ),
                         ),
                         statusColor = WagonStatusColorType.YELLOW
