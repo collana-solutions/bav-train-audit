@@ -26,11 +26,8 @@ import androidx.navigation.compose.rememberNavController
 import ch.collanasolutions.bavtrainaudit.BuildConfig
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.EnvironmentLabel
-import ch.collanasolutions.bavtrainaudit.ui.screens.home.HomeScreen
-import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen2
-import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen3
+import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen
-import ch.collanasolutions.bavtrainaudit.ui.screens.login.LoginScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverviewScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorScreen
@@ -46,24 +43,20 @@ fun TrainAuditNavigation(
     navController: NavHostController = rememberNavController(),
     viewModel: MainViewModel = koinViewModel()
 ) {
-    // TODO: Load real data from local database
-    LaunchedEffect(Unit) {
-        viewModel.loadDummyDataToTest()
-    }
+    // TODO: Load real data from local database when app starts
+    LaunchedEffect(Unit) { viewModel.loadDummyDataToTest() }
 
     //collect the UI state
     val uiState by viewModel.uiState.collectAsState()
 
-    //collect the trainNr and WagonNr selection
-    val selectedTrainNr by viewModel.selectedTrainNr.collectAsState()
-    val selectedWagonNr by viewModel.selectedWagonNr.collectAsState()
+
 
     // Get current back stack entry
     val backStackEntry by navController.currentBackStackEntryAsState()
 
     // Get the name of the current screen
     val currentScreen = RoutesNav.valueOf(
-        backStackEntry?.destination?.route ?: RoutesNav.Home.name
+        backStackEntry?.destination?.route ?: RoutesNav.TrainsOverview.name
     )
 
     val tabs = listOf(
@@ -102,19 +95,20 @@ fun TrainAuditNavigation(
                                     }
                                     // Avoid multiple copies of the same destination
                                     launchSingleTop = true
-                                    // Restore state when reselecting a previously selected item
+                                    // Restore state when reelecting a previously selected item
                                     restoreState = true
                                 }
                             },
-                            onLogoutClick = { navController.popBackStack() } //navController.navigate(RoutesNav.Login.name) { popUpTo(navController.graph.id) { inclusive = true } }
+                            // TODO: EXIT MESSAGE DIALOG TO CONFIRM
+                            onLogoutClick = { navController.popBackStack() }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                     }
                     if (currentScreen.hasAppBar) {
                         CustomAppBar(
                             uiState = uiState,
-                            trainNr = selectedTrainNr,
-                            wagonNr = selectedWagonNr,
+                            trainNr = "selectedTrainNr",
+                            wagonNr = "selectedWagonNr",
                             currentScreen = currentScreen,
                             canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                             navigateUp = { navController.navigateUp() },
@@ -129,67 +123,38 @@ fun TrainAuditNavigation(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = RoutesNav.Login.name,
+                startDestination = RoutesNav.TrainsOverview.name,
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                composable(route = RoutesNav.Login.name) {
-                    LoginScreen(
-                        onNavigate = {
-                            // Navigation logic after Login, nest routes to be able to pop later
-                            navController.navigate(RoutesNav.TrainsOverview.name)
+                /*  // TODO: Navigation logic after Start, nest routes to be able to pop later
+                navController.navigate(RoutesNav.TrainsOverview.name)
 
-                            if (viewModel.selectedTrain.value != null) {
-                                navController.navigate(RoutesNav.TrainInfo.name)
+                        if (viewModel.selectedTrain.value != null) {
+                            navController.navigate(RoutesNav.TrainInfo.name)
 
-                                // TODO: Create new flag, isOnEdition in UIState for next route
-                                navController.navigate(RoutesNav.WagonOverview.name)
+                            // TODO: Create new flag, isOnEdition in UIState for next route
+                            navController.navigate(RoutesNav.WagonOverview.name)
 
-                                if (viewModel.selectedWagon.value != null) {
-                                    navController.navigate(RoutesNav.WagonErrors.name)
-                                }
+                            if (viewModel.selectedWagon.value != null) {
+                                navController.navigate(RoutesNav.WagonErrors.name)
                             }
                         }
-                    )
-                }
+                */
 
-                composable(route = RoutesNav.Home.name) {
-                    HomeScreen(
-                        onNavigate = { route ->
-                            navController.navigate(route)
-                        }
-                    )
-                }
 
                 composable(route = RoutesNav.TrainsOverview.name) {
                     TrainsOverviewScreen(
                         viewModel = viewModel,
-                        onOpenTrain = {
-                            //viewModel.setSelectedTrainNr(trainNr)
-                            //viewModel.setSelectedWagonNr(wagonNr)
-                            navController.navigate(RoutesNav.TrainInfo.name)
-                        }
+                        // Called after selecting a train in the MainViewModel
+                        onOpenTrain = { navController.navigate(RoutesNav.TrainInfo.name) }
                     )
-                    /*
-                                    ImportScreen(
-                                        onNavigateBack = {
-                                            navController.popBackStack()
-                                        }
-                                    )
-                    */
                 }
 
-                composable(route = RoutesNav.Import2.name) {
-                    ImportScreen2(
-                        onNavigateBack = {
-                            navController.popBackStack()
-                        }
-                    )
-                }
 
                 composable(route = RoutesNav.Import3.name) {
-                    ImportScreen3(
+                    ImportScreen(
                         onNavigateBack = {
                             navController.popBackStack()
                         }
@@ -199,25 +164,20 @@ fun TrainAuditNavigation(
                 composable(route = RoutesNav.TrainInfo.name) {
                     TrainInfoScreen(
                         viewModel = viewModel,
-                        onNavigate = { route ->
-                            navController.navigate(route)
-                        }
+                        onNavigate = { route -> navController.navigate(route) }
                     )
                 }
 
                 composable(route = RoutesNav.WagonOverview.name) {
                     WagonOverviewScreen(
                         viewModel = viewModel,
-                        onNavigate = { route ->
-                            navController.navigate(route)
-                        }
+                        // Navigates to WagonErrors after saving selectedWagon in MainViewModel
+                        onNavigate = { route -> navController.navigate(route) }
                     )
                 }
 
                 composable(route = RoutesNav.WagonErrors.name) {
-                    WagonErrorScreen(
-                        viewModel = viewModel,
-                    )
+                    WagonErrorScreen(viewModel = viewModel)
                 }
 
             }

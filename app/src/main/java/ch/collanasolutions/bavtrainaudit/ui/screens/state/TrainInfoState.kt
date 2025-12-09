@@ -70,4 +70,8 @@ data class TrainInfoState(
         // All checks passed
         return null
     }
+/*
+    fun toDatabaseModel() : DaoObject {
+
+    }*/
 }

@@ -117,7 +117,7 @@ fun AppBarActions(
 
 ) {
 
-    if (currentScreen.name == RoutesNav.Home.name) {
+    if (currentScreen.name == RoutesNav.TrainsOverview.name) {
         DashboardScreenActions(onLogOutClicked = onLogOutClicked)
     } else if (currentScreen.name == RoutesNav.WagonErrors.name) {
         WagonErrorActions(

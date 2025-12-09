@@ -14,4 +14,5 @@ data class UiState(
     val userName: String = "",
     val userPsswd: String = "",
     val trainID: String = "",
+    // TODO: wagonID
 )

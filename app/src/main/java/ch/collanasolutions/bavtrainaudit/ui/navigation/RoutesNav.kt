@@ -9,8 +9,6 @@ enum class RoutesNav(
     val hasAppBar: Boolean
 ) {
     // TODO: CLEAN UNUSED ROUTES AND FILES
-    Login(title = "login", false),
-    Home(title = "home", false),
     Import(title = "import", false),
     Import2(title = "import", false),
     Import3(title = "Import", true),

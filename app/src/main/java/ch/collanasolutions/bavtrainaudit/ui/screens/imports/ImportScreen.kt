@@ -1,209 +1,271 @@
 package ch.collanasolutions.bavtrainaudit.ui.screens.imports
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
-import org.koin.androidx.compose.koinViewModel
-import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
 
 /**
- * Import screen for CSV data
+ * Data class representing an import file item
+ */
+data class ImportFileItem(
+    val id: String,
+    val displayName: String,
+    val fileExtension: String,
+    val lastImportDate: Date?,
+    val hasError: Boolean = false
+)
+
+/**
+ * Import Screen with grid layout for multiple file uploads
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImportScreen(
-    viewModel: ImportViewModel = koinViewModel(),
-    onNavigateBack: () -> Unit = {}
+    viewModel: ImportViewModel = org.koin.androidx.compose.koinViewModel(),
+    onNavigateBack: () -> Unit = {},
+
 ) {
-    val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
     
-    // File picker launcher
-    val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let {
-            try {
-                // Copy file to cache directory for processing
-                val inputStream = context.contentResolver.openInputStream(it)
-                val tempFile = File(context.cacheDir, "temp_import.csv")
-                
-                inputStream?.use { input ->
-                    tempFile.outputStream().use { output ->
-                        input.copyTo(output)
-                    }
-                }
-                
-                // Start import
-                viewModel.importErrorKatalogue(tempFile)
-            } catch (e: Exception) {
-                // Handle error
-            }
-        }
-    }
-    
-    // Load current database info on screen start
-    LaunchedEffect(Unit) {
-        viewModel.getCurrentErrorCount()
-    }
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Import Master Data") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+    // Sample data for import items
+    val importItems = remember {
+        listOf(
+            ImportFileItem(
+                id = "zugliste",
+                displayName = "Zugliste",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
+                hasError = false
+            ),
+            ImportFileItem(
+                id = "fehlercodes",
+                displayName = "Fehlercodes",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
+                hasError = false
+            ),
+            ImportFileItem(
+                id = "evu",
+                displayName = "EVU",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1729413600000), // 20.10.2025 10:01
+                hasError = false
+            ),
+            ImportFileItem(
+                id = "auditoren",
+                displayName = "Auditoren",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
+                hasError = true
+            ),
+            ImportFileItem(
+                id = "grenzbahnhofe",
+                displayName = "Grenzbahnhöfe",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
+                hasError = false
+            ),
+            ImportFileItem(
+                id = "bahnhofe",
+                displayName = "Bahnhöfe",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1727773440000), // 01.10.2025 08:44
+                hasError = false
             )
+        )
+    }
+    
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var currentImportItem by remember { mutableStateOf<ImportFileItem?>(null) }
+    
+    // Show loading/success/error dialog based on import state
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is ImportUiState.Error -> {
+                errorMessage = state.message
+                currentImportItem = null
+            }
+            is ImportUiState.Success -> {
+                currentImportItem = null
+            }
+            else -> {}
         }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+    }
+    
+    Column(
+        modifier = Modifier
+            .padding(all = 10.dp)
+            .padding(24.dp)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        // Grid of import items
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(36.dp),
+            verticalArrangement = Arrangement.spacedBy(26.dp),
+            modifier = Modifier.weight(0.8f)
         ) {
-            // Header
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Import",
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Text(
-                text = "Import Error Catalogue",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = "Import the Fehlerkatalog CSV file to populate the error catalogue database",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Database info card
-            when (val state = uiState) {
-                is ImportUiState.DatabaseInfo -> {
-                    DatabaseInfoCard(errorCount = state.errorCount)
-                }
-                else -> {
-                    // Show placeholder
-                    DatabaseInfoCard(errorCount = 0)
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // State-dependent content
-            when (val state = uiState) {
-                is ImportUiState.Idle -> {
-                    IdleContent(
-                        onSelectFile = { filePickerLauncher.launch("text/*") }
-                    )
-                }
-                
-                is ImportUiState.Loading -> {
-                    LoadingContent(
-                        message = state.message,
-                        progress = state.progress
-                    )
-                }
-                
-                is ImportUiState.Success -> {
-                    SuccessContent(
-                        message = state.message,
-                        itemCount = state.itemCount,
-                        onDismiss = { viewModel.resetState() }
-                    )
-                }
-                
-                is ImportUiState.Error -> {
-                    ErrorContent(
-                        message = state.message,
-                        onDismiss = { viewModel.resetState() }
-                    )
-                }
-                
-                is ImportUiState.DatabaseInfo -> {
-                    IdleContent(
-                        onSelectFile = { filePickerLauncher.launch("text/*") }
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(48.dp))
-            
-            // Clear database button (danger action)
-            if (uiState is ImportUiState.DatabaseInfo && 
-                (uiState as ImportUiState.DatabaseInfo).errorCount > 0) {
-                
-                var showClearDialog by remember { mutableStateOf(false) }
-                
-                OutlinedButton(
-                    onClick = { showClearDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Clear"
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Clear Database")
-                }
-                
-                if (showClearDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showClearDialog = false },
-                        title = { Text("Clear Database") },
-                        text = { Text("Are you sure you want to delete all error catalogue data? This action cannot be undone.") },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    showClearDialog = false
-                                    viewModel.clearAllData()
+            items(importItems) { item ->
+                ImportFileCard(
+                    item = item,
+                    onFileSelected = { uri ->
+                        // Handle file selection based on item type
+                        when (item.id) {
+                            "fehlercodes" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_fehlercodes.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importErrorKatalogue(tempFile).apply {
+                                        /// TODO UPDATE MAIN VIEW MODEL TO NOTIFY ERRO CATALOGUE NEEDS TO BE RELOADED
+                                    }
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
-                            ) {
-                                Text("Clear")
                             }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showClearDialog = false }) {
-                                Text("Cancel")
+                            "zugliste" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_zugliste.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importZugliste(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "bahnhofe" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_bahnhofe.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importBahnhofe(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "auditoren" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_auditoren.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importAuditor(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "grenzbahnhofe" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_grenzbahnhofe.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importGrenzbahnhofe(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            else -> {
+                                // Handle other import types here
+                                errorMessage = "Import für ${item.displayName} noch nicht implementiert"
                             }
                         }
+                    },
+                    onError = { error ->
+                        errorMessage = error
+                    },
+                    isLoading = currentImportItem?.id == item.id && uiState is ImportUiState.Loading
+                )
+            }
+        }
+
+        // Status messages at bottom
+        when (val state = uiState) {
+            is ImportUiState.Loading -> {
+                LoadingSnackbar(
+                    message = state.message,
+                    progress = state.progress
+                )
+            }
+            is ImportUiState.Success -> {
+                SuccessSnackbar(
+                    message = state.message,
+                    onDismiss = { viewModel.resetState() }
+                )
+            }
+            else -> {
+                // Error snackbar at bottom
+                errorMessage?.let { message ->
+                    ErrorSnackbar(
+                        message = message,
+                        onDismiss = { errorMessage = null }
                     )
                 }
             }
@@ -211,13 +273,200 @@ fun ImportScreen(
     }
 }
 
+/**
+ * Reusable composable for each import file card
+ */
 @Composable
-private fun DatabaseInfoCard(errorCount: Int) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        )
+fun ImportFileCard(
+    item: ImportFileItem,
+    onFileSelected: (Uri) -> Unit,
+    onError: (String) -> Unit,
+    isLoading: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let { selectedUri ->
+            // Get file name and extension
+            val fileName = context.contentResolver.query(
+                selectedUri, null, null, null, null
+            )?.use { cursor ->
+                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                cursor.moveToFirst()
+                cursor.getString(nameIndex)
+            } ?: ""
+            
+            // Check if file extension matches expected type
+            val fileExtension = fileName.substringAfterLast('.', "")
+            val expectedExtension = item.fileExtension.trim('.').lowercase()
+            
+            if (fileExtension.lowercase() != expectedExtension) {
+                onError("Ungültiges Dateiformat. Bitte laden Sie eine $expectedExtension-Datei hoch.")
+            } else {
+                onFileSelected(selectedUri)
+            }
+        }
+    }
+    
+    val dateFormat = remember { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMAN) }
+    
+    Row(
+        modifier = modifier.fillMaxWidth().padding(10.dp),
+        //modifier = modifier.width(50.dp).padding(top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Upload button
+        OutlinedButton(
+            onClick = { 
+                if (!isLoading) {
+                    // Use */* for CSV to allow selection on all devices
+                    // Some devices don't recognize text/csv properly
+                    val mimeType = when (item.fileExtension.lowercase()) {
+                        ".csv" -> "*/*"
+                        ".pdf" -> "application/pdf"
+                        else -> "*/*"
+                    }
+                    launcher.launch(mimeType)
+                }
+            },
+            enabled = !isLoading,
+            modifier = Modifier.weight(0.7f),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.error
+            ),
+            border = ButtonDefaults.outlinedButtonBorder.copy(
+                width = 1.dp,
+                brush = SolidColor(MaterialTheme.colorScheme.error)
+            ),
+            shape = RectangleShape
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Upload,
+                        contentDescription = "Upload",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = item.displayName,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = item.fileExtension,
+                    style = MaterialTheme.typography.bodySmall,
+                    //color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                
+                // Error indicator
+                if (item.hasError) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = "Error",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+        
+        // Last import info
+        item.lastImportDate?.let { date ->
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Letzter erfolgreicher Import",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = dateFormat.format(date),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Loading snackbar component
+ */
+@Composable
+fun LoadingSnackbar(
+    message: String,
+    progress: Float,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.small
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    strokeWidth = 3.dp
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            LinearProgressIndicator(
+                progress = progress,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+/**
+ * Success snackbar component
+ */
+@Composable
+fun SuccessSnackbar(
+    message: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        color = Color(0xFF4CAF50),
+        shape = MaterialTheme.shapes.small
     ) {
         Row(
             modifier = Modifier
@@ -227,220 +476,77 @@ private fun DatabaseInfoCard(errorCount: Int) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Info",
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = "Success",
+                    tint = Color.White
                 )
                 Text(
-                    text = "Current Database",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White
                 )
             }
-            
-            Text(
-                text = "$errorCount error codes",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-        }
-    }
-}
-
-@Composable
-private fun IdleContent(onSelectFile: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Button(
-            onClick = onSelectFile,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Select File"
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Select CSV File",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        
-        Text(
-            text = "Select the Fehlerkatalog CSV file from your device",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun LoadingContent(message: String, progress: Float) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(64.dp),
-            progress = progress
-        )
-        
-        Text(
-            text = message,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-        
-        LinearProgressIndicator(
-            progress = progress,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-        )
-    }
-}
-
-@Composable
-private fun SuccessContent(
-    message: String,
-    itemCount: Int,
-    onDismiss: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.CheckCircle,
-                contentDescription = "Success",
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            
-            Text(
-                text = "Import Successful!",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                textAlign = TextAlign.Center
-            )
-            
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("OK")
-            }
-        }
-    }
-}
-
-@Composable
-private fun ErrorContent(
-    message: String,
-    onDismiss: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = "Error",
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.error
-            )
-            
-            Text(
-                text = "Import Failed",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onErrorContainer
-            )
-            
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                textAlign = TextAlign.Center
-            )
-            
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Dismiss",
+                    tint = Color.White
                 )
-            ) {
-                Text("Try Again")
             }
         }
     }
 }
 
-@Preview(
-    showBackground = true,
-    widthDp = 800,
-    heightDp = 600
-)
+/**
+ * Error snackbar component at the bottom
+ */
 @Composable
-fun ImportScreenPreview() {
-    BAVTrainAuditTheme {
-        Surface {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+fun ErrorSnackbar(
+    message: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = MaterialTheme.shapes.small
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Import",
-                    modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = "Error",
+                    tint = MaterialTheme.colorScheme.error
                 )
-                
                 Text(
-                    text = "Import Error Catalogue",
-                    style = MaterialTheme.typography.headlineMedium
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer
                 )
-                
-                DatabaseInfoCard(errorCount = 718)
-                
-                IdleContent(onSelectFile = {})
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Dismiss",
+                    tint = MaterialTheme.colorScheme.onErrorContainer
+                )
             }
         }
     }

@@ -26,28 +26,6 @@ class MainViewModel(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    //parameters passed from wagon selection to error screen
-    private val _selectedTrainNr = MutableStateFlow<String?>(null)
-    val selectedTrainNr: StateFlow<String?> = _selectedTrainNr.asStateFlow()
-
-    private val _selectedWagonNr = MutableStateFlow<String?>(null)
-    val selectedWagonNr: StateFlow<String?> = _selectedWagonNr.asStateFlow()
-
-    fun setSelectedTrainNr(trainNr: String?) {
-        _selectedTrainNr.value = trainNr
-    }
-
-    fun setSelectedWagonNr(wagonNr: String?) {
-        _selectedWagonNr.value = wagonNr
-    }
-
-    fun resetSelectedTrainNr() {
-        _selectedTrainNr.value = null
-    }
-
-    fun resetSelectedWagonNr() {
-        _selectedWagonNr.value = null
-    }
 
     // ---------- DOMAIN STATE USED FIELDS ----------
 
@@ -63,8 +41,13 @@ class MainViewModel(
     private val _errorCodes = MutableStateFlow<List<WagonErrorCodeState>>(emptyList())
     val errorCodes: StateFlow<List<WagonErrorCodeState>> = _errorCodes.asStateFlow()
 
+    // TODO _importFile1State
+
     // ---------- TRAIN SELECTION & UPDATE ----------
 
+    // curre
+
+    /// seelcted
     fun selectTrain(train: TrainInfoState?) {
         _selectedTrain.value = train
         _selectedWagon.value = null
@@ -82,7 +65,6 @@ class MainViewModel(
 
     fun deleteTrain(train: TrainInfoState) {
         _allTrains.value = _allTrains.value.filterNot { it.trainId == train.trainId }
-        _selectedTrainNr.value = null
         _selectedWagon.value = null
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -160,6 +142,25 @@ class MainViewModel(
         )
         updateSelectedWagonAndTrain(updatedWagon)
     }
+
+
+    fun import1FileX(path: String){
+
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                //databaseService.setSelectedWagon(_selectedTrain.value, wagon)
+                //todo: databaseService.saveFile();
+                // if this is success
+                // __importFile1State.value = _importFile1State.copy()
+
+            } catch (e: Exception) {
+                // Handle persistence error:
+                Timber.log(1, "DBError selectWagon $e")
+            }
+        }
+    }
+
 
 
     // ---------- DUMMY DATA ----------

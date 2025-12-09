@@ -3,6 +3,7 @@ package ch.collanasolutions.bavtrainaudit.data.service
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import java.io.File
 
 interface DatabaseService {
 
@@ -25,4 +26,7 @@ interface DatabaseService {
     // ---------- ERROR CODES  ----------
 
     suspend fun getAllErrorCodes(): List<WagonErrorCodeState>
+
+    // todo: create methods to import files
+    suspend fun importFirstFile(file: File)
 }
