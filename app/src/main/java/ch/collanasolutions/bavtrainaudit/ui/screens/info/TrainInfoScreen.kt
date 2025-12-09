@@ -54,6 +54,7 @@ fun TrainInfoScreen(
 ) {
     // ---------- VARIABLES ----------
 
+
     // Form state from ViewModel
     val formState by viewModel.selectedTrain.collectAsState()
 

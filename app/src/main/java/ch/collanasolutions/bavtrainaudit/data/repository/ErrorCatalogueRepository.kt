@@ -1,118 +1,118 @@
 package ch.collanasolutions.bavtrainaudit.data.repository
 
-import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorKatalogueDao
-import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorKatalogueEntity
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorCatalogueDao
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
 
 /**
- * Repository for ErrorKatalogue data operations
+ * Repository for ErrorCatalogue data operations
  * Provides a clean API for accessing error catalogue data
  */
-class ErrorKatalogueRepository(
-    private val errorKatalogueDao: ErrorKatalogueDao
+class ErrorCatalogueRepository(
+    private val errorCatalogueDao: ErrorCatalogueDao
 ) {
     
     /**
      * Get all error catalogue entries as Flow
      */
-    fun getAllErrors(): Flow<List<ErrorKatalogueEntity>> {
-        return errorKatalogueDao.getAllFlow()
+    fun getAllErrors(): Flow<List<ErrorCatalogueEntity>> {
+        return errorCatalogueDao.getAllFlow()
     }
     
     /**
      * Get error by ID
      */
-    suspend fun getErrorById(id: Int): ErrorKatalogueEntity? {
-        return errorKatalogueDao.getById(id)
+    suspend fun getErrorById(id: Int): ErrorCatalogueEntity? {
+        return errorCatalogueDao.getById(id)
     }
     
     /**
      * Get error by code
      */
-    suspend fun getErrorByCode(code: String): ErrorKatalogueEntity? {
-        return errorKatalogueDao.getByCode(code)
+    suspend fun getErrorByCode(code: String): ErrorCatalogueEntity? {
+        return errorCatalogueDao.getByCode(code)
     }
     
     /**
      * Search errors by query string
      */
-    fun searchErrors(query: String): Flow<List<ErrorKatalogueEntity>> {
+    fun searchErrors(query: String): Flow<List<ErrorCatalogueEntity>> {
         return if (query.isBlank()) {
-            errorKatalogueDao.getAllFlow()
+            errorCatalogueDao.getAllFlow()
         } else {
-            errorKatalogueDao.searchByCodeOrDescription(query)
+            errorCatalogueDao.searchByCodeOrDescription(query)
         }
     }
     
     /**
      * Search errors with language support
      */
-    fun searchErrors(query: String, language: String): Flow<List<ErrorKatalogueEntity>> {
+    fun searchErrors(query: String, language: String): Flow<List<ErrorCatalogueEntity>> {
         return if (query.isBlank()) {
-            errorKatalogueDao.getAllFlow()
+            errorCatalogueDao.getAllFlow()
         } else {
-            errorKatalogueDao.searchByCodeOrDescriptionWithLanguage(query, language)
+            errorCatalogueDao.searchByCodeOrDescriptionWithLanguage(query, language)
         }
     }
     
     /**
      * Get errors by class
      */
-    fun getErrorsByKlasse(klasse: Int): Flow<List<ErrorKatalogueEntity>> {
-        return errorKatalogueDao.getByKlasse(klasse)
+    fun getErrorsByKlasse(klasse: Int): Flow<List<ErrorCatalogueEntity>> {
+        return errorCatalogueDao.getByKlasse(klasse)
     }
     
     /**
      * Get errors by chapter
      */
-    fun getErrorsByChapter(kapitelId: Int): Flow<List<ErrorKatalogueEntity>> {
-        return errorKatalogueDao.getByKapitelId(kapitelId)
+    fun getErrorsByChapter(kapitelId: Int): Flow<List<ErrorCatalogueEntity>> {
+        return errorCatalogueDao.getByKapitelId(kapitelId)
     }
     
     /**
      * Get errors by department
      */
-    fun getErrorsByDepartment(abteilungId: Int): Flow<List<ErrorKatalogueEntity>> {
-        return errorKatalogueDao.getByAbteilungId(abteilungId)
+    fun getErrorsByDepartment(abteilungId: Int): Flow<List<ErrorCatalogueEntity>> {
+        return errorCatalogueDao.getByAbteilungId(abteilungId)
     }
     
     /**
      * Get errors by L1 measure type
      */
-    fun getErrorsByMeasureType(massnahmeArt: String): Flow<List<ErrorKatalogueEntity>> {
-        return errorKatalogueDao.getByL1MassnahmeArt(massnahmeArt)
+    fun getErrorsByMeasureType(massnahmeArt: String): Flow<List<ErrorCatalogueEntity>> {
+        return errorCatalogueDao.getByL1MassnahmeArt(massnahmeArt)
     }
     
     /**
      * Insert a single error
      */
-    suspend fun insertError(error: ErrorKatalogueEntity) {
-        errorKatalogueDao.insert(error)
+    suspend fun insertError(error: ErrorCatalogueEntity) {
+        errorCatalogueDao.insert(error)
         Timber.d("Inserted error with code: ${error.code}")
     }
     
     /**
      * Insert multiple errors (batch import)
      */
-    suspend fun insertErrors(errors: List<ErrorKatalogueEntity>) {
-        errorKatalogueDao.insertAll(errors)
+    suspend fun insertErrors(errors: List<ErrorCatalogueEntity>) {
+        errorCatalogueDao.insertAll(errors)
         Timber.d("Inserted ${errors.size} errors")
     }
     
     /**
      * Update an error
      */
-    suspend fun updateError(error: ErrorKatalogueEntity) {
-        errorKatalogueDao.update(error)
+    suspend fun updateError(error: ErrorCatalogueEntity) {
+        errorCatalogueDao.update(error)
         Timber.d("Updated error with code: ${error.code}")
     }
     
     /**
      * Delete an error
      */
-    suspend fun deleteError(error: ErrorKatalogueEntity) {
-        errorKatalogueDao.delete(error)
+    suspend fun deleteError(error: ErrorCatalogueEntity) {
+        errorCatalogueDao.delete(error)
         Timber.d("Deleted error with code: ${error.code}")
     }
     
@@ -120,7 +120,7 @@ class ErrorKatalogueRepository(
      * Delete all errors (for fresh import)
      */
     suspend fun deleteAllErrors() {
-        errorKatalogueDao.deleteAll()
+        errorCatalogueDao.deleteAll()
         Timber.d("Deleted all errors from database")
     }
     
@@ -128,14 +128,14 @@ class ErrorKatalogueRepository(
      * Get total count of errors
      */
     suspend fun getErrorCount(): Int {
-        return errorKatalogueDao.getCount()
+        return errorCatalogueDao.getCount()
     }
     
     /**
      * Import errors from CSV data
      * Replaces all existing data
      */
-    suspend fun importFromCsv(errors: List<ErrorKatalogueEntity>): Result<Int> {
+    suspend fun importFromCsv(errors: List<ErrorCatalogueEntity>): Result<Int> {
         return try {
             // Delete existing data
             deleteAllErrors()

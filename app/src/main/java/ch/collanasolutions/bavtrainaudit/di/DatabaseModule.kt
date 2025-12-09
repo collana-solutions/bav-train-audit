@@ -2,10 +2,10 @@ package ch.collanasolutions.bavtrainaudit.di
 
 import ch.collanasolutions.bavtrainaudit.data.local.database.TrainAuditDatabase
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
-import ch.collanasolutions.bavtrainaudit.data.repository.BahnhofeRepository
-import ch.collanasolutions.bavtrainaudit.data.repository.ErrorKatalogueRepository
-import ch.collanasolutions.bavtrainaudit.data.repository.GrenzbahnhofeRepository
-import ch.collanasolutions.bavtrainaudit.data.repository.ZuglisteRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseServiceImpl
 import org.koin.android.ext.koin.androidContext
@@ -21,34 +21,34 @@ val databaseModule = module {
         TrainAuditDatabase.getInstance(androidContext())
     }
     
-    // Provide ErrorKatalogueDao
+    // Provide ErrorCatalogueDao
     single {
-        get<TrainAuditDatabase>().errorKatalogueDao()
+        get<TrainAuditDatabase>().errorCatalogueDao()
     }
     
-    // Provide ErrorKatalogueRepository
+    // Provide ErrorCatalogueRepository
     single {
-        ErrorKatalogueRepository(get())
+        ErrorCatalogueRepository(get())
     }
     
-    // Provide ZuglisteDao
+    // Provide TrainlistDao
     single {
-        get<TrainAuditDatabase>().zuglisteDao()
+        get<TrainAuditDatabase>().trainlistDao()
     }
     
-    // Provide ZuglisteRepository
+    // Provide TrainlistRepository
     single {
-        ZuglisteRepository(get())
+        TrainlistRepository(get())
     }
     
-    // Provide BahnhofeDao
+    // Provide TrainStationDao
     single {
-        get<TrainAuditDatabase>().bahnhofeDao()
+        get<TrainAuditDatabase>().trainStationDao()
     }
     
-    // Provide BahnhofeRepository
+    // Provide TrainStationRepository
     single {
-        BahnhofeRepository(get())
+        TrainStationRepository(get())
     }
     
     // Provide AuditorDao
@@ -61,14 +61,14 @@ val databaseModule = module {
         AuditorRepository(get())
     }
     
-    // Provide GrenzbahnhofeDao
+    // Provide TrainBorderStationDao
     single {
-        get<TrainAuditDatabase>().grenzbahnhofeDao()
+        get<TrainAuditDatabase>().trainBorderStationDao()
     }
     
-    // Provide GrenzbahnhofeRepository
+    // Provide TrainBorderStationRepository
     single {
-        GrenzbahnhofeRepository(get())
+        TrainBorderStationRepository(get())
     }
     
     // Add other DAOs and repositories here as they are created
@@ -77,8 +77,8 @@ val databaseModule = module {
     single<DatabaseService> {
         DatabaseServiceImpl(
             // Inject DATABASE or IMPORT repositories here:
-            // errorKatalogueRepository = get(),
-            // zuglisteRepository = get(),
+            // errorCatalogueRepository = get(),
+            // trainlistRepository = get(),
             // ...
         )
     }

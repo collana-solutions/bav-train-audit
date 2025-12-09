@@ -6,15 +6,15 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Entity representing Grenzbahnhofe (border stations) data
+ * Entity representing Train Border Stations data
  */
 @Entity(
-    tableName = "grenzbahnhofe",
+    tableName = "train_border_station",
     indices = [
         Index(value = ["gbf_name"], unique = true)
     ]
 )
-data class GrenzbahnhofeEntity(
+data class TrainBorderStationEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
     val id: Int = 0,

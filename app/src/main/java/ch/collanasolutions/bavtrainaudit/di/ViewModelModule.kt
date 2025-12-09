@@ -14,6 +14,6 @@ val viewModelModule = module {
     viewModel { ImportViewModel(get(), get(), get(), get(), get()) }
 
     // Main ViewModel
-    viewModel { MainViewModel(databaseService = get()) }
+    viewModel { MainViewModel(databaseService = get(), trainlistRepository = get()) }
 
 }

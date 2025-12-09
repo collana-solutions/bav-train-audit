@@ -1,45 +1,58 @@
 package ch.collanasolutions.bavtrainaudit.data.csv
 
-import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorKatalogueEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import timber.log.Timber
+import java.io.BufferedInputStream
 import java.io.File
-import java.io.FileReader
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
 /**
- * CSV Parser for ErrorKatalogue (Fehlerkatalog) import
+ * CSV Parser for ErrorCatalogue (Fehlerkatalog) import
  * Parses the BAV Fehlerkatalog CSV file structure
  */
-class ErrorKatalogueCsvParser {
+class ErrorCatalogueCsvParser {
     
     /**
-     * Parse ErrorKatalogue CSV file
-     * Returns list of ErrorKatalogueEntity objects
+     * Parse ErrorCatalogue CSV file
+     * Returns list of ErrorCatalogueEntity objects
      */
-    fun parseFile(file: File): Result<List<ErrorKatalogueEntity>> {
+    fun parseFile(file: File): Result<List<ErrorCatalogueEntity>> {
         return try {
-            val errors = mutableListOf<ErrorKatalogueEntity>()
+            val errors = mutableListOf<ErrorCatalogueEntity>()
             
-            FileReader(file).use { reader ->
-                val csvParser = CSVParser(
-                    reader,
-                    CSVFormat.DEFAULT
-                        .builder()
-                        .setDelimiter(';')
-                        .setHeader()
-                        .setSkipHeaderRecord(true)
-                        .setIgnoreEmptyLines(true)
-                        .setTrim(true)
-                        .setQuote('"')
-                        .setIgnoreSurroundingSpaces(true)
-                        .build()
-                )
+            BufferedInputStream(file.inputStream()).use { inputStream ->
+                // Skip BOM if present
+                inputStream.mark(3)
+                val bom = ByteArray(3)
+                val bytesRead = inputStream.read(bom)
+                if (bytesRead == 3 && bom[0] == 0xEF.toByte() && bom[1] == 0xBB.toByte() && bom[2] == 0xBF.toByte()) {
+                    Timber.d("BOM detected and skipped")
+                } else {
+                    inputStream.reset()
+                }
                 
-                csvParser.use { parser ->
+                InputStreamReader(inputStream, StandardCharsets.UTF_8).use { reader ->
+                    val csvParser = CSVParser(
+                        reader,
+                        CSVFormat.DEFAULT
+                            .builder()
+                            .setDelimiter(';')
+                            .setHeader()
+                            .setSkipHeaderRecord(true)
+                            .setIgnoreEmptyLines(true)
+                            .setTrim(true)
+                            .setQuote('"')
+                            .setIgnoreSurroundingSpaces(true)
+                            .build()
+                    )
+                    
+                    csvParser.use { parser ->
                     for (record in parser) {
                         try {
-                            val entity = ErrorKatalogueEntity(
+                            val entity = ErrorCatalogueEntity(
                                 id = record.get("ID").toIntOrNull() ?: 0,
                                 code1 = record.get("Code1").toIntOrNull() ?: 0,
                                 code2 = record.get("Code2").toIntOrNull() ?: 0,
@@ -185,6 +198,7 @@ class ErrorKatalogueCsvParser {
                         } catch (e: Exception) {
                             Timber.w(e, "Failed to parse CSV record at line ${record.recordNumber}")
                             // Continue with next record
+                        }
                         }
                     }
                 }

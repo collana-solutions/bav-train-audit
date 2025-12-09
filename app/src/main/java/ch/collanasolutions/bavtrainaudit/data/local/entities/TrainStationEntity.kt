@@ -6,18 +6,18 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Room entity for Bahnhofe (Train Stations)
+ * Room entity for Train Stations
  * Based on TBL_Bahnhoefe CSV structure
  */
 @Entity(
-    tableName = "bahnhofe",
+    tableName = "train_station",
     indices = [
         Index(value = ["bhf_code"], unique = true),
         Index(value = ["bhf_landcode"]),
         Index(value = ["bhf_bahnhofname"])
     ]
 )
-data class BahnhofeEntity(
+data class TrainStationEntity(
     @PrimaryKey
     @ColumnInfo(name = "id")
     val id: Int,

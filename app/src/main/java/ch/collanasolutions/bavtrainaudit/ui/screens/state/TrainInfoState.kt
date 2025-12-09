@@ -1,5 +1,7 @@
 package ch.collanasolutions.bavtrainaudit.ui.screens.state
 
+import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainlistDao
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -74,4 +76,6 @@ data class TrainInfoState(
     fun toDatabaseModel() : DaoObject {
 
     }*/
+
+
 }

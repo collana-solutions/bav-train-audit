@@ -49,14 +49,14 @@ fun ImportScreen(
 
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiStateImport by viewModel.uiStateImport.collectAsState()
     
     // Sample data for import items
     val importItems = remember {
         listOf(
             ImportFileItem(
-                id = "zugliste",
-                displayName = "Zugliste",
+                id = "trainlist",
+                displayName = "Trainlist",
                 fileExtension = ".CSV",
                 lastImportDate = Date(1729494000000), // 21.10.2025 08:59
                 hasError = false
@@ -83,14 +83,14 @@ fun ImportScreen(
                 hasError = true
             ),
             ImportFileItem(
-                id = "grenzbahnhofe",
+                id = "train_border_station",
                 displayName = "Grenzbahnhöfe",
                 fileExtension = ".CSV",
                 lastImportDate = Date(1729494000000), // 21.10.2025 08:59
                 hasError = false
             ),
             ImportFileItem(
-                id = "bahnhofe",
+                id = "train_station",
                 displayName = "Bahnhöfe",
                 fileExtension = ".CSV",
                 lastImportDate = Date(1727773440000), // 01.10.2025 08:44
@@ -103,8 +103,8 @@ fun ImportScreen(
     var currentImportItem by remember { mutableStateOf<ImportFileItem?>(null) }
     
     // Show loading/success/error dialog based on import state
-    LaunchedEffect(uiState) {
-        when (val state = uiState) {
+    LaunchedEffect(uiStateImport) {
+        when (val state = uiStateImport) {
             is ImportUiState.Error -> {
                 errorMessage = state.message
                 currentImportItem = null
@@ -149,18 +149,18 @@ fun ImportScreen(
                                     
                                     // Start import
                                     currentImportItem = item
-                                    viewModel.importErrorKatalogue(tempFile).apply {
-                                        /// TODO UPDATE MAIN VIEW MODEL TO NOTIFY ERRO CATALOGUE NEEDS TO BE RELOADED
+                                    viewModel.importErrorCatalogue(tempFile).apply {
+                                        /// TODO UPDATE MAIN VIEW MODEL TO NOTIFY ERROR CATALOGUE NEEDS TO BE RELOADED
                                     }
                                 } catch (e: Exception) {
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
                             }
-                            "zugliste" -> {
+                            "trainlist" -> {
                                 try {
                                     // Copy file to cache directory for processing
                                     val inputStream = context.contentResolver.openInputStream(uri)
-                                    val tempFile = java.io.File(context.cacheDir, "temp_zugliste.csv")
+                                    val tempFile = java.io.File(context.cacheDir, "temp_trainlist.csv")
                                     
                                     inputStream?.use { input ->
                                         tempFile.outputStream().use { output ->
@@ -170,16 +170,16 @@ fun ImportScreen(
                                     
                                     // Start import
                                     currentImportItem = item
-                                    viewModel.importZugliste(tempFile)
+                                    viewModel.importTrainlist(tempFile)
                                 } catch (e: Exception) {
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
                             }
-                            "bahnhofe" -> {
+                            "train_station" -> {
                                 try {
                                     // Copy file to cache directory for processing
                                     val inputStream = context.contentResolver.openInputStream(uri)
-                                    val tempFile = java.io.File(context.cacheDir, "temp_bahnhofe.csv")
+                                    val tempFile = java.io.File(context.cacheDir, "temp_train_station.csv")
                                     
                                     inputStream?.use { input ->
                                         tempFile.outputStream().use { output ->
@@ -189,7 +189,7 @@ fun ImportScreen(
                                     
                                     // Start import
                                     currentImportItem = item
-                                    viewModel.importBahnhofe(tempFile)
+                                    viewModel.importTrainStation(tempFile)
                                 } catch (e: Exception) {
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
@@ -213,11 +213,11 @@ fun ImportScreen(
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
                             }
-                            "grenzbahnhofe" -> {
+                            "train_border_station" -> {
                                 try {
                                     // Copy file to cache directory for processing
                                     val inputStream = context.contentResolver.openInputStream(uri)
-                                    val tempFile = java.io.File(context.cacheDir, "temp_grenzbahnhofe.csv")
+                                    val tempFile = java.io.File(context.cacheDir, "temp_train_border_station.csv")
                                     
                                     inputStream?.use { input ->
                                         tempFile.outputStream().use { output ->
@@ -227,7 +227,7 @@ fun ImportScreen(
                                     
                                     // Start import
                                     currentImportItem = item
-                                    viewModel.importGrenzbahnhofe(tempFile)
+                                    viewModel.importTrainBorderStation(tempFile)
                                 } catch (e: Exception) {
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }
@@ -241,13 +241,13 @@ fun ImportScreen(
                     onError = { error ->
                         errorMessage = error
                     },
-                    isLoading = currentImportItem?.id == item.id && uiState is ImportUiState.Loading
+                    isLoading = currentImportItem?.id == item.id && uiStateImport is ImportUiState.Loading
                 )
             }
         }
 
         // Status messages at bottom
-        when (val state = uiState) {
+        when (val state = uiStateImport) {
             is ImportUiState.Loading -> {
                 LoadingSnackbar(
                     message = state.message,

@@ -5,15 +5,15 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import ch.collanasolutions.bavtrainaudit.data.local.dao.AuditorDao
-import ch.collanasolutions.bavtrainaudit.data.local.dao.BahnhofeDao
-import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorKatalogueDao
-import ch.collanasolutions.bavtrainaudit.data.local.dao.GrenzbahnhofeDao
-import ch.collanasolutions.bavtrainaudit.data.local.dao.ZuglisteDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainStationDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorCatalogueDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainBorderStationDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainlistDao
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
-import ch.collanasolutions.bavtrainaudit.data.local.entities.BahnhofeEntity
-import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorKatalogueEntity
-import ch.collanasolutions.bavtrainaudit.data.local.entities.GrenzbahnhofeEntity
-import ch.collanasolutions.bavtrainaudit.data.local.entities.ZuglisteEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
 
 /**
  * Room Database for BAV Train Audit
@@ -21,36 +21,36 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.ZuglisteEntity
  */
 @Database(
     entities = [
-        ErrorKatalogueEntity::class,
-        ZuglisteEntity::class,
-        BahnhofeEntity::class,
+        ErrorCatalogueEntity::class,
+        TrainlistEntity::class,
+        TrainStationEntity::class,
         AuditorEntity::class,
-        GrenzbahnhofeEntity::class
+        TrainBorderStationEntity::class
         // Add other entities here as they are created
         // TrainInspectionEntity::class,
         // WagonEntity::class,
         // WagonErrorEntity::class,
         // etc.
     ],
-    version = 6,
+    version = 10,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {
     
     /**
-     * Provides access to ErrorKatalogueDao
+     * Provides access to ErrorCatalogueDao
      */
-    abstract fun errorKatalogueDao(): ErrorKatalogueDao
+    abstract fun errorCatalogueDao(): ErrorCatalogueDao
     
     /**
-     * Provides access to ZuglisteDao
+     * Provides access to TrainlistDao
      */
-    abstract fun zuglisteDao(): ZuglisteDao
+    abstract fun trainlistDao(): TrainlistDao
     
     /**
-     * Provides access to BahnhofeDao
+     * Provides access to TrainStationDao
      */
-    abstract fun bahnhofeDao(): BahnhofeDao
+    abstract fun trainStationDao(): TrainStationDao
     
     /**
      * Provides access to AuditorDao
@@ -58,9 +58,9 @@ abstract class TrainAuditDatabase : RoomDatabase() {
     abstract fun auditorDao(): AuditorDao
     
     /**
-     * Provides access to GrenzbahnhofeDao
+     * Provides access to TrainBorderStationDao
      */
-    abstract fun grenzbahnhofeDao(): GrenzbahnhofeDao
+    abstract fun trainBorderStationDao(): TrainBorderStationDao
     
     // Add other DAOs here as they are created
     // abstract fun trainInspectionDao(): TrainInspectionDao

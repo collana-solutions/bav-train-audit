@@ -1,29 +1,30 @@
 package ch.collanasolutions.bavtrainaudit.data.csv
 
-import ch.collanasolutions.bavtrainaudit.data.local.entities.ZuglisteEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import timber.log.Timber
+import java.io.BufferedInputStream
 import java.io.File
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 
 /**
- * CSV Parser for Zugliste (Train List) import
- * Parses the Zugliste3 CSV file structure
+ * CSV Parser for Trainlist (Train List) import
+ * Parses the trainlist CSV file structure
  */
-class ZuglisteCsvParser {
+class TrainlistCsvParser {
     
     /**
-     * Parse Zugliste CSV file
-     * Returns list of ZuglisteEntity objects
+     * Parse Trainlist CSV file
+     * Returns list of TrainlistEntity objects
      */
-    fun parseFile(file: File): Result<List<ZuglisteEntity>> {
+    fun parseFile(file: File): Result<List<TrainlistEntity>> {
         return try {
-            val zuglist = mutableListOf<ZuglisteEntity>()
+            val trainlist = mutableListOf<TrainlistEntity>()
             
             // Use InputStreamReader with UTF-8 to handle BOM properly
-            file.inputStream().use { inputStream ->
+            BufferedInputStream(file.inputStream()).use { inputStream ->
                 // Skip BOM if present
                 inputStream.mark(3)
                 val bom = ByteArray(3)
@@ -54,7 +55,7 @@ class ZuglisteCsvParser {
                     csvParser.use { parser ->
                         for (record in parser) {
                         try {
-                            val entity = ZuglisteEntity(
+                            val entity = TrainlistEntity(
                                 trassenId = record.get("Trassen-ID") ?: "",
                                 betriebstag = record.get("Betriebstag") ?: "",
                                 von = record.get("Von") ?: "",
@@ -86,7 +87,7 @@ class ZuglisteCsvParser {
                                 musterT = record.get("MusterT")?.ifEmpty { null }
                             )
                             
-                            zuglist.add(entity)
+                            trainlist.add(entity)
                         } catch (e: Exception) {
                             Timber.w(e, "Failed to parse CSV record at line ${record.recordNumber}")
                             // Continue with next record
@@ -96,10 +97,10 @@ class ZuglisteCsvParser {
                 }
             }
             
-            Timber.i("Successfully parsed ${zuglist.size} zugliste entries from CSV")
-            Result.success(zuglist)
+            Timber.i("Successfully parsed ${trainlist.size} trainlist entries from CSV")
+            Result.success(trainlist)
         } catch (e: Exception) {
-            Timber.e(e, "Failed to parse Zugliste CSV file")
+            Timber.e(e, "Failed to parse Trainlist CSV file")
             Result.failure(e)
         }
     }

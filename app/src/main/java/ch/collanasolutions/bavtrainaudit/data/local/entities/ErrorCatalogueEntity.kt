@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
  * Based on BAV Fehlerkatalog Güterzüge CSV structure
  */
 @Entity(
-    tableName = "error_katalogue",
+    tableName = "error_catalogue",
     indices = [
         Index(value = ["code"], unique = true),
         Index(value = ["klasse"]),
@@ -19,7 +19,7 @@ import androidx.room.PrimaryKey
         Index(value = ["l1_massnahme_art"])
     ]
 )
-data class ErrorKatalogueEntity(
+data class ErrorCatalogueEntity(
     @PrimaryKey
     @ColumnInfo(name = "id")
     val id: Int,

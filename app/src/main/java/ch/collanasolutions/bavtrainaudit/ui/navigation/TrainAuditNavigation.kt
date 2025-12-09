@@ -44,7 +44,8 @@ fun TrainAuditNavigation(
     viewModel: MainViewModel = koinViewModel()
 ) {
     // TODO: Load real data from local database when app starts
-    LaunchedEffect(Unit) { viewModel.loadDummyDataToTest() }
+    //LaunchedEffect(Unit) { viewModel.loadDummyDataToTest() }
+    LaunchedEffect(Unit) { viewModel.loadInitialTrainListData() }
 
     //collect the UI state
     val uiState by viewModel.uiState.collectAsState()

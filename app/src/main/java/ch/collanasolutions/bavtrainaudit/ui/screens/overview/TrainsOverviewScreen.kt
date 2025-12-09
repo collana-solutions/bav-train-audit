@@ -41,6 +41,9 @@ fun TrainsOverviewScreen(
 ) {
     // ---------- VARIABLES ----------
 
+    //Collect as state the Train Data
+    val trainData by viewModel.trainData.collectAsState()
+
     // UI state
     var searchQuery by remember { mutableStateOf("") }
     var sortState by remember { mutableStateOf<TrainSortState?>(null) }

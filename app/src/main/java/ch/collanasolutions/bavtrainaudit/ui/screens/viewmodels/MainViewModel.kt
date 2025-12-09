@@ -3,6 +3,9 @@ package ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.UiState
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
@@ -12,19 +15,30 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
 
 class MainViewModel(
-    private val databaseService: DatabaseService
+    private val databaseService: DatabaseService,
+    private val trainlistRepository: TrainlistRepository
 ) : ViewModel(), KoinComponent {
 
     //managing UI states
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    // trainData collection
+    val trainData: StateFlow<List<TrainlistEntity>?> = trainlistRepository.trainData.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
 
 
     // ---------- DOMAIN STATE USED FIELDS ----------
@@ -162,6 +176,18 @@ class MainViewModel(
     }
 
 
+
+    // TESTING
+
+    fun loadInitialTrainListData() {
+        viewModelScope.launch(Dispatchers.IO) {
+            trainlistRepository.getAllTrainlist().collect { trainlistEntities ->
+                // Convert database entities to UI state
+                val trainInfoStates = trainlistEntities.toTrainInfoStateList()
+                _allTrains.value = trainInfoStates
+            }
+        }
+    }
 
     // ---------- DUMMY DATA ----------
 
