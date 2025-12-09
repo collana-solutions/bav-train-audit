@@ -5,11 +5,12 @@ import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import timber.log.Timber
 import java.io.File
-import java.io.FileReader
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
 /**
  * CSV Parser for Zugliste (Train List) import
- * Parses the Zugliste CSV file structure
+ * Parses the Zugliste3 CSV file structure
  */
 class ZuglisteCsvParser {
     
@@ -21,23 +22,37 @@ class ZuglisteCsvParser {
         return try {
             val zuglist = mutableListOf<ZuglisteEntity>()
             
-            FileReader(file).use { reader ->
-                val csvParser = CSVParser(
-                    reader,
-                    CSVFormat.DEFAULT
-                        .builder()
-                        .setDelimiter(',')
-                        .setHeader()
-                        .setSkipHeaderRecord(true)
-                        .setIgnoreEmptyLines(true)
-                        .setTrim(true)
-                        .setQuote('\"')
-                        .setIgnoreSurroundingSpaces(true)
-                        .build()
-                )
+            // Use InputStreamReader with UTF-8 to handle BOM properly
+            file.inputStream().use { inputStream ->
+                // Skip BOM if present
+                inputStream.mark(3)
+                val bom = ByteArray(3)
+                val bytesRead = inputStream.read(bom)
+                if (bytesRead == 3 && bom[0] == 0xEF.toByte() && bom[1] == 0xBB.toByte() && bom[2] == 0xBF.toByte()) {
+                    // BOM detected, skip it
+                    Timber.d("BOM detected and skipped")
+                } else {
+                    // No BOM, reset to start
+                    inputStream.reset()
+                }
                 
-                csvParser.use { parser ->
-                    for (record in parser) {
+                InputStreamReader(inputStream, StandardCharsets.UTF_8).use { reader ->
+                    val csvParser = CSVParser(
+                        reader,
+                        CSVFormat.DEFAULT
+                            .builder()
+                            .setDelimiter(';')
+                            .setHeader()
+                            .setSkipHeaderRecord(true)
+                            .setIgnoreEmptyLines(true)
+                            .setTrim(true)
+                            .setQuote('\"')
+                            .setIgnoreSurroundingSpaces(true)
+                            .build()
+                    )
+                    
+                    csvParser.use { parser ->
+                        for (record in parser) {
                         try {
                             val entity = ZuglisteEntity(
                                 trassenId = record.get("Trassen-ID") ?: "",
@@ -46,29 +61,28 @@ class ZuglisteCsvParser {
                                 vtVon = record.get("VT von") ?: "",
                                 bis = record.get("Bis") ?: "",
                                 vtBis = record.get("VT bis") ?: "",
-                                r = record.get("R")?.ifEmpty { null },
+                                r = record.get(6)?.ifEmpty { null },  // Column 7 (index 6) - First R
                                 wgNr = record.get("WG-Nr") ?: "",
-                                lz = record.get("LZ")?.ifEmpty { null },
                                 eBhf = record.get("E-Bhf")?.ifEmpty { null },
                                 es = record.get("ES")?.ifEmpty { null },
                                 a = record.get("A")?.ifEmpty { null },
                                 tara = record.get("Tara")?.ifEmpty { null },
                                 netto = record.get("Netto")?.ifEmpty { null },
                                 brutto = record.get("Brutto")?.ifEmpty { null },
-                                lup = record.get("LUP")?.ifEmpty { null },
+                                lup = record.get("LüP")?.ifEmpty { null },
                                 b = record.get("B")?.ifEmpty { null },
                                 brs = record.get("BrS")?.ifEmpty { null },
                                 p = record.get("P")?.ifEmpty { null },
                                 g = record.get("G")?.ifEmpty { null },
-                                r2 = record.get("R")?.ifEmpty { null },  // Second R column
+                                r2 = record.get(19)?.ifEmpty { null },  // Column 20 (index 19) - Second R
                                 vmax = record.get("Vmax")?.ifEmpty { null },
                                 hb = record.get("Hb")?.ifEmpty { null },
                                 fhk = record.get("Fhk")?.ifEmpty { null },
                                 asField = record.get("aS")?.ifEmpty { null },
                                 unoGs = record.get("UNO G/S")?.ifEmpty { null },
                                 befB = record.get("Bef-B")?.ifEmpty { null },
-                                fag = record.get("FAG")?.ifEmpty { null },
-                                debic = record.get("Debic")?.ifEmpty { null },
+                                gm = record.get("GM")?.ifEmpty { null },
+                                art = record.get("Art")?.ifEmpty { null },
                                 musterT = record.get("MusterT")?.ifEmpty { null }
                             )
                             
@@ -76,6 +90,7 @@ class ZuglisteCsvParser {
                         } catch (e: Exception) {
                             Timber.w(e, "Failed to parse CSV record at line ${record.recordNumber}")
                             // Continue with next record
+                            }
                         }
                     }
                 }

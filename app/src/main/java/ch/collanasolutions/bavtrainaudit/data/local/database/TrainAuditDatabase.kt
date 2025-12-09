@@ -32,7 +32,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.ZuglisteEntity
         // WagonErrorEntity::class,
         // etc.
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {

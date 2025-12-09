@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 
 /**
  * Room entity for Zugliste (Train List)
- * Based on Zugliste CSV structure
+ * Based on Zugliste3 CSV structure
  */
 @Entity(
     tableName = "zugliste",
@@ -45,9 +45,6 @@ data class ZuglisteEntity(
     
     @ColumnInfo(name = "wg_nr")
     val wgNr: String,
-    
-    @ColumnInfo(name = "lz")
-    val lz: String?,
     
     @ColumnInfo(name = "e_bhf")
     val eBhf: String?,
@@ -103,11 +100,11 @@ data class ZuglisteEntity(
     @ColumnInfo(name = "bef_b")
     val befB: String?,
     
-    @ColumnInfo(name = "fag")
-    val fag: String?,
+    @ColumnInfo(name = "gm")
+    val gm: String?,
     
-    @ColumnInfo(name = "debic")
-    val debic: String?,
+    @ColumnInfo(name = "art")
+    val art: String?,
     
     @ColumnInfo(name = "muster_t")
     val musterT: String?
