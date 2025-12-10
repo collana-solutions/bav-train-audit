@@ -2,6 +2,8 @@ package ch.collanasolutions.bavtrainaudit.di
 
 import ch.collanasolutions.bavtrainaudit.data.local.database.TrainAuditDatabase
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
@@ -69,6 +71,26 @@ val databaseModule = module {
     // Provide TrainBorderStationRepository
     single {
         TrainBorderStationRepository(get())
+    }
+    
+    // Provide EvuDao
+    single {
+        get<TrainAuditDatabase>().evuDao()
+    }
+    
+    // Provide EvuRepository
+    single {
+        EvuRepository(get())
+    }
+    
+    // Provide MeasuresDao
+    single {
+        get<TrainAuditDatabase>().measuresDao()
+    }
+    
+    // Provide MeasuresRepository
+    single {
+        MeasuresRepository(get())
     }
     
     // Add other DAOs and repositories here as they are created

@@ -95,6 +95,13 @@ fun ImportScreen(
                 fileExtension = ".CSV",
                 lastImportDate = Date(1727773440000), // 01.10.2025 08:44
                 hasError = false
+            ),
+            ImportFileItem(
+                id = "massnahmen",
+                displayName = "Massnahmen",
+                fileExtension = ".CSV",
+                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
+                hasError = false
             )
         )
     }
@@ -228,6 +235,44 @@ fun ImportScreen(
                                     // Start import
                                     currentImportItem = item
                                     viewModel.importTrainBorderStation(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "evu" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_evu.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importEvu(tempFile)
+                                } catch (e: Exception) {
+                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                }
+                            }
+                            "massnahmen" -> {
+                                try {
+                                    // Copy file to cache directory for processing
+                                    val inputStream = context.contentResolver.openInputStream(uri)
+                                    val tempFile = java.io.File(context.cacheDir, "temp_massnahmen.csv")
+                                    
+                                    inputStream?.use { input ->
+                                        tempFile.outputStream().use { output ->
+                                            input.copyTo(output)
+                                        }
+                                    }
+                                    
+                                    // Start import
+                                    currentImportItem = item
+                                    viewModel.importMeasures(tempFile)
                                 } catch (e: Exception) {
                                     errorMessage = "Fehler beim Laden der Datei: ${e.message}"
                                 }

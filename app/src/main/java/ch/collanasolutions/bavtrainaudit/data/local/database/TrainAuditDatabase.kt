@@ -5,11 +5,15 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import ch.collanasolutions.bavtrainaudit.data.local.dao.AuditorDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.EvuDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.MeasuresDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainStationDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorCatalogueDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainBorderStationDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainlistDao
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
@@ -25,14 +29,16 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
         TrainlistEntity::class,
         TrainStationEntity::class,
         AuditorEntity::class,
-        TrainBorderStationEntity::class
+        TrainBorderStationEntity::class,
+        EvuEntity::class,
+        MeasuresEntity::class
         // Add other entities here as they are created
         // TrainInspectionEntity::class,
         // WagonEntity::class,
         // WagonErrorEntity::class,
         // etc.
     ],
-    version = 10,
+    version = 12,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {
@@ -61,6 +67,16 @@ abstract class TrainAuditDatabase : RoomDatabase() {
      * Provides access to TrainBorderStationDao
      */
     abstract fun trainBorderStationDao(): TrainBorderStationDao
+    
+    /**
+     * Provides access to EvuDao
+     */
+    abstract fun evuDao(): EvuDao
+    
+    /**
+     * Provides access to MeasuresDao
+     */
+    abstract fun measuresDao(): MeasuresDao
     
     // Add other DAOs here as they are created
     // abstract fun trainInspectionDao(): TrainInspectionDao

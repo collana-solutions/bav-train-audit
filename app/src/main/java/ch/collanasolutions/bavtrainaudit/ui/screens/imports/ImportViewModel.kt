@@ -3,11 +3,15 @@ package ch.collanasolutions.bavtrainaudit.ui.screens.imports
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.csv.AuditorCsvParser
+import ch.collanasolutions.bavtrainaudit.data.csv.EvuCsvParser
+import ch.collanasolutions.bavtrainaudit.data.csv.MeasuresCsvParser
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainStationCsvParser
 import ch.collanasolutions.bavtrainaudit.data.csv.ErrorCatalogueCsvParser
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainBorderStationCsvParser
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainlistCsvParser
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
@@ -28,7 +32,9 @@ class ImportViewModel(
     private val trainlistRepository: TrainlistRepository,
     private val trainStationRepository: TrainStationRepository,
     private val auditorRepository: AuditorRepository,
-    private val trainBorderStationRepository: TrainBorderStationRepository
+    private val trainBorderStationRepository: TrainBorderStationRepository,
+    private val evuRepository: EvuRepository,
+    private val measuresRepository: MeasuresRepository
 ) : ViewModel() {
 
     private val _uiStateImport = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
@@ -39,6 +45,8 @@ class ImportViewModel(
     private val trainStationCsvParser = TrainStationCsvParser()
     private val auditorCsvParser = AuditorCsvParser()
     private val trainBorderStationCsvParser = TrainBorderStationCsvParser()
+    private val evuCsvParser = EvuCsvParser()
+    private val measuresCsvParser = MeasuresCsvParser()
 
     /**
      * Import ErrorCatalogue from CSV file
@@ -288,6 +296,112 @@ class ImportViewModel(
                             itemCount = count
                         )
                         Timber.i("Successfully imported $count border station entries")
+                    }.onFailure { exception ->
+                        _uiStateImport.value = ImportUiState.Error(
+                            exception.message ?: "Failed to import to database"
+                        )
+                        Timber.e(exception, "Failed to import to database")
+                    }
+                }.onFailure { exception ->
+                    _uiStateImport.value = ImportUiState.Error(
+                        exception.message ?: "Failed to parse CSV file"
+                    )
+                    Timber.e(exception, "Failed to parse CSV file")
+                }
+            } catch (e: Exception) {
+                _uiStateImport.value = ImportUiState.Error(
+                    e.message ?: "Unexpected error during import"
+                )
+                Timber.e(e, "Unexpected error during import")
+            }
+        }
+    }
+    
+    /**
+     * Import EVU (Railway Operating Company) from CSV file
+     */
+    fun importEvu(file: File) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _uiStateImport.value = ImportUiState.Loading(
+                    message = "Parsing CSV file...",
+                    progress = 0.2f
+                )
+
+                val parseResult = evuCsvParser.parseFile(file)
+
+                parseResult.onSuccess { evus ->
+                    if (evus.isEmpty()) {
+                        _uiStateImport.value = ImportUiState.Error("No data found in CSV file")
+                        return@launch
+                    }
+
+                    _uiStateImport.value = ImportUiState.Loading(
+                        message = "Importing ${evus.size} EVU entries...",
+                        progress = 0.5f
+                    )
+
+                    val importResult = evuRepository.importFromCsv(evus)
+
+                    importResult.onSuccess { count ->
+                        _uiStateImport.value = ImportUiState.Success(
+                            message = "Successfully imported $count EVU entries",
+                            itemCount = count
+                        )
+                        Timber.i("Successfully imported $count EVU entries")
+                    }.onFailure { exception ->
+                        _uiStateImport.value = ImportUiState.Error(
+                            exception.message ?: "Failed to import to database"
+                        )
+                        Timber.e(exception, "Failed to import to database")
+                    }
+                }.onFailure { exception ->
+                    _uiStateImport.value = ImportUiState.Error(
+                        exception.message ?: "Failed to parse CSV file"
+                    )
+                    Timber.e(exception, "Failed to parse CSV file")
+                }
+            } catch (e: Exception) {
+                _uiStateImport.value = ImportUiState.Error(
+                    e.message ?: "Unexpected error during import"
+                )
+                Timber.e(e, "Unexpected error during import")
+            }
+        }
+    }
+    
+    /**
+     * Import Measures (Massnahmen) from CSV file
+     */
+    fun importMeasures(file: File) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _uiStateImport.value = ImportUiState.Loading(
+                    message = "Parsing CSV file...",
+                    progress = 0.2f
+                )
+
+                val parseResult = measuresCsvParser.parseFile(file)
+
+                parseResult.onSuccess { measures ->
+                    if (measures.isEmpty()) {
+                        _uiStateImport.value = ImportUiState.Error("No data found in CSV file")
+                        return@launch
+                    }
+
+                    _uiStateImport.value = ImportUiState.Loading(
+                        message = "Importing ${measures.size} Measures entries...",
+                        progress = 0.5f
+                    )
+
+                    val importResult = measuresRepository.importFromCsv(measures)
+
+                    importResult.onSuccess { count ->
+                        _uiStateImport.value = ImportUiState.Success(
+                            message = "Successfully imported $count Measures entries",
+                            itemCount = count
+                        )
+                        Timber.i("Successfully imported $count Measures entries")
                     }.onFailure { exception ->
                         _uiStateImport.value = ImportUiState.Error(
                             exception.message ?: "Failed to import to database"
