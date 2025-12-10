@@ -1,17 +1,24 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.io.File
 
 class DatabaseServiceImpl(
-    //private val auditorRepository: AuditorRepository,
-    // TODO: Add here all needed database repositories
+    private val trainlistRepository: TrainlistRepository
 ) : DatabaseService {
 
-    override suspend fun getAllTrains(): List<TrainInfoState> {
-        throw Exception("Not yet implemented, gets all trains with all the information nested")
+    override suspend fun getAllTrains(): Flow<List<TrainInfoState>> {
+        // Return Flow directly if MainViewModel should reactively update when data changes:
+        return trainlistRepository.getAllTrainlist().map { trainlistEntities ->
+            trainlistEntities.toTrainInfoStateList()
+        }
     }
 
     override suspend fun getSelectedTrain(): TrainInfoState? {

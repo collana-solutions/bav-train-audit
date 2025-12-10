@@ -42,7 +42,7 @@ fun TrainsOverviewScreen(
     // ---------- VARIABLES ----------
 
     //Collect as state the Train Data
-    val trainData by viewModel.trainData.collectAsState()
+    //val trainData by viewModel.trainData.collectAsState()
 
     // UI state
     var searchQuery by remember { mutableStateOf("") }

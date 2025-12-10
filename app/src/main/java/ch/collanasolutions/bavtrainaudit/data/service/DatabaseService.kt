@@ -3,13 +3,14 @@ package ch.collanasolutions.bavtrainaudit.data.service
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 interface DatabaseService {
 
     // ---------- TRAINS ----------
 
-    suspend fun getAllTrains(): List<TrainInfoState>
+    suspend fun getAllTrains(): Flow<List<TrainInfoState>>
 
     suspend fun getSelectedTrain(): TrainInfoState?
 

@@ -26,7 +26,6 @@ import timber.log.Timber
 
 class MainViewModel(
     private val databaseService: DatabaseService,
-    private val trainlistRepository: TrainlistRepository
 ) : ViewModel(), KoinComponent {
 
     //managing UI states
@@ -34,12 +33,12 @@ class MainViewModel(
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     // trainData collection
-    val trainData: StateFlow<List<TrainlistEntity>?> = trainlistRepository.trainData.stateIn(
+    /*val trainData: StateFlow<List<TrainlistEntity>?> = trainlistRepository.trainData.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null
     )
-
+*/
 
     // ---------- DOMAIN STATE USED FIELDS ----------
 
@@ -181,10 +180,9 @@ class MainViewModel(
 
     fun loadInitialTrainListData() {
         viewModelScope.launch(Dispatchers.IO) {
-            trainlistRepository.getAllTrainlist().collect { trainlistEntities ->
-                // Convert database entities to UI state
-                val trainInfoStates = trainlistEntities.toTrainInfoStateList()
+            databaseService.getAllTrains().collect { trainInfoStates ->
                 _allTrains.value = trainInfoStates
+
             }
         }
     }

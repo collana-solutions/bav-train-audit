@@ -100,7 +100,7 @@ val databaseModule = module {
         DatabaseServiceImpl(
             // Inject DATABASE or IMPORT repositories here:
             // errorCatalogueRepository = get(),
-            // trainlistRepository = get(),
+             trainlistRepository = get(),
             // ...
         )
     }

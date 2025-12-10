@@ -15,6 +15,6 @@ val viewModelModule = module {
     ) }
 
     // Main ViewModel
-    viewModel { MainViewModel(databaseService = get(), trainlistRepository = get()) }
+    viewModel { MainViewModel(databaseService = get(), ) }
 
 }
