@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveTrainAuditDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveWagonDataDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveWagonErrorDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.AuditorDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.EvuDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.MeasuresDao
@@ -11,6 +14,9 @@ import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainStationDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorCatalogueDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainBorderStationDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainlistDao
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonDataEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
@@ -31,14 +37,12 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
         AuditorEntity::class,
         TrainBorderStationEntity::class,
         EvuEntity::class,
-        MeasuresEntity::class
-        // Add other entities here as they are created
-        // TrainInspectionEntity::class,
-        // WagonEntity::class,
-        // WagonErrorEntity::class,
-        // etc.
+        MeasuresEntity::class,
+        ActiveTrainAuditEntity::class,
+        ActiveWagonDataEntity::class,
+        ActiveWagonErrorEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {
@@ -78,10 +82,20 @@ abstract class TrainAuditDatabase : RoomDatabase() {
      */
     abstract fun measuresDao(): MeasuresDao
     
-    // Add other DAOs here as they are created
-    // abstract fun trainInspectionDao(): TrainInspectionDao
-    // abstract fun wagonDao(): WagonDao
-    // abstract fun wagonErrorDao(): WagonErrorDao
+    /**
+     * Provides access to ActiveTrainAuditDao
+     */
+    abstract fun activeTrainAuditDao(): ActiveTrainAuditDao
+    
+    /**
+     * Provides access to ActiveWagonDataDao
+     */
+    abstract fun activeWagonDataDao(): ActiveWagonDataDao
+    
+    /**
+     * Provides access to ActiveWagonErrorDao
+     */
+    abstract fun activeWagonErrorDao(): ActiveWagonErrorDao
     
     companion object {
         private const val DATABASE_NAME = "bav_train_audit.db"

@@ -157,26 +157,9 @@ class MainViewModel(
     }
 
 
-    fun import1FileX(path: String){
 
 
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                //databaseService.setSelectedWagon(_selectedTrain.value, wagon)
-                //todo: databaseService.saveFile();
-                // if this is success
-                // __importFile1State.value = _importFile1State.copy()
-
-            } catch (e: Exception) {
-                // Handle persistence error:
-                Timber.log(1, "DBError selectWagon $e")
-            }
-        }
-    }
-
-
-
-    // TESTING
+    // TESTING INITIAL DATA LOADING
 
     fun loadInitialTrainListData() {
         viewModelScope.launch(Dispatchers.IO) {

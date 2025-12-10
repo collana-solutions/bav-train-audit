@@ -1,0 +1,60 @@
+package ch.collanasolutions.bavtrainaudit.data.local.entities
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * Room entity for wagon errors in active train audits
+ * Each error belongs to a wagon (parent: ActiveWagonDataEntity)
+ */
+@Entity(
+    tableName = "active_wagon_error",
+    foreignKeys = [
+        ForeignKey(
+            entity = ActiveWagonDataEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["wagon_id"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [
+        Index(value = ["wagon_id"]),
+        Index(value = ["created_at"])
+    ]
+)
+data class ActiveWagonErrorEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id")
+    val id: Long = 0,
+    
+    @ColumnInfo(name = "wagon_id")
+    val wagonId: Long,
+    
+    @ColumnInfo(name = "car_owner")
+    val carOwner: String,
+    
+    @ColumnInfo(name = "wagon_un")
+    val wagonUn: String,
+    
+    // Error code details (flattened from WagonErrorCodeState)
+    @ColumnInfo(name = "error_code")
+    val errorCode: String,
+    
+    @ColumnInfo(name = "error_type")
+    val errorType: String,
+    
+    @ColumnInfo(name = "error_description")
+    val errorDescription: String,
+    
+    @ColumnInfo(name = "error_severity")
+    val errorSeverity: String,
+    
+    @ColumnInfo(name = "comments")
+    val comments: String,
+    
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
+)

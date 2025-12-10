@@ -1,6 +1,9 @@
 package ch.collanasolutions.bavtrainaudit.di
 
 import ch.collanasolutions.bavtrainaudit.data.local.database.TrainAuditDatabase
+import ch.collanasolutions.bavtrainaudit.data.repository.ActiveTrainAuditRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonDataRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonErrorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
@@ -93,7 +96,35 @@ val databaseModule = module {
         MeasuresRepository(get())
     }
     
-    // Add other DAOs and repositories here as they are created
+    // Provide ActiveTrainAuditDao
+    single {
+        get<TrainAuditDatabase>().activeTrainAuditDao()
+    }
+    
+    // Provide ActiveTrainAuditRepository
+    single {
+        ActiveTrainAuditRepository(get())
+    }
+    
+    // Provide ActiveWagonDataDao
+    single {
+        get<TrainAuditDatabase>().activeWagonDataDao()
+    }
+    
+    // Provide ActiveWagonDataRepository
+    single {
+        ActiveWagonDataRepository(get())
+    }
+    
+    // Provide ActiveWagonErrorDao
+    single {
+        get<TrainAuditDatabase>().activeWagonErrorDao()
+    }
+    
+    // Provide ActiveWagonErrorRepository
+    single {
+        ActiveWagonErrorRepository(get())
+    }
 
     // DatabaseService
     single<DatabaseService> {

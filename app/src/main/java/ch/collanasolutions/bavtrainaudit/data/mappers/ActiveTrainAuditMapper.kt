@@ -1,0 +1,208 @@
+package ch.collanasolutions.bavtrainaudit.data.mappers
+
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditWithWagons
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonDataEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonWithErrors
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * Mappers for converting between Active Train Audit entities and UI state objects
+ */
+
+// ========== Entity to State ==========
+
+/**
+ * Convert ActiveTrainAuditEntity to TrainInfoState
+ */
+fun ActiveTrainAuditEntity.toTrainInfoState(wagons: List<WagonDataState> = emptyList()): TrainInfoState {
+    return TrainInfoState(
+        trainNumber = trainNumber,
+        trainDate = trainDate,
+        startTime = parseTimeFromIso(startTime),
+        endTime = parseTimeFromIso(endTime),
+        trainId = trainId,
+        trainControlStation = trainControlStation,
+        totalWagons = totalWagons,
+        wagonRid = wagonRid,
+        trainIdEvu = trainIdEvu,
+        trainDebiCode = trainDebiCode,
+        trainStartStation = trainStartStation,
+        trainBorderOne = trainBorderOne,
+        trainEndStation = trainEndStation,
+        trainLanguage = trainLanguage,
+        comments = comments,
+        trainIdAuditor = trainIdAuditor,
+        measure = measure,
+        wagons = wagons,
+        status = TrainStatusType.valueOf(status),
+        hasAlert = hasAlert,
+        emailSent = emailSent
+    )
+}
+
+/**
+ * Convert ActiveTrainAuditWithWagons (complete nested structure) to TrainInfoState
+ */
+fun ActiveTrainAuditWithWagons.toTrainInfoState(): TrainInfoState {
+    val wagonStates = wagons.map { it.toWagonDataState() }
+    return trainAudit.toTrainInfoState(wagonStates)
+}
+
+/**
+ * Convert ActiveWagonWithErrors to WagonDataState
+ */
+fun ActiveWagonWithErrors.toWagonDataState(): WagonDataState {
+    return WagonDataState(
+        wagonNr = wagon.wagonNr,
+        tara = wagon.tara,
+        weightNet = wagon.weightNet,
+        weightBrute = wagon.weightBrute,
+        unoGs = wagon.unoGs,
+        numberOfRegisteredErrors = errors.size,
+        errors = errors.map { it.toWagonErrorEntryState() },
+        statusColor = WagonStatusColorType.valueOf(wagon.statusColor)
+    )
+}
+
+/**
+ * Convert ActiveWagonErrorEntity to WagonErrorEntryState
+ */
+fun ActiveWagonErrorEntity.toWagonErrorEntryState(): WagonErrorEntryState {
+    return WagonErrorEntryState(
+        carOwner = carOwner,
+        wagonUn = wagonUn,
+        errorCode = WagonErrorCodeState(
+            code = errorCode,
+            type = errorType,
+            description = errorDescription,
+            severity = errorSeverity
+        ),
+        comments = comments
+    )
+}
+
+// ========== State to Entity ==========
+
+/**
+ * Convert TrainInfoState to ActiveTrainAuditEntity
+ * Note: wagons are handled separately
+ */
+fun TrainInfoState.toActiveTrainAuditEntity(id: Long = 0): ActiveTrainAuditEntity {
+    return ActiveTrainAuditEntity(
+        id = id,
+        trainNumber = trainNumber ?: 0,
+        trainDate = trainDate,
+        startTime = startTime?.format(DateTimeFormatter.ISO_LOCAL_TIME),
+        endTime = endTime?.format(DateTimeFormatter.ISO_LOCAL_TIME),
+        trainId = trainId,
+        trainControlStation = trainControlStation,
+        totalWagons = totalWagons,
+        wagonRid = wagonRid,
+        trainIdEvu = trainIdEvu,
+        trainDebiCode = trainDebiCode,
+        trainStartStation = trainStartStation,
+        trainBorderOne = trainBorderOne,
+        trainEndStation = trainEndStation,
+        trainLanguage = trainLanguage,
+        comments = comments,
+        trainIdAuditor = trainIdAuditor,
+        measure = measure,
+        status = status.name,
+        hasAlert = hasAlert,
+        emailSent = emailSent,
+        createdAt = System.currentTimeMillis(),
+        updatedAt = System.currentTimeMillis()
+    )
+}
+
+/**
+ * Convert WagonDataState to ActiveWagonDataEntity
+ * Note: errors are handled separately
+ */
+fun WagonDataState.toActiveWagonDataEntity(trainAuditId: Long, id: Long = 0): ActiveWagonDataEntity {
+    return ActiveWagonDataEntity(
+        id = id,
+        trainAuditId = trainAuditId,
+        wagonNr = wagonNr,
+        tara = tara,
+        weightNet = weightNet,
+        weightBrute = weightBrute,
+        unoGs = unoGs,
+        statusColor = statusColor.name
+    )
+}
+
+/**
+ * Convert WagonErrorEntryState to ActiveWagonErrorEntity
+ */
+fun WagonErrorEntryState.toActiveWagonErrorEntity(wagonId: Long, id: Long = 0): ActiveWagonErrorEntity {
+    return ActiveWagonErrorEntity(
+        id = id,
+        wagonId = wagonId,
+        carOwner = carOwner,
+        wagonUn = wagonUn,
+        errorCode = errorCode.code,
+        errorType = errorCode.type,
+        errorDescription = errorCode.description,
+        errorSeverity = errorCode.severity,
+        comments = comments,
+        createdAt = System.currentTimeMillis()
+    )
+}
+
+// ========== Helper Functions ==========
+
+/**
+ * Parse ISO-8601 time string to LocalTime
+ */
+private fun parseTimeFromIso(timeString: String?): LocalTime? {
+    if (timeString.isNullOrBlank()) return null
+    
+    return try {
+        LocalTime.parse(timeString, DateTimeFormatter.ISO_LOCAL_TIME)
+    } catch (e: Exception) {
+        null
+    }
+}
+
+/**
+ * Convert complete TrainInfoState with nested wagons and errors to entities
+ * Returns a triple of (train entity, wagon entities, error entities)
+ * Useful for bulk insertion
+ */
+fun TrainInfoState.toActiveTrainAuditEntities(
+    trainAuditId: Long = 0
+): Triple<ActiveTrainAuditEntity, List<ActiveWagonDataEntity>, List<ActiveWagonErrorEntity>> {
+    val trainEntity = toActiveTrainAuditEntity(trainAuditId)
+    
+    val wagonEntities = mutableListOf<ActiveWagonDataEntity>()
+    val errorEntities = mutableListOf<ActiveWagonErrorEntity>()
+    
+    wagons.forEachIndexed { wagonIndex, wagonState ->
+        // Create wagon entity with temporary ID based on index
+        val wagonEntity = wagonState.toActiveWagonDataEntity(
+            trainAuditId = trainAuditId,
+            id = wagonIndex.toLong() // Temporary ID, will be replaced by Room
+        )
+        wagonEntities.add(wagonEntity)
+        
+        // Create error entities for this wagon
+        wagonState.errors.forEach { errorState ->
+            val errorEntity = errorState.toActiveWagonErrorEntity(
+                wagonId = wagonIndex.toLong() // Will need to be updated after wagon insertion
+            )
+            errorEntities.add(errorEntity)
+        }
+    }
+    
+    return Triple(trainEntity, wagonEntities, errorEntities)
+}
