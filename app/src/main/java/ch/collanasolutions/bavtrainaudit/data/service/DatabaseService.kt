@@ -20,6 +20,8 @@ interface DatabaseService {
 
     suspend fun deleteTrain(train: TrainInfoState)
 
+    suspend fun deleteTrainByTrainId(trainId: String)
+
     // ---------- WAGONS ----------
 
     suspend fun setSelectedWagon(train: TrainInfoState?, wagon: WagonDataState?)

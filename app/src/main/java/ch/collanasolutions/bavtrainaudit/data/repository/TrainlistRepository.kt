@@ -94,7 +94,19 @@ class TrainlistRepository(
         trainlistDao.update(trainlist)
         Timber.d("Updated trainlist with Trassen-ID: ${trainlist.trassenId}")
     }
-    
+
+
+
+
+    /**
+     * Delete a trainlist entries where trainId matches
+     */
+    suspend fun deleteTrainlistByTrainId(trainId: String) {
+        trainlistDao.deleteByTrainId(trainId)
+        Timber.d("Deleted trainlist with train-ID: $trainId")
+    }
+
+
     /**
      * Delete a trainlist entry
      */

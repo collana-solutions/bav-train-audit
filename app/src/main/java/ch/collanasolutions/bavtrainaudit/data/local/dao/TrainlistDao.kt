@@ -34,7 +34,13 @@ interface TrainlistDao {
      */
     @Delete
     suspend fun delete(trainlist: TrainlistEntity)
-    
+
+    /**
+     * Delete all trainlist entries by trainId
+     */
+    @Query("DELETE FROM trainlist WHERE train_id = :trainId")
+    suspend fun deleteByTrainId(trainId: String)
+
     /**
      * Delete all trainlist entries (for fresh import)
      */

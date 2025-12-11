@@ -1,6 +1,7 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
+import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
@@ -34,8 +35,13 @@ class DatabaseServiceImpl(
     }
 
     override suspend fun deleteTrain(train: TrainInfoState) {
-        throw Exception("Not yet implemented, used from TrainOverview")
+        trainlistRepository.deleteTrainlist(train.toTrainlistEntity())
     }
+
+    override suspend fun deleteTrainByTrainId(trainId: String) {
+        trainlistRepository.deleteTrainlistByTrainId(trainId)
+    }
+
 
     override suspend fun setSelectedWagon(train: TrainInfoState?, wagon: WagonDataState?) {
         throw Exception("Not yet implemented, used on WagonOverview, should only save ID")

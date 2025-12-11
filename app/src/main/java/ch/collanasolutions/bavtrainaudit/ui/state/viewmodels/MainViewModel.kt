@@ -76,7 +76,8 @@ class MainViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                databaseService.deleteTrain(train)
+                //databaseService.deleteTrain(train)
+                databaseService.deleteTrainByTrainId(trainId = train.trainId)
                 databaseService.setSelectedTrain(null)
             } catch (e: Exception) {
                 // Handle persistence error:
