@@ -30,14 +30,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.collanasolutions.bavtrainaudit.data.UiState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainUiState
 import ch.collanasolutions.bavtrainaudit.R
-import ch.collanasolutions.bavtrainaudit.data.AppStatus
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.AppStatusType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomAppBar(
-    uiState: UiState,
+    uiState: TrainUiState,
     trainNr: String?,
     wagonNr: String?,
     currentScreen: RoutesNav,
@@ -58,8 +58,8 @@ fun CustomAppBar(
                 Text(
                     text = currentScreen.title +
                             when (uiState.status) {
-                                AppStatus.NOT_OPEN -> ""//" NOT STARTED YET"
-                                AppStatus.OPEN ->  ""//"" STARTED"
+                                AppStatusType.NOT_OPEN -> ""//" NOT STARTED YET"
+                                AppStatusType.OPEN ->  ""//"" STARTED"
                                 else -> ""
                             },
                     style = MaterialTheme.typography.headlineMedium,
@@ -108,14 +108,14 @@ fun CustomAppBar(
 // Action from topAppbar definitions
 @Composable
 fun AppBarActions(
-    uiState: UiState,
+    uiState: TrainUiState,
     trainNr: String?,
     wagonNr: String?,
     currentScreen: RoutesNav,
     onLogOutClicked: () -> Unit,
     onErrorDeleteAction: (String, String) -> Unit,
 
-) {
+    ) {
 
     if (currentScreen.name == RoutesNav.TrainsOverview.name) {
         DashboardScreenActions(onLogOutClicked = onLogOutClicked)

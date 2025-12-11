@@ -27,10 +27,10 @@ import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.ErrorTabDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortFieldType
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortState
-import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainSortFieldType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainSortState
+import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import org.koin.compose.koinInject
 

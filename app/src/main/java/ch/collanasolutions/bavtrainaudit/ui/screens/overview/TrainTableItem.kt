@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 
 @Composable
 fun TrainTableItem(

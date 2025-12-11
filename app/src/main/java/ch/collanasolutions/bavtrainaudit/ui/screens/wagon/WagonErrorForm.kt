@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 @OptIn(ExperimentalLayoutApi::class)

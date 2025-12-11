@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.imports
+package ch.collanasolutions.bavtrainaudit.ui.state.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,6 +16,7 @@ import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
+import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -476,24 +477,3 @@ class ImportViewModel(
 /**
  * UI State for import screen
  */
-sealed class ImportUiState {
-    object Idle : ImportUiState()
-
-    data class Loading(
-        val message: String,
-        val progress: Float // 0.0 to 1.0
-    ) : ImportUiState()
-
-    data class Success(
-        val message: String,
-        val itemCount: Int
-    ) : ImportUiState()
-
-    data class Error(
-        val message: String
-    ) : ImportUiState()
-
-    data class DatabaseInfo(
-        val errorCount: Int
-    ) : ImportUiState()
-}

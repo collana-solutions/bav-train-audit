@@ -16,13 +16,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
-import ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels.MainViewModel
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import org.koin.compose.koinInject
 

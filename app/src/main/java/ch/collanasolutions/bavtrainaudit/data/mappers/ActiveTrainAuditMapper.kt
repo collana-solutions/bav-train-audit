@@ -5,12 +5,12 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditWit
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonDataEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonWithErrors
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 

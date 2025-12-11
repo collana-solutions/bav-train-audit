@@ -42,10 +42,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 

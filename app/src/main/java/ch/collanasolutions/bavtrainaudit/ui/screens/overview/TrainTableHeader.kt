@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortFieldType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainSortState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainSortFieldType
 
 @Composable
 fun TrainTableHeader(

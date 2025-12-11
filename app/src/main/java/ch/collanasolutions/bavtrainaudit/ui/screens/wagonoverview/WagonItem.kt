@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 
 @Composable
 fun WagonItem(

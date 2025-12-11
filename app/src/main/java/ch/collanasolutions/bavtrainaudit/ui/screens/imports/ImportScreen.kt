@@ -24,19 +24,16 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportFileItem
+import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportUiState
+import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.ImportViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
 /**
  * Data class representing an import file item
  */
-data class ImportFileItem(
-    val id: String,
-    val displayName: String,
-    val fileExtension: String,
-    val lastImportDate: Date?,
-    val hasError: Boolean = false
-)
+
 
 /**
  * Import Screen with grid layout for multiple file uploads
@@ -47,7 +44,7 @@ fun ImportScreen(
     viewModel: ImportViewModel = org.koin.androidx.compose.koinViewModel(),
     onNavigateBack: () -> Unit = {},
 
-) {
+    ) {
     val context = LocalContext.current
     val uiStateImport by viewModel.uiStateImport.collectAsState()
     

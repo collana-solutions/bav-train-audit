@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
 @OptIn(ExperimentalLayoutApi::class)

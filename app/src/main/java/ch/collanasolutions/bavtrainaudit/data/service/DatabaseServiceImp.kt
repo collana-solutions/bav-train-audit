@@ -2,11 +2,10 @@ package ch.collanasolutions.bavtrainaudit.data.service
 
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 

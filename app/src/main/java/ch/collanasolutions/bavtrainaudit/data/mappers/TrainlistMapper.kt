@@ -1,8 +1,8 @@
 package ch.collanasolutions.bavtrainaudit.data.mappers
 
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 

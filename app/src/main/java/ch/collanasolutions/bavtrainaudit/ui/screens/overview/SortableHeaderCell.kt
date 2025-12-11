@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainSortFieldType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainSortState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainSortFieldType
 
 @Composable
 fun SortableHeaderCell(

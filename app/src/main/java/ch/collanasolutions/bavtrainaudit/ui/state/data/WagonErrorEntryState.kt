@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.state
+package ch.collanasolutions.bavtrainaudit.ui.state.data
 
 
 /**

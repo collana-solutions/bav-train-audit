@@ -1,4 +1,6 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.state
+package ch.collanasolutions.bavtrainaudit.ui.state.data
+
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 
 data class WagonDataState(
     val wagonNr: String,

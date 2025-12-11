@@ -1,25 +1,19 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.viewmodels
+package ch.collanasolutions.bavtrainaudit.ui.state.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ch.collanasolutions.bavtrainaudit.data.UiState
-import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
-import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
-import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainUiState
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainInfoState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.TrainStatusType
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonDataState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorCodeState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonErrorEntryState
-import ch.collanasolutions.bavtrainaudit.ui.screens.state.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
@@ -29,8 +23,8 @@ class MainViewModel(
 ) : ViewModel(), KoinComponent {
 
     //managing UI states
-    private val _uiState = MutableStateFlow(UiState())
-    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(TrainUiState())
+    val uiState: StateFlow<TrainUiState> = _uiState.asStateFlow()
 
     // trainData collection
     /*val trainData: StateFlow<List<TrainlistEntity>?> = trainlistRepository.trainData.stateIn(
