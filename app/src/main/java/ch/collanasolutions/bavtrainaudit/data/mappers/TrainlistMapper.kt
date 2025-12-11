@@ -2,7 +2,9 @@ package ch.collanasolutions.bavtrainaudit.data.mappers
 
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -49,6 +51,23 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
 }
 
 /**
+ * Convert TrainlistEntity to WagonDataState
+ * Each entity row in trainlist represents a wagon
+ */
+fun TrainlistEntity.toWagonDataState(): WagonDataState {
+    return WagonDataState(
+        wagonNr = wgNr,
+        tara = tara ?: "",
+        weightNet = netto ?: "",
+        weightBrute = brutto ?: "",
+        unoGs = unoGs ?: "",
+        numberOfRegisteredErrors = 0, // No errors when importing from trainlist
+        errors = emptyList(), // No errors when importing from trainlist
+        statusColor = WagonStatusColorType.NONE // Default color
+    )
+}
+
+/**
  * Convert a list of TrainlistEntity to grouped TrainInfoState
  * Groups by train_id since all wagons in an import share the same train_id
  */
@@ -59,8 +78,8 @@ fun List<TrainlistEntity>.toTrainInfoStateList(): List<TrainInfoState> {
             val firstEntity = entities.first()
             
             firstEntity.toTrainInfoState().copy(
-                // You might want to add wagon data here if needed
-                // by converting individual entities to WagonDataState
+                // Convert all entities to wagons (each entity represents a wagon row)
+                wagons = entities.map { it.toWagonDataState() },
                 totalWagons = entities.size
             )
         }
