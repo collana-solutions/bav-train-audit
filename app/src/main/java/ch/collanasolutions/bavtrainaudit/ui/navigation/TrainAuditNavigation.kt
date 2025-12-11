@@ -43,14 +43,16 @@ fun TrainAuditNavigation(
     navController: NavHostController = rememberNavController(),
     viewModel: MainViewModel = koinViewModel()
 ) {
-    // TODO: Load real data from local database when app starts
-    //LaunchedEffect(Unit) { viewModel.loadDummyDataToTest() }
-    LaunchedEffect(Unit) { viewModel.loadInitialTrainListData() }
+    // Load initial data depending on FLAVOR only once when app starts
+    LaunchedEffect(Unit) {
+        when (BuildConfig.FLAVOR) {
+             "dev" -> viewModel.loadDummyDataToTest()
+            else -> viewModel.loadInitialTrainListData()
+        }
+    }
 
     //collect the UI state
     val uiState by viewModel.uiState.collectAsState()
-
-
 
     // Get current back stack entry
     val backStackEntry by navController.currentBackStackEntryAsState()
