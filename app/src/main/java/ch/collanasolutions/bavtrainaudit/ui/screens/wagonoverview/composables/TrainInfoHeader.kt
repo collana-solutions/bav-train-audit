@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview
+package ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.composables
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement

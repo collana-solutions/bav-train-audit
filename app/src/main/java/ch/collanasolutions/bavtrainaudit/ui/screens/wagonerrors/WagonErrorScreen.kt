@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.wagon
+package ch.collanasolutions.bavtrainaudit.ui.screens.wagonerrors
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.screens.wagonerrors.composables.*
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel

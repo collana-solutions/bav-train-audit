@@ -33,6 +33,7 @@ import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
+import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.composables.*
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusFilterType

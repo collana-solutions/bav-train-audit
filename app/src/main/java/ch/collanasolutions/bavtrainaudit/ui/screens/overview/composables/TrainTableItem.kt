@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.overview
+package ch.collanasolutions.bavtrainaudit.ui.screens.overview.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

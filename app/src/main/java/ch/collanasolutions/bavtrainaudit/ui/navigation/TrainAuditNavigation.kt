@@ -30,7 +30,7 @@ import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverviewScreen
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
-import ch.collanasolutions.bavtrainaudit.ui.screens.wagon.WagonErrorScreen
+import ch.collanasolutions.bavtrainaudit.ui.screens.wagonerrors.WagonErrorScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.WagonOverviewScreen
 import org.koin.androidx.compose.koinViewModel
 

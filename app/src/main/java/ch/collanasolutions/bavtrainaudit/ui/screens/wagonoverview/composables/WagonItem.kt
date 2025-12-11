@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview
+package ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.composables
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState

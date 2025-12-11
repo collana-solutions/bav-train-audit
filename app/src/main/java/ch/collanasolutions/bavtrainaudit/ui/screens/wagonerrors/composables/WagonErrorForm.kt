@@ -1,4 +1,4 @@
-package ch.collanasolutions.bavtrainaudit.ui.screens.wagon
+package ch.collanasolutions.bavtrainaudit.ui.screens.wagonerrors.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
