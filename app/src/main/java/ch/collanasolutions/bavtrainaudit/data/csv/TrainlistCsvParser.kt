@@ -8,6 +8,8 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 /**
  * CSV Parser for Trainlist (Train List) import
@@ -22,6 +24,8 @@ class TrainlistCsvParser {
     fun parseFile(file: File): Result<List<TrainlistEntity>> {
         return try {
             val trainlist = mutableListOf<TrainlistEntity>()
+            // Generate unique timestamp for this import batch in format DDMMyyyyHHmm
+            val importTimestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("ddMMyyyyHHmm"))
             
             // Use InputStreamReader with UTF-8 to handle BOM properly
             BufferedInputStream(file.inputStream()).use { inputStream ->
@@ -55,8 +59,12 @@ class TrainlistCsvParser {
                     csvParser.use { parser ->
                         for (record in parser) {
                         try {
+                            val trassenId = record.get("Trassen-ID") ?: ""
+                            val trainId = "${trassenId}_${importTimestamp}"
+                            
                             val entity = TrainlistEntity(
-                                trassenId = record.get("Trassen-ID") ?: "",
+                                trainId = trainId,
+                                trassenId = trassenId,
                                 betriebstag = record.get("Betriebstag") ?: "",
                                 von = record.get("Von") ?: "",
                                 vtVon = record.get("VT von") ?: "",

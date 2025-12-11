@@ -20,7 +20,7 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
         trainDate = betriebstag,
         startTime = parseTime(vtVon),
         endTime = parseTime(vtBis),
-        trainId = trassenId,
+        trainId = trainId, // Use the generated train_id from import
         
         // Stations
         trainStartStation = von,
@@ -50,11 +50,11 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
 
 /**
  * Convert a list of TrainlistEntity to grouped TrainInfoState
- * Groups by trassen_id since multiple wagon entries share the same train
+ * Groups by train_id since all wagons in an import share the same train_id
  */
 fun List<TrainlistEntity>.toTrainInfoStateList(): List<TrainInfoState> {
-    return this.groupBy { it.trassenId }
-        .map { (trassenId, entities) ->
+    return this.groupBy { it.trainId }
+        .map { (trainId, entities) ->
             // Take the first entity for train-level info
             val firstEntity = entities.first()
             
@@ -93,7 +93,8 @@ private fun parseTime(timeString: String?): LocalTime? {
  */
 fun TrainInfoState.toTrainlistEntity(): TrainlistEntity {
     return TrainlistEntity(
-        trassenId = trainId,
+        trainId = trainId,
+        trassenId = trainId.split("_").firstOrNull() ?: trainId, // Extract trassen_id from train_id
         betriebstag = trainDate,
         von = trainStartStation ?: "",
         vtVon = startTime?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "",

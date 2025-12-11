@@ -33,6 +33,13 @@ class TrainlistRepository(
     }
     
     /**
+     * Get trainlist entries by Train ID (unique per import)
+     */
+    fun getTrainlistByTrainId(trainId: String): Flow<List<TrainlistEntity>> {
+        return trainlistDao.getByTrainId(trainId)
+    }
+    
+    /**
      * Get trainlist entries by Trassen-ID
      */
     fun getTrainlistByTrassenId(trassenId: String): Flow<List<TrainlistEntity>> {

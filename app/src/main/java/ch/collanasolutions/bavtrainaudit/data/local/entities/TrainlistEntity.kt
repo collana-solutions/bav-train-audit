@@ -12,6 +12,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "trainlist",
     indices = [
+        Index(value = ["train_id"]),
         Index(value = ["trassen_id"]),
         Index(value = ["wg_nr"]),
         Index(value = ["betriebstag"])
@@ -21,6 +22,9 @@ data class TrainlistEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
     val id: Int = 0,
+    
+    @ColumnInfo(name = "train_id")
+    val trainId: String,
     
     @ColumnInfo(name = "trassen_id")
     val trassenId: String,

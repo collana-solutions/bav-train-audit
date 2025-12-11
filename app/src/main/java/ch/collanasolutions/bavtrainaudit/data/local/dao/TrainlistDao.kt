@@ -61,6 +61,12 @@ interface TrainlistDao {
     suspend fun getById(id: Int): TrainlistEntity?
     
     /**
+     * Get trainlist entries by Train ID (unique per import)
+     */
+    @Query("SELECT * FROM trainlist WHERE train_id = :trainId")
+    fun getByTrainId(trainId: String): Flow<List<TrainlistEntity>>
+    
+    /**
      * Get trainlist entries by Trassen-ID
      */
     @Query("SELECT * FROM trainlist WHERE trassen_id = :trassenId ORDER BY betriebstag")
