@@ -9,6 +9,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveWagonDataDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveWagonErrorDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.AuditorDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.EvuDao
+import ch.collanasolutions.bavtrainaudit.data.local.dao.ImportMetadataDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.MeasuresDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainStationDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ErrorCatalogueDao
@@ -19,6 +20,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonDataEnti
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ImportMetadataEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
@@ -40,9 +42,10 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
         MeasuresEntity::class,
         ActiveTrainAuditEntity::class,
         ActiveWagonDataEntity::class,
-        ActiveWagonErrorEntity::class
+        ActiveWagonErrorEntity::class,
+        ImportMetadataEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {
@@ -96,6 +99,11 @@ abstract class TrainAuditDatabase : RoomDatabase() {
      * Provides access to ActiveWagonErrorDao
      */
     abstract fun activeWagonErrorDao(): ActiveWagonErrorDao
+    
+    /**
+     * Provides access to ImportMetadataDao
+     */
+    abstract fun importMetadataDao(): ImportMetadataDao
     
     companion object {
         private const val DATABASE_NAME = "bav_train_audit.db"

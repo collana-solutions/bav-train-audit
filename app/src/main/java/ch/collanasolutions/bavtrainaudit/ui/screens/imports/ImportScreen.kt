@@ -48,60 +48,67 @@ fun ImportScreen(
     val context = LocalContext.current
     val uiStateImport by viewModel.uiStateImport.collectAsState()
     
-    // Sample data for import items
-    val importItems = remember {
-        listOf(
-            ImportFileItem(
-                id = "trainlist",
-                displayName = "Trainlist",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
-                hasError = false
-            ),
-            ImportFileItem(
-                id = "fehlercodes",
-                displayName = "Fehlercodes",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
-                hasError = false
-            ),
-            ImportFileItem(
-                id = "evu",
-                displayName = "EVU",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1729413600000), // 20.10.2025 10:01
-                hasError = false
-            ),
-            ImportFileItem(
-                id = "auditoren",
-                displayName = "Auditoren",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
-                hasError = true
-            ),
-            ImportFileItem(
-                id = "train_border_station",
-                displayName = "Grenzbahnhöfe",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
-                hasError = false
-            ),
-            ImportFileItem(
-                id = "train_station",
-                displayName = "Bahnhöfe",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1727773440000), // 01.10.2025 08:44
-                hasError = false
-            ),
-            ImportFileItem(
-                id = "massnahmen",
-                displayName = "Massnahmen",
-                fileExtension = ".CSV",
-                lastImportDate = Date(1729494000000), // 21.10.2025 08:59
-                hasError = false
-            )
+    // Collect last import metadata for each type
+    val lastImportErrorCatalogue by viewModel.lastImportErrorCatalogue.collectAsState(initial = null)
+    val lastImportTrainlist by viewModel.lastImportTrainlist.collectAsState(initial = null)
+    val lastImportTrainStation by viewModel.lastImportTrainStation.collectAsState(initial = null)
+    val lastImportAuditor by viewModel.lastImportAuditor.collectAsState(initial = null)
+    val lastImportTrainBorderStation by viewModel.lastImportTrainBorderStation.collectAsState(initial = null)
+    val lastImportEvu by viewModel.lastImportEvu.collectAsState(initial = null)
+    val lastImportMeasures by viewModel.lastImportMeasures.collectAsState(initial = null)
+    
+    // Import items with dynamic last import dates from metadata
+    val importItems = listOf(
+        ImportFileItem(
+            id = "trainlist",
+            displayName = "Trainlist",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportTrainlist?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
+        ),
+        ImportFileItem(
+            id = "fehlercodes",
+            displayName = "Fehlercodes",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportErrorCatalogue?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
+        ),
+        ImportFileItem(
+            id = "evu",
+            displayName = "EVU",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportEvu?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
+        ),
+        ImportFileItem(
+            id = "auditoren",
+            displayName = "Auditoren",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportAuditor?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
+        ),
+        ImportFileItem(
+            id = "train_border_station",
+            displayName = "Grenzbahnhöfe",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportTrainBorderStation?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
+        ),
+        ImportFileItem(
+            id = "train_station",
+            displayName = "Bahnhöfe",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportTrainStation?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
+        ),
+        ImportFileItem(
+            id = "massnahmen",
+            displayName = "Massnahmen",
+            fileExtension = ".CSV",
+            lastImportDate = lastImportMeasures?.lastImportTimestamp?.let { Date(it) },
+            hasError = false
         )
-    }
+    )
     
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var currentImportItem by remember { mutableStateOf<ImportFileItem?>(null) }

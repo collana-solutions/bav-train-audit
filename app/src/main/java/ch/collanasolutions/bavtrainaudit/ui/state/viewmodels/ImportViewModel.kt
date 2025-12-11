@@ -11,6 +11,7 @@ import ch.collanasolutions.bavtrainaudit.data.csv.TrainBorderStationCsvParser
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainlistCsvParser
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ImportMetadataRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
@@ -35,11 +36,21 @@ class ImportViewModel(
     private val auditorRepository: AuditorRepository,
     private val trainBorderStationRepository: TrainBorderStationRepository,
     private val evuRepository: EvuRepository,
-    private val measuresRepository: MeasuresRepository
+    private val measuresRepository: MeasuresRepository,
+    private val importMetadataRepository: ImportMetadataRepository
 ) : ViewModel() {
 
     private val _uiStateImport = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
     val uiStateImport: StateFlow<ImportUiState> = _uiStateImport.asStateFlow()
+    
+    // Expose last import timestamps for each import type
+    val lastImportErrorCatalogue = importMetadataRepository.getMetadataByTypeFlow("error_catalogue")
+    val lastImportTrainlist = importMetadataRepository.getMetadataByTypeFlow("trainlist")
+    val lastImportTrainStation = importMetadataRepository.getMetadataByTypeFlow("train_station")
+    val lastImportAuditor = importMetadataRepository.getMetadataByTypeFlow("auditor")
+    val lastImportTrainBorderStation = importMetadataRepository.getMetadataByTypeFlow("train_border_station")
+    val lastImportEvu = importMetadataRepository.getMetadataByTypeFlow("evu")
+    val lastImportMeasures = importMetadataRepository.getMetadataByTypeFlow("measures")
 
     private val errorCatalogueCsvParser = ErrorCatalogueCsvParser()
     private val trainlistCsvParser = TrainlistCsvParser()
@@ -78,6 +89,9 @@ class ImportViewModel(
                     val importResult = errorCatalogueRepository.importFromCsv(errors)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("error_catalogue", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count error codes",
                             itemCount = count
@@ -133,6 +147,9 @@ class ImportViewModel(
                     val importResult = trainlistRepository.importFromCsv(trainlist)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("trainlist", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count train list entries",
                             itemCount = count
@@ -186,6 +203,9 @@ class ImportViewModel(
                     val importResult = trainStationRepository.importFromCsv(trainStations)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("train_station", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count station entries",
                             itemCount = count
@@ -239,6 +259,9 @@ class ImportViewModel(
                     val importResult = auditorRepository.importFromCsv(auditors)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("auditor", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count auditor entries",
                             itemCount = count
@@ -292,6 +315,9 @@ class ImportViewModel(
                     val importResult = trainBorderStationRepository.importFromCsv(trainBorderStations)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("train_border_station", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count border station entries",
                             itemCount = count
@@ -345,6 +371,9 @@ class ImportViewModel(
                     val importResult = evuRepository.importFromCsv(evus)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("evu", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count EVU entries",
                             itemCount = count
@@ -398,6 +427,9 @@ class ImportViewModel(
                     val importResult = measuresRepository.importFromCsv(measures)
 
                     importResult.onSuccess { count ->
+                        // Update import metadata
+                        importMetadataRepository.updateImportMetadata("measures", count)
+                        
                         _uiStateImport.value = ImportUiState.Success(
                             message = "Successfully imported $count Measures entries",
                             itemCount = count

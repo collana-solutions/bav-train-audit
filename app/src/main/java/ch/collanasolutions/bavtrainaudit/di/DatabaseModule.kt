@@ -6,6 +6,7 @@ import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonDataReposito
 import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonErrorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ImportMetadataRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
@@ -124,6 +125,16 @@ val databaseModule = module {
     // Provide ActiveWagonErrorRepository
     single {
         ActiveWagonErrorRepository(get())
+    }
+    
+    // Provide ImportMetadataDao
+    single {
+        get<TrainAuditDatabase>().importMetadataDao()
+    }
+    
+    // Provide ImportMetadataRepository
+    single {
+        ImportMetadataRepository(get())
     }
 
     // DatabaseService
