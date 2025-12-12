@@ -58,6 +58,12 @@ class MainViewModel(
     private val _evuIdOptions = MutableStateFlow<List<String>>(emptyList())
     val evuIdOptions: StateFlow<List<String>> = _evuIdOptions.asStateFlow()
 
+    private val _auditorOptions = MutableStateFlow<List<String>>(emptyList())
+    val auditorOptions: StateFlow<List<String>> = _auditorOptions.asStateFlow()
+
+    private val _measuresOptions = MutableStateFlow<List<String>>(emptyList())
+    val measuresOptions: StateFlow<List<String>> = _measuresOptions.asStateFlow()
+
 
 
     // TODO _importFile1State
@@ -198,6 +204,22 @@ class MainViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val evuIdOptions = databaseService.getEvuIdOptions().first()
             _evuIdOptions.value = evuIdOptions.map { it.abkurzungUnternehmen }
+        }
+    }
+
+    //load auditors options
+    fun loadAuditorOptions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val auditorOption = databaseService.getAuditorOptions().first()
+            _auditorOptions.value = auditorOption.map { it.nameAuditor }
+        }
+    }
+
+    //load measures options
+    fun loadMeasuresOptions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val measuresOption = databaseService.getMeasuresOptions().first()
+            _measuresOptions.value = measuresOption.map { it.fkNsaMassnahmeDe }
         }
     }
 

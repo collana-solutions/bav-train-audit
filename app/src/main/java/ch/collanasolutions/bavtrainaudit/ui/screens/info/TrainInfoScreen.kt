@@ -72,9 +72,14 @@ fun TrainInfoScreen(
     //order stattions from database
     val borderStationOptions by viewModel.borderStationOption.collectAsState()
 
-
     //EVU from database
     val evuIdOptions by viewModel.evuIdOptions.collectAsState()
+
+    //AUDITORS
+    val auditorOptions by viewModel.auditorOptions.collectAsState()
+
+    //MEASURES
+    val measuresOptions by viewModel.measuresOptions.collectAsState()
 
     // Load station options when screen is first composed
     // maybe could be called in MainViewModel in init
@@ -82,6 +87,8 @@ fun TrainInfoScreen(
         viewModel.loadStationOptions()
         viewModel.loadEvuIdOptions()
         viewModel.loadBorderStationOptions()
+        viewModel.loadAuditorOptions()
+        viewModel.loadMeasuresOptions()
     }
 
  /*   // Static option lists (TODO: move to ViewModel when they come from imports)
@@ -111,11 +118,11 @@ fun TrainInfoScreen(
         "FR",
         "IT",
     )
-    val auditorOptions = listOf(
+   /* val auditorOptions = listOf(
         "Auditor 1",
         "Auditor 2",
         "Auditor 3",
-    )
+    )*/
 
     // Scroll and focus handling
     val scrollState = rememberScrollState()
@@ -497,17 +504,19 @@ fun TrainInfoScreen(
 
                         // Measure (Text)
                         CustomField(
-                            field = FormField.Text(
+                            field = FormField.SearchableSelect(
                                 key = "measure",
                                 label = stringResource(R.string.train_info_measure_label),
                                 value = formState!!.measure,
+                                required = false,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 350.dp,
-                                required = false,
+                                options = measuresOptions,
+                                optionLabel = { it }
                             ),
                             onValueChange = { newValue ->
-                                onUpdateForm(formState!!.copy(measure = newValue))
+                                onUpdateForm(formState!!.copy(measure = newValue.toString()))
                             },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,

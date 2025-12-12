@@ -1,11 +1,15 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
+import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
@@ -20,7 +24,9 @@ class DatabaseServiceImpl(
     private val trainlistRepository: TrainlistRepository,
     private val trainStationRepository: TrainStationRepository,
     private val evuRepository: EvuRepository,
-    private val trainBorderStationRepository: TrainBorderStationRepository
+    private val trainBorderStationRepository: TrainBorderStationRepository,
+    private val auditorRepository: AuditorRepository,
+    private val measuresRepository: MeasuresRepository,
 
 ) : DatabaseService {
 
@@ -67,6 +73,19 @@ class DatabaseServiceImpl(
     override suspend fun getEvuIdOptions(): Flow<List<EvuEntity>> {
         return evuRepository.getAllEvus()
     }
+
+    // ---------- AUDITORS
+    override suspend fun getAuditorOptions(): Flow<List<AuditorEntity>> {
+        return auditorRepository.getAllAuditors()
+    }
+
+    // ---------- MEASURES
+    override suspend fun getMeasuresOptions(): Flow<List<MeasuresEntity>> {
+        return measuresRepository.getAllMeasures()
+    }
+
+
+
 
     // ------------- WAGONS
 
