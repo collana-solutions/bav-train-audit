@@ -223,11 +223,13 @@ internal object SelectFieldRenderer {
 
         val allOptions: List<TOption> = field.options ?: emptyList()
         val filteredOptions = if (query.isBlank()) {
-            allOptions
+            emptyList() // Don't show all options when no search query
         } else {
-            allOptions.filter { option ->
-                field.optionLabel(option).contains(query, ignoreCase = true)
-            }
+            allOptions
+                .filter { option ->
+                    field.optionLabel(option).contains(query, ignoreCase = true)
+                }
+                .take(50) // Limit to 50 results to prevent OOM with large datasets
         }
 
         Column(

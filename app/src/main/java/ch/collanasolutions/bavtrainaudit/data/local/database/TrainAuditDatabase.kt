@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveTrainAuditDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveWagonDataDao
 import ch.collanasolutions.bavtrainaudit.data.local.dao.ActiveWagonErrorDao
@@ -121,6 +122,13 @@ abstract class TrainAuditDatabase : RoomDatabase() {
                     TrainAuditDatabase::class.java,
                     DATABASE_NAME
                 )
+                    .addCallback(object : RoomDatabase.Callback() {
+                        override fun onCreate(db: SupportSQLiteDatabase) {
+                            super.onCreate(db)
+                            // Set UTF-8 encoding for proper German character support
+                            db.execSQL("PRAGMA encoding = 'UTF-8'")
+                        }
+                    })
                     .fallbackToDestructiveMigration() // For development only
                     .build()
                 

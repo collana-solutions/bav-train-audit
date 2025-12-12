@@ -41,7 +41,8 @@ class TrainlistCsvParser {
                     inputStream.reset()
                 }
                 
-                InputStreamReader(inputStream, StandardCharsets.UTF_8).use { reader ->
+                // CSV file is encoded in Windows-1252 (Western European) not UTF-8
+                InputStreamReader(inputStream, java.nio.charset.Charset.forName("Windows-1252")).use { reader ->
                     val csvParser = CSVParser(
                         reader,
                         CSVFormat.DEFAULT
@@ -78,7 +79,7 @@ class TrainlistCsvParser {
                                 tara = record.get("Tara")?.ifEmpty { null },
                                 netto = record.get("Netto")?.ifEmpty { null },
                                 brutto = record.get("Brutto")?.ifEmpty { null },
-                                lup = record.get("LüP")?.ifEmpty { null },
+                                lup = record.get(14)?.ifEmpty { null },  // Column 15 (index 14) - LüP (using index to avoid encoding issues)
                                 b = record.get("B")?.ifEmpty { null },
                                 brs = record.get("BrS")?.ifEmpty { null },
                                 p = record.get("P")?.ifEmpty { null },

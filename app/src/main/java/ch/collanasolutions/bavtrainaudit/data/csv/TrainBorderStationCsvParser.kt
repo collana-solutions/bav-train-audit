@@ -34,7 +34,8 @@ class TrainBorderStationCsvParser {
                     inputStream.reset()
                 }
                 
-                InputStreamReader(inputStream, StandardCharsets.UTF_8).use { reader ->
+                // CSV file is encoded in Windows-1252 (Western European) not UTF-8
+                InputStreamReader(inputStream, java.nio.charset.Charset.forName("Windows-1252")).use { reader ->
                     val csvFormat = CSVFormat.DEFAULT.builder()
                         .setDelimiter(';')
                         .setHeader()

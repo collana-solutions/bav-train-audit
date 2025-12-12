@@ -34,7 +34,8 @@ class ErrorCatalogueCsvParser {
                     inputStream.reset()
                 }
                 
-                InputStreamReader(inputStream, StandardCharsets.UTF_8).use { reader ->
+                // CSV file is encoded in Windows-1252 (Western European) not UTF-8
+                InputStreamReader(inputStream, java.nio.charset.Charset.forName("Windows-1252")).use { reader ->
                     val csvParser = CSVParser(
                         reader,
                         CSVFormat.DEFAULT
@@ -90,7 +91,7 @@ class ErrorCatalogueCsvParser {
                                 
                                 // Class and validity
                                 klasse = record.get("Klasse").toIntOrNull() ?: 0,
-                                datumGueltigkeit = record.get("Datum_Gültigkeit") ?: "",
+                                datumGueltigkeit = record.get(23) ?: "",  // Column 24 (index 23) - Datum_Gültigkeit (using index to avoid encoding issues)
                                 
                                 // Source fields
                                 quelleId = record.get("QuelleID").toIntOrNull() ?: 0,
