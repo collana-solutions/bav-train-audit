@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,14 +66,23 @@ fun TrainInfoScreen(
     var showErrors by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
-    // Static option lists (TODO: move to ViewModel when they come from imports)
+    //stattions from database
+    val stationOptions by viewModel.stationOption.collectAsState()
+
+    // Load station options when screen is first composed
+    // maybe could be called in MainViewModel in init
+    LaunchedEffect(Unit) {
+        viewModel.loadStationOptions()
+    }
+
+ /*   // Static option lists (TODO: move to ViewModel when they come from imports)
     val stationOptions = listOf(
         "Zurich HB",
         "Bern",
         "Basel SBB",
         "Geneva",
         "Lausanne",
-    )
+    )*/
     val evuIdOptions = listOf(
         "EVU-1001",
         "EVU-2002",
@@ -176,7 +186,7 @@ fun TrainInfoScreen(
                         value = formState!!.trainNumber,
                         required = true,
                         showError = showErrors,
-                        enabled = isFormEnabled,
+                        enabled = false,
                         maxWidth = 200.dp,
                     ),
                     onValueChange = { newValue ->
@@ -206,7 +216,7 @@ fun TrainInfoScreen(
                         label = stringResource(R.string.train_info_start_time_label),
                         value = formState!!.startTime,
                         showError = showErrors,
-                        enabled = isFormEnabled,
+                        enabled = false,
                     ),
                     onValueChange = { newValue ->
                         onUpdateForm(formState!!.copy(startTime = newValue))
@@ -222,7 +232,7 @@ fun TrainInfoScreen(
                         label = stringResource(R.string.train_info_end_time_label),
                         value = formState!!.endTime,
                         showError = showErrors,
-                        enabled = isFormEnabled,
+                        enabled = false,
                     ),
                     onValueChange = { newValue ->
                         onUpdateForm(formState!!.copy(endTime = newValue))

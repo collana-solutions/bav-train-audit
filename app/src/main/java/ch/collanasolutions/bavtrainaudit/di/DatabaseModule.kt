@@ -143,7 +143,7 @@ val databaseModule = module {
             // Inject DATABASE or IMPORT repositories here:
             // errorCatalogueRepository = get(),
              trainlistRepository = get(),
-            // ...
+             trainStationRepository = get(),
         )
     }
 }

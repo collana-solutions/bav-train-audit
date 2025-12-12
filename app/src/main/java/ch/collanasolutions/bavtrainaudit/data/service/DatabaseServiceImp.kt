@@ -1,7 +1,9 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
@@ -11,7 +13,8 @@ import kotlinx.coroutines.flow.map
 import java.io.File
 
 class DatabaseServiceImpl(
-    private val trainlistRepository: TrainlistRepository
+    private val trainlistRepository: TrainlistRepository,
+    private val trainStationRepository: TrainStationRepository,
 ) : DatabaseService {
 
     override suspend fun getAllTrains(): Flow<List<TrainInfoState>> {
@@ -42,6 +45,13 @@ class DatabaseServiceImpl(
         trainlistRepository.deleteTrainlistByTrainId(trainId)
     }
 
+    // ----------- STATIONS
+    override suspend fun getStationOptions(): Flow<List<TrainStationEntity>> {
+        return trainStationRepository.getAllTrainStations()
+    }
+
+
+    // ------------- WAGONS
 
     override suspend fun setSelectedWagon(train: TrainInfoState?, wagon: WagonDataState?) {
         throw Exception("Not yet implemented, used on WagonOverview, should only save ID")

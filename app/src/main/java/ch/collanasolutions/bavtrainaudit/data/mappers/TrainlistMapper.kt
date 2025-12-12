@@ -78,6 +78,8 @@ fun List<TrainlistEntity>.toTrainInfoStateList(): List<TrainInfoState> {
             val firstEntity = entities.first()
             
             firstEntity.toTrainInfoState().copy(
+                //default language for report in the form
+                trainLanguage = "DE",
                 // Convert all entities to wagons (each entity represents a wagon row)
                 wagons = entities.map { it.toWagonDataState() },
                 totalWagons = entities.size

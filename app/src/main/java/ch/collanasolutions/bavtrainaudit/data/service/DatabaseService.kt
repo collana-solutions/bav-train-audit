@@ -1,5 +1,6 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
@@ -21,6 +22,11 @@ interface DatabaseService {
     suspend fun deleteTrain(train: TrainInfoState)
 
     suspend fun deleteTrainByTrainId(trainId: String)
+
+    // ---------- STATIONS - BAHNHOEFE ---------
+
+    suspend fun getStationOptions(): Flow<List<TrainStationEntity>>
+
 
     // ---------- WAGONS ----------
 

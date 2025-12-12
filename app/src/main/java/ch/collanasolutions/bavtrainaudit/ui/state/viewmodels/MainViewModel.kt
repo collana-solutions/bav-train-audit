@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
@@ -47,6 +48,10 @@ class MainViewModel(
 
     private val _errorCodes = MutableStateFlow<List<WagonErrorCodeState>>(emptyList())
     val errorCodes: StateFlow<List<WagonErrorCodeState>> = _errorCodes.asStateFlow()
+
+    private val _stationOption = MutableStateFlow<List<String>>(emptyList())
+    val stationOption: StateFlow<List<String>> = _stationOption.asStateFlow()
+
 
     // TODO _importFile1State
 
@@ -162,6 +167,14 @@ class MainViewModel(
                 _allTrains.value = trainInfoStates
 
             }
+        }
+    }
+
+    //load the stations from DB
+    fun loadStationOptions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val stationOptions = databaseService.getStationOptions().first()
+            _stationOption.value = stationOptions.map { it.bhfBahnhofname }
         }
     }
 
