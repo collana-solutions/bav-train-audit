@@ -340,7 +340,7 @@ fun TrainInfoScreen(
 
                 // Train ID EVU (Searchable EVU IDs)
                 CustomField(
-                    field = FormField.SearchableSelect(
+                    field = FormField.Select(
                         key = "trainIdEvu",
                         label = stringResource(R.string.train_info_train_id_evu_label),
                         value = formState!!.trainIdEvu,
@@ -484,7 +484,7 @@ fun TrainInfoScreen(
                     ) {
                         // Train ID Auditor (Searchable Auditor List)
                         CustomField(
-                            field = FormField.SearchableSelect(
+                            field = FormField.Select(
                                 key = "trainIdAuditor",
                                 label = stringResource(R.string.train_info_auditor_label),
                                 value = formState!!.trainIdAuditor,
@@ -504,7 +504,7 @@ fun TrainInfoScreen(
 
                         // Measure (Text)
                         CustomField(
-                            field = FormField.SearchableSelect(
+                            field = FormField.Select(
                                 key = "measure",
                                 label = stringResource(R.string.train_info_measure_label),
                                 value = formState!!.measure,
