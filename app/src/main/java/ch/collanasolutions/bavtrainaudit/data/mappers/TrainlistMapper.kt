@@ -80,6 +80,8 @@ fun List<TrainlistEntity>.toTrainInfoStateList(): List<TrainInfoState> {
             firstEntity.toTrainInfoState().copy(
                 //default language for report in the form
                 trainLanguage = "DE",
+                //The field should contain the number of Wagons in the train list that have a value in the column “UNO G/S”
+                wagonRid = entities.count { !it.unoGs.isNullOrEmpty() },
                 // Convert all entities to wagons (each entity represents a wagon row)
                 wagons = entities.map { it.toWagonDataState() },
                 totalWagons = entities.size
