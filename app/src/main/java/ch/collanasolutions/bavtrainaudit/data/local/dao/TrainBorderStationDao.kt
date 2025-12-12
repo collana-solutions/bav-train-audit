@@ -5,6 +5,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Data Access Object for Train Border Stations operations
@@ -35,7 +37,14 @@ interface TrainBorderStationDao {
      */
     @Query("SELECT * FROM train_border_station ORDER BY gbf_name ASC")
     suspend fun getAll(): List<TrainBorderStationEntity>
-    
+
+    /**
+     * Get all train border station entries as Flow
+     */
+
+    @Query("SELECT * FROM train_border_station ORDER BY gbf_name ASC")
+    fun getAllFlow(): Flow<List<TrainBorderStationEntity>>
+
     /**
      * Get train border station by name
      */

@@ -52,6 +52,13 @@ class MainViewModel(
     private val _stationOption = MutableStateFlow<List<String>>(emptyList())
     val stationOption: StateFlow<List<String>> = _stationOption.asStateFlow()
 
+    private val _borderStationOption = MutableStateFlow<List<String>>(emptyList())
+    val borderStationOption: StateFlow<List<String>> = _borderStationOption.asStateFlow()
+
+    private val _evuIdOptions = MutableStateFlow<List<String>>(emptyList())
+    val evuIdOptions: StateFlow<List<String>> = _evuIdOptions.asStateFlow()
+
+
 
     // TODO _importFile1State
 
@@ -175,6 +182,22 @@ class MainViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val stationOptions = databaseService.getStationOptions().first()
             _stationOption.value = stationOptions.map { it.bhfBahnhofname }
+        }
+    }
+
+    //load border stattion from DB
+    fun loadBorderStationOptions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val borderStationOptions = databaseService.getBorderStationOptions().first()
+            _borderStationOption.value = borderStationOptions.map { it.gbfName }
+        }
+    }
+
+    //load the evuIdOptions from DB
+    fun loadEvuIdOptions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val evuIdOptions = databaseService.getEvuIdOptions().first()
+            _evuIdOptions.value = evuIdOptions.map { it.abkurzungUnternehmen }
         }
     }
 

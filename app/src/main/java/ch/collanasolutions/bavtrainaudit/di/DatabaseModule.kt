@@ -144,6 +144,13 @@ val databaseModule = module {
             // errorCatalogueRepository = get(),
              trainlistRepository = get(),
              trainStationRepository = get(),
+             evuRepository = get(),
+             //auditorRepository = get(),
+             trainBorderStationRepository = get(),
+             //measuresRepository = get(),
+             //activeTrainAuditRepository = get(),
+             //activeWagonDataRepository = get(),
+             //activeWagonErrorRepository = get(),
         )
     }
 }

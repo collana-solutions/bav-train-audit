@@ -2,7 +2,9 @@ package ch.collanasolutions.bavtrainaudit.data.repository
 
 import ch.collanasolutions.bavtrainaudit.data.local.dao.TrainBorderStationDao
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -40,7 +42,10 @@ class TrainBorderStationRepository(
             }
         }
     }
-    
+
+    fun getAllTrainBorderStations(): Flow<List<TrainBorderStationEntity>> {
+        return trainBorderStationDao.getAllFlow()
+    }
     /**
      * Get all train border stations
      */

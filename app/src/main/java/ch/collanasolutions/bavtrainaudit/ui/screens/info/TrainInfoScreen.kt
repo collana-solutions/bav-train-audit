@@ -69,10 +69,19 @@ fun TrainInfoScreen(
     //stattions from database
     val stationOptions by viewModel.stationOption.collectAsState()
 
+    //order stattions from database
+    val borderStationOptions by viewModel.borderStationOption.collectAsState()
+
+
+    //EVU from database
+    val evuIdOptions by viewModel.evuIdOptions.collectAsState()
+
     // Load station options when screen is first composed
     // maybe could be called in MainViewModel in init
     LaunchedEffect(Unit) {
         viewModel.loadStationOptions()
+        viewModel.loadEvuIdOptions()
+        viewModel.loadBorderStationOptions()
     }
 
  /*   // Static option lists (TODO: move to ViewModel when they come from imports)
@@ -83,17 +92,19 @@ fun TrainInfoScreen(
         "Geneva",
         "Lausanne",
     )*/
+/*
     val evuIdOptions = listOf(
         "EVU-1001",
         "EVU-2002",
         "EVU-3003",
     )
-    val borderOptions = listOf(
+*/
+/*    val borderOptions = listOf(
         "Border North",
         "Border South",
         "Border East",
         "Border West",
-    )
+    )*/
     val languageOptions = listOf(
         "DE",
         "EN",
@@ -394,7 +405,7 @@ fun TrainInfoScreen(
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 490.dp,
-                        options = borderOptions,
+                        options = borderStationOptions,
                         optionLabel = { it },
                     ),
                     onValueChange = { newValue ->

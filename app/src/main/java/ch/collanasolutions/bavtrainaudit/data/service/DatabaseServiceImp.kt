@@ -1,8 +1,12 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
+import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
@@ -15,6 +19,9 @@ import java.io.File
 class DatabaseServiceImpl(
     private val trainlistRepository: TrainlistRepository,
     private val trainStationRepository: TrainStationRepository,
+    private val evuRepository: EvuRepository,
+    private val trainBorderStationRepository: TrainBorderStationRepository
+
 ) : DatabaseService {
 
     override suspend fun getAllTrains(): Flow<List<TrainInfoState>> {
@@ -50,6 +57,16 @@ class DatabaseServiceImpl(
         return trainStationRepository.getAllTrainStations()
     }
 
+    // ----------- BORDER STATIONS
+    override suspend fun getBorderStationOptions(): Flow<List<TrainBorderStationEntity>> {
+        return trainBorderStationRepository.getAllTrainBorderStations()
+    }
+
+
+    // ----------- EVU ---------
+    override suspend fun getEvuIdOptions(): Flow<List<EvuEntity>> {
+        return evuRepository.getAllEvus()
+    }
 
     // ------------- WAGONS
 

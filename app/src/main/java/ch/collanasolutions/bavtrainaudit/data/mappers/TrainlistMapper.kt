@@ -78,6 +78,9 @@ fun List<TrainlistEntity>.toTrainInfoStateList(): List<TrainInfoState> {
             val firstEntity = entities.first()
             
             firstEntity.toTrainInfoState().copy(
+                //fill in the trainStart station and trainEnd station from csv as default
+                trainStartStation = firstEntity.von,
+                trainEndStation = firstEntity.bis,
                 //default language for report in the form
                 trainLanguage = "DE",
                 //The field should contain the number of Wagons in the train list that have a value in the column “UNO G/S”

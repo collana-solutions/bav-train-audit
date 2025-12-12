@@ -1,6 +1,9 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
+import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
@@ -26,6 +29,14 @@ interface DatabaseService {
     // ---------- STATIONS - BAHNHOEFE ---------
 
     suspend fun getStationOptions(): Flow<List<TrainStationEntity>>
+
+    // ---------- BORDER STATIONS - GRENZEBAHNHOEFE ---------
+
+    suspend fun getBorderStationOptions(): Flow<List<TrainBorderStationEntity>>
+
+    // --------- EVU ------------------------
+
+    suspend fun getEvuIdOptions(): Flow<List<EvuEntity>>
 
 
     // ---------- WAGONS ----------
