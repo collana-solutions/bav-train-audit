@@ -112,4 +112,27 @@ interface ActiveTrainAuditDao {
      */
     @Query("UPDATE active_train_audit SET status = :status, updated_at = :updatedAt WHERE id = :id")
     suspend fun updateStatus(id: Long, status: String, updatedAt: Long = System.currentTimeMillis())
+    
+    /**
+     * Get train audit by train_id
+     */
+    @Query("SELECT * FROM active_train_audit WHERE train_id = :trainId")
+    suspend fun getByTrainId(trainId: String): ActiveTrainAuditEntity?
+    
+    /**
+     * Upsert (insert or update) train audit based on train_id
+     * If a record with the same train_id exists, it will be updated
+     * Otherwise, a new record will be inserted
+     */
+    @Transaction
+    suspend fun upsertByTrainId(audit: ActiveTrainAuditEntity) {
+        val existing = getByTrainId(audit.trainId)
+        if (existing != null) {
+            // Update existing record, preserving the original id
+            update(audit.copy(id = existing.id, updatedAt = System.currentTimeMillis()))
+        } else {
+            // Insert new record
+            insert(audit)
+        }
+    }
 }

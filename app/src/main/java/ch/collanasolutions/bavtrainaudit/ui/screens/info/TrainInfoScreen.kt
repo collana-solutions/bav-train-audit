@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
@@ -89,6 +90,32 @@ fun TrainInfoScreen(
         viewModel.loadBorderStationOptions()
         viewModel.loadAuditorOptions()
         viewModel.loadMeasuresOptions()
+    }
+    
+    // Initialize trainDate and startTime with current values if they are blank/null
+    LaunchedEffect(formState) {
+        formState?.let { state ->
+            var needsUpdate = false
+            var updatedState = state
+            
+            if (state.trainDate.isBlank()) {
+                updatedState = updatedState.copy(
+                    trainDate = java.time.LocalDate.now().format(
+                        java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                    )
+                )
+                needsUpdate = true
+            }
+            
+            if (state.startTime == null) {
+                updatedState = updatedState.copy(startTime = java.time.LocalTime.now())
+                needsUpdate = true
+            }
+            
+            if (needsUpdate) {
+                viewModel.updateSelectedTrain(updatedState)
+            }
+        }
     }
 
  /*   // Static option lists (TODO: move to ViewModel when they come from imports)
@@ -153,6 +180,11 @@ fun TrainInfoScreen(
         if (errorCode == null) {
             // onNavigate(RoutesNav.WagonOverview.name)
         }
+        //TEMP - save the object in any case
+        //TODO move to if clause above
+        //INSERT OR UPDATE to active_train_audit table based on trainID
+        viewModel.saveActualTrain(formState!!.toActiveTrainAuditEntity())
+
         onNavigate(RoutesNav.WagonOverview.name)
     }
 
@@ -232,12 +264,12 @@ fun TrainInfoScreen(
                     field = FormField.Time(
                         key = "startTime",
                         label = stringResource(R.string.train_info_start_time_label),
-                        value = formState!!.startTime,
+                        value = formState!!.startTime ?: java.time.LocalTime.now(),
                         showError = showErrors,
                         enabled = false,
                     ),
                     onValueChange = { newValue ->
-                        onUpdateForm(formState!!.copy(startTime = newValue))
+                        //onUpdateForm(formState!!.copy(startTime = newValue))
                     },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,

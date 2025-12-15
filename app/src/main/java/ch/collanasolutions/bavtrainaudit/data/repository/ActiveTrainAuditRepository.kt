@@ -86,6 +86,11 @@ class ActiveTrainAuditRepository(
         Timber.d("Inserted train audit with ID: $id, train number: ${audit.trainNumber}")
         return id
     }
+
+    suspend fun upsertAudit(audit: ActiveTrainAuditEntity) {
+        activeTrainAuditDao.upsertByTrainId(audit)
+        Timber.d("Upserted train audit with ID: ${audit.id}")
+    }
     
     /**
      * Update an existing train audit

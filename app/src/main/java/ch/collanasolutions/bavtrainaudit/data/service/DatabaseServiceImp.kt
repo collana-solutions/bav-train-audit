@@ -1,5 +1,6 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
@@ -7,6 +8,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationE
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
+import ch.collanasolutions.bavtrainaudit.data.repository.ActiveTrainAuditRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
@@ -27,6 +29,7 @@ class DatabaseServiceImpl(
     private val trainBorderStationRepository: TrainBorderStationRepository,
     private val auditorRepository: AuditorRepository,
     private val measuresRepository: MeasuresRepository,
+    private val activeTrainAuditRepository: ActiveTrainAuditRepository,
 
 ) : DatabaseService {
 
@@ -95,6 +98,12 @@ class DatabaseServiceImpl(
 
     override suspend fun getAllErrorCodes(): List<WagonErrorCodeState> {
         throw Exception("Not yet implemented, should be used for WagonErrorScreen")
+    }
+
+    // ACTUAL TRAIN AUDIT
+
+    override suspend fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity) {
+        activeTrainAuditRepository.upsertAudit(activeTrainAuditEntity)
     }
 
     override suspend fun importFirstFile(file: File) {

@@ -1,5 +1,6 @@
 package ch.collanasolutions.bavtrainaudit.data.service
 
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
@@ -54,6 +55,10 @@ interface DatabaseService {
     // ---------- ERROR CODES  ----------
 
     suspend fun getAllErrorCodes(): List<WagonErrorCodeState>
+
+    // ---------- ACTUAL TRAIN AUDIT
+    suspend fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity)
+
 
     // todo: create methods to import files
     suspend fun importFirstFile(file: File)

@@ -19,7 +19,7 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
     return TrainInfoState(
         // Map from trainlist entity fields to TrainInfoState
         trainNumber = trassenId.split("-").firstOrNull()?.toIntOrNull(),
-        trainDate = betriebstag,
+        trainDate = "",//betriebstag,
         startTime = parseTime(vtVon),
         endTime = parseTime(vtBis),
         trainId = trainId, // Use the generated train_id from import

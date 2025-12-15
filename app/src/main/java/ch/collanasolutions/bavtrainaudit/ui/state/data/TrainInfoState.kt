@@ -15,7 +15,7 @@ data class TrainInfoState(
     // Row 1
     val trainNumber: Int? = null,
     val trainDate: String = LocalDate.now().format(
-        DateTimeFormatter.ofPattern("dd.MM.yy")
+        DateTimeFormatter.ofPattern("dd.MM.yyyy")
     ),
     val startTime: LocalTime? = null,
     val endTime: LocalTime? = null,

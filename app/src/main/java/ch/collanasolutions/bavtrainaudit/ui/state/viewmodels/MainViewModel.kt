@@ -2,6 +2,7 @@ package ch.collanasolutions.bavtrainaudit.ui.state.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainUiState
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
@@ -169,6 +170,18 @@ class MainViewModel(
         updateSelectedWagonAndTrain(updatedWagon)
     }
 
+
+    //save train object to active train audit table
+    fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseService.saveActualTrain(activeTrainAuditEntity)
+            } catch (e: Exception) {
+                // Handle persistence error:
+                Timber.log(1, "DBError saveActualTrain $e")
+            }
+        }
+    }
 
 
 
