@@ -75,7 +75,7 @@ data class ActiveTrainAuditEntity(
     val trainIdAuditor: String?,
     
     @ColumnInfo(name = "measure")
-    val measure: String,
+    val measure: String?,
     
     // Status and flags
     @ColumnInfo(name = "status")
@@ -86,6 +86,9 @@ data class ActiveTrainAuditEntity(
     
     @ColumnInfo(name = "email_sent")
     val emailSent: Boolean,
+    
+    @ColumnInfo(name = "email_to")
+    val emailTo: String,
     
     // Timestamps
     @ColumnInfo(name = "created_at")

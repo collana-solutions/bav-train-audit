@@ -113,6 +113,12 @@ fun TrainInfoScreen(
                 updatedState = updatedState.copy(startTime = java.time.LocalTime.now())
                 needsUpdate = true
             }
+
+            if (state.endTime == null && state.status == TrainStatusType.IN_PROGRESS) {
+                updatedState = updatedState.copy(endTime = java.time.LocalTime.now())
+                needsUpdate = true
+            }
+
             
             if (needsUpdate) {
                 viewModel.updateSelectedTrain(updatedState)
@@ -187,6 +193,24 @@ fun TrainInfoScreen(
         }
 
 
+    }
+
+    fun onCloseButtonClick() {
+        val errorCode = formState!!.validate(ValidationProcess.PROCESS_END)
+        validationError = errorCode
+        showErrors = errorCode != null
+
+        if (errorCode == null) {
+            val updatedFormState = formState!!.copy(status = TrainStatusType.COMPLETED)
+            onUpdateForm(updatedFormState)
+            viewModel.saveActualTrain(updatedFormState.toActiveTrainAuditEntity())
+
+            onNavigate(RoutesNav.TrainsOverview.name)
+        }
+    }
+
+    fun onNextButtonClick() {
+        onNavigate(RoutesNav.WagonOverview.name)
     }
 
     fun onEditButtonClick() {
@@ -284,9 +308,10 @@ fun TrainInfoScreen(
                         value = formState!!.endTime,
                         showError = showErrors,
                         enabled = false,
+                        required = false,
                     ),
                     onValueChange = { newValue ->
-                        onUpdateForm(formState!!.copy(endTime = newValue))
+                        //onUpdateForm(formState!!.copy(endTime = newValue))
                     },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
@@ -359,7 +384,7 @@ fun TrainInfoScreen(
                         key = "wagonRid",
                         label = stringResource(R.string.train_info_wagon_rid_label),
                         value = formState!!.wagonRid,
-                        required = false,
+                        required = true,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 140.dp,
@@ -377,7 +402,7 @@ fun TrainInfoScreen(
                         key = "trainIdEvu",
                         label = stringResource(R.string.train_info_train_id_evu_label),
                         value = formState!!.trainIdEvu,
-                        required = false,
+                        required = true,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 300.dp,
@@ -407,7 +432,7 @@ fun TrainInfoScreen(
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 160.dp,
-                        required = false,
+                        required = true,
                     ),
                     onValueChange = { newValue ->
                         onUpdateForm(formState!!.copy(trainDebiCode = newValue))
@@ -441,7 +466,7 @@ fun TrainInfoScreen(
                         key = "trainBorderOne",
                         label = stringResource(R.string.train_info_border_one_label),
                         value = formState!!.trainBorderOne,
-                        required = false,
+                        required = true,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 490.dp,
@@ -521,7 +546,7 @@ fun TrainInfoScreen(
                                 key = "trainIdAuditor",
                                 label = stringResource(R.string.train_info_auditor_label),
                                 value = formState!!.trainIdAuditor,
-                                required = false,
+                                required = true,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 240.dp,
@@ -541,7 +566,7 @@ fun TrainInfoScreen(
                                 key = "measure",
                                 label = stringResource(R.string.train_info_measure_label),
                                 value = formState!!.measure,
-                                required = false,
+                                required = true,
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 350.dp,
@@ -549,11 +574,36 @@ fun TrainInfoScreen(
                                 optionLabel = { it }
                             ),
                             onValueChange = { newValue ->
-                                onUpdateForm(formState!!.copy(measure = newValue.toString()))
+                                onUpdateForm(formState!!.copy(measure = newValue))
                             },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
                         )
+                    }
+
+                    // Third logical row: EmailTo
+                    FlowRow(
+                        maxItemsInEachRow = 2,
+                        horizontalArrangement = Arrangement.spacedBy(horizonalSpacing),
+                    ) {
+                        // Email To (Text)
+                        CustomField(
+                            field = FormField.Text(
+                                key = "emailTo",
+                                label = stringResource(R.string.train_info_emailto_label),
+                                value = formState!!.emailTo.toString(),
+                                showError = showErrors,
+                                enabled = true,
+                                maxWidth = 300.dp,
+                                required = true,
+                            ),
+                            onValueChange = { newValue ->
+                                onUpdateForm(formState!!.copy(emailTo = newValue))
+                            },
+                            keyboardOptions = nextKeyboardOptions,
+                            keyboardActions = nextKeyboardActions,
+                        )
+
                     }
                 }
 
@@ -610,14 +660,42 @@ fun TrainInfoScreen(
                     .widthIn(max = 400.dp)
                     .padding(horizontal = 65.dp, vertical = 12.dp)
             ) {
-                CustomButton(
-                    enabled = true,
-                    onClick = :: onConfirmButtonClick,
-                ) {
-                    Text(
-                        text = stringResource(R.string.start).uppercase(),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                when(formState!!.status) {
+                    TrainStatusType.NOT_OPEN -> {
+                        CustomButton(
+                            enabled = true,
+                            onClick = :: onConfirmButtonClick,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.start).uppercase(),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+
+                    }
+                    TrainStatusType.IN_PROGRESS -> {
+                        CustomButton(
+                            enabled = true,
+                            onClick = :: onCloseButtonClick,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.close).uppercase(),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                    TrainStatusType.COMPLETED -> {
+                        CustomButton(
+                            enabled = true,
+                            onClick = :: onNextButtonClick,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.next).uppercase(),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                    else -> {}
                 }
             }
         }

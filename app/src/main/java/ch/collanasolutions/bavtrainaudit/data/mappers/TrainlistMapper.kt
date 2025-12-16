@@ -38,7 +38,7 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
         trainLanguage = null,
         comments = "",
         trainIdAuditor = null,
-        measure = "",
+        measure = null,
         
         // Empty wagons list - will be populated separately
         wagons = emptyList(),
@@ -46,7 +46,8 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
         // Default status
         status = TrainStatusType.NOT_OPEN,
         hasAlert = false,
-        emailSent = false
+        emailSent = false,
+        emailTo = ""
     )
 }
 

@@ -45,7 +45,8 @@ fun ActiveTrainAuditEntity.toTrainInfoState(wagons: List<WagonDataState> = empty
         wagons = wagons,
         status = TrainStatusType.valueOf(status),
         hasAlert = hasAlert,
-        emailSent = emailSent
+        emailSent = emailSent,
+        emailTo = emailTo
     )
 }
 
@@ -119,6 +120,7 @@ fun TrainInfoState.toActiveTrainAuditEntity(id: Long = 0): ActiveTrainAuditEntit
         status = status.name,
         hasAlert = hasAlert,
         emailSent = emailSent,
+        emailTo = emailTo,
         createdAt = System.currentTimeMillis(),
         updatedAt = System.currentTimeMillis()
     )

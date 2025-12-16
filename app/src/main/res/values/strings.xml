@@ -14,6 +14,8 @@
     <string name="edit">Edit</string>
     <string name="back">Back</string>
     <string name="start">Start</string>
+    <string name="close">Close</string>
+    <string name="next">Next</string>
 
     <!-- Errors -->
     <string name="error_generic">An error occurred. Please try again.</string>
@@ -76,6 +78,7 @@
     <string name="train_info_auditor_label">ID Auditor</string>
     <string name="train_info_measure_label">Measure</string>
     <string name="train_info_comments_label">Comments</string>
+    <string name="train_info_emailto_label">Email to</string>
 
     <!-- Wagon Error Form -->
     <string name="wagon_error_car_owner_label">Car Owner</string>

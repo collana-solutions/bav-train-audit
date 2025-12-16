@@ -46,7 +46,7 @@ data class TrainInfoState(
     val trainLanguage: String? = null,
     val comments: String = "",
     val trainIdAuditor: String? = null,
-    val measure: String = "",
+    val measure: String? = null,
 
     // Extra for Wagons
     val wagons: List<WagonDataState>  = emptyList(),
@@ -54,7 +54,8 @@ data class TrainInfoState(
     // Extra for TrainsOverview
     val status: TrainStatusType = TrainStatusType.NOT_OPEN,
     val hasAlert: Boolean = false,
-    val emailSent: Boolean = false
+    val emailSent: Boolean = false,
+    val emailTo: String = ""
 ) {
 
     /**
@@ -91,9 +92,17 @@ data class TrainInfoState(
 
         if (trainControlStation.isNullOrBlank()) return "Train control station is required."
         if (totalWagons == null) return "Total wagons is required."
+        if (wagonRid == null) return "Wagon RID is required."
+        if (trainIdEvu.isNullOrBlank()) return "EVU ID is required."
+        if (trainDebiCode == null) return "Debi code is required."
         if (trainStartStation.isNullOrBlank()) return "Train start station is required."
+        if (trainBorderOne.isNullOrBlank()) return "Train border one is required."
         if (trainEndStation.isNullOrBlank()) return "Train end station is required."
         if (trainLanguage.isNullOrBlank()) return "Language is required."
+        if (trainIdAuditor.isNullOrBlank()) return "Auditor ID is required."
+        if (measure.isNullOrBlank()) return "Measure is required."
+        if (emailTo.isNullOrBlank()) return "Email To is required."
+
         // All checks passed
         return null
     }
