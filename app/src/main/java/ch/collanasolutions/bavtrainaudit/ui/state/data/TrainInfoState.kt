@@ -6,6 +6,15 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
+ * Validation process type for TrainInfoState
+ */
+enum class ValidationProcess {
+    PROCESS_START,
+    PROCESS_END,
+    PROCESS_EDIT
+}
+
+/**
  * Immutable state for the Train Info form in [ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen].
  *
  * This is the single source of truth for all field values.
@@ -54,15 +63,32 @@ data class TrainInfoState(
      * or null when the form is valid. No need translation, UI will show
      * a generic message, the error text only will be printed on logs or
      * for debug purposes.
+     * 
+     * @param process The validation process type (PROCESS_START, PROCESS_END, PROCESS_EDIT)
      */
-    fun validate(): String? {
+    fun validate(process: ValidationProcess): String? {
         if (trainNumber == null) return "Train number is required."
         if (trainDate.isBlank()) return "Train date is required."
-        if (startTime == null) return "Start time is required."
-        if (endTime == null) return "End time is required."
-        if (endTime.isBefore(startTime)) {
-            return "End time must be after start time."
+        when (process) {
+            ValidationProcess.PROCESS_START -> {
+                // Validation for starting a process
+                if (startTime == null) return "Start time is required."
+            }
+            ValidationProcess.PROCESS_END -> {
+                // Validation for ending a process
+                if (endTime == null) return "End time is required."
+                if (endTime.isBefore(startTime)) {
+                    return "End time must be after start time."
+                }
+
+            }
+            ValidationProcess.PROCESS_EDIT -> {
+                // Validation for editing
+            }
+
         }
+
+
         if (trainControlStation.isNullOrBlank()) return "Train control station is required."
         if (totalWagons == null) return "Total wagons is required."
         if (trainStartStation.isNullOrBlank()) return "Train start station is required."

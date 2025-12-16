@@ -44,6 +44,8 @@ import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.ValidationProcess
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import org.koin.compose.koinInject
@@ -172,20 +174,19 @@ fun TrainInfoScreen(
     }
 
     fun onConfirmButtonClick() {
-        val errorCode = formState!!.validate()
+        val errorCode = formState!!.validate(ValidationProcess.PROCESS_START)
         validationError = errorCode
         showErrors = errorCode != null
 
-        // TODO: handle final confirm action with a valid formState; now always navigates
         if (errorCode == null) {
-            // onNavigate(RoutesNav.WagonOverview.name)
-        }
-        //TEMP - save the object in any case
-        //TODO move to if clause above
-        //INSERT OR UPDATE to active_train_audit table based on trainID
-        viewModel.saveActualTrain(formState!!.toActiveTrainAuditEntity())
+            val updatedFormState = formState!!.copy(status = TrainStatusType.IN_PROGRESS)
+            onUpdateForm(updatedFormState)
+            viewModel.saveActualTrain(updatedFormState.toActiveTrainAuditEntity())
 
-        onNavigate(RoutesNav.WagonOverview.name)
+            onNavigate(RoutesNav.WagonOverview.name)
+        }
+
+
     }
 
     fun onEditButtonClick() {
