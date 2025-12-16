@@ -62,6 +62,10 @@ fun TrainInfoScreen(
     // Form state from ViewModel
     val formState by viewModel.selectedTrain.collectAsState()
 
+    // Track the initial state when screen is opened to detect changes
+    var initialFormState by remember { mutableStateOf<TrainInfoState?>(null) }
+    var hasFormChanged by remember { mutableStateOf(false) }
+
     // Global flag to enable/disable the entire form
     var isFormEnabled by remember { mutableStateOf(true) }
 
@@ -94,9 +98,14 @@ fun TrainInfoScreen(
         viewModel.loadMeasuresOptions()
     }
     
-    // Initialize trainDate and startTime with current values if they are blank/null
+    // Capture initial state when screen opens and detect changes
     LaunchedEffect(formState) {
         formState?.let { state ->
+            // Set initial state on first load
+            if (initialFormState == null) {
+                initialFormState = state
+            }
+            
             var needsUpdate = false
             var updatedState = state
             
@@ -122,6 +131,11 @@ fun TrainInfoScreen(
             
             if (needsUpdate) {
                 viewModel.updateSelectedTrain(updatedState)
+            }
+            
+            // Check if form has changed from initial state (for COMPLETED status)
+            if (initialFormState != null && state.status == TrainStatusType.COMPLETED) {
+                hasFormChanged = state != initialFormState
             }
         }
     }
@@ -685,14 +699,47 @@ fun TrainInfoScreen(
                         }
                     }
                     TrainStatusType.COMPLETED -> {
-                        CustomButton(
-                            enabled = true,
-                            onClick = :: onNextButtonClick,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.next).uppercase(),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                        // Show CLOSE button if form has been changed (post-processing)
+                        if (hasFormChanged) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                CustomButton(
+                                    fillMaxWidth = false,
+                                    enabled = true,
+                                    onClick = :: onCloseButtonClick,
+
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.close).uppercase(),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+
+                                CustomButton(
+                                    fillMaxWidth = false,
+                                    enabled = true,
+                                    onClick = :: onNextButtonClick,
+
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.next).uppercase(),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                            }
+                        } else {
+                            // Show only NEXT button if no changes made
+                            CustomButton(
+                                enabled = true,
+                                onClick = :: onNextButtonClick,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.next).uppercase(),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
                         }
                     }
                     else -> {}
