@@ -122,10 +122,17 @@ class ActiveTrainAuditRepository(
         activeTrainAuditDao.delete(audit)
         Timber.d("Deleted train audit with ID: ${audit.id}")
     }
-    
+
     /**
-     * Delete all train audits
+     * Delete train audit by TrainID
      */
+    suspend fun deleteAuditByTrainId(trainId: String) {
+        activeTrainAuditDao.deleteByTrainId(trainId)
+        Timber.d("Deleted all active train audits with ID: $trainId")
+    }
+
+
+
     suspend fun deleteAllAudits() {
         activeTrainAuditDao.deleteAll()
         Timber.d("Deleted all active train audits")

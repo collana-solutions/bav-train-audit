@@ -62,7 +62,7 @@
     <!-- Train Info Screen -->
     <string name="train_info_edit_content_description">Edit Train Info</string>
     <string name="train_info_train_number_label">Train Number</string>
-    <string name="train_info_train_date_label">Train Date</string>
+    <string name="train_info_train_date_label">Control Date</string>
     <string name="train_info_start_time_label">Start Time</string>
     <string name="train_info_end_time_label">End Time</string>
     <string name="train_info_train_id_label">Control ID</string>

@@ -20,6 +20,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.io.File
 
@@ -35,9 +36,32 @@ class DatabaseServiceImpl(
 ) : DatabaseService {
 
     override suspend fun getAllTrains(): Flow<List<TrainInfoState>> {
-        // Return Flow directly if MainViewModel should reactively update when data changes:
-        return trainlistRepository.getAllTrainlist().map { trainlistEntities ->
-            trainlistEntities.toTrainInfoStateList()
+        // Combine trainlist with active audits to show correct status
+        return combine(
+            trainlistRepository.getAllTrainlist(),
+            activeTrainAuditRepository.getAllActiveAudits()
+        ) { trainlistEntities, activeAudits ->
+            // Convert trainlist to TrainInfoState
+            val trainlistStates = trainlistEntities.toTrainInfoStateList()
+            
+            // Create a map of trainId -> activeAudit for quick lookup
+            val activeAuditMap = activeAudits.associateBy { it.trainId }
+            
+            // Merge: if active audit exists, update status (and other fields if needed)
+            trainlistStates.map { train ->
+                val activeAudit = activeAuditMap[train.trainId]
+                if (activeAudit != null) {
+                    // Train has an active audit - use its status
+                    train.copy(
+                        status = ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType.valueOf(activeAudit.status),
+                        hasAlert = activeAudit.hasAlert,
+                        emailSent = activeAudit.emailSent
+                    )
+                } else {
+                    // No active audit - keep default status
+                    train
+                }
+            }
         }
     }
 
@@ -60,6 +84,7 @@ class DatabaseServiceImpl(
 
     override suspend fun deleteTrainByTrainId(trainId: String) {
         trainlistRepository.deleteTrainlistByTrainId(trainId)
+        activeTrainAuditRepository.deleteAuditByTrainId(trainId)
     }
 
     // ----------- STATIONS

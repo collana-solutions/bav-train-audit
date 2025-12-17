@@ -36,7 +36,13 @@ interface ActiveTrainAuditDao {
      */
     @Query("DELETE FROM active_train_audit")
     suspend fun deleteAll()
-    
+
+    /**
+     * Delete train by trainID
+     */
+    @Query("DELETE FROM active_train_audit WHERE train_id = :trainId")
+    suspend fun deleteByTrainId(trainId: String)
+
     /**
      * Get all active train audits
      * Returns Flow for reactive updates
