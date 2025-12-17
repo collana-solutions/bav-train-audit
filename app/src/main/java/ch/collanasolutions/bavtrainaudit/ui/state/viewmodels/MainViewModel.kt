@@ -3,6 +3,7 @@ package ch.collanasolutions.bavtrainaudit.ui.state.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainUiState
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
@@ -75,16 +76,40 @@ class MainViewModel(
 
     /// seelcted
     fun selectTrain(train: TrainInfoState?) {
-        _selectedTrain.value = train
         _selectedWagon.value = null
+        
+        // Set the train immediately so UI can render
+        _selectedTrain.value = train
 
-        // Persist selection in DB on a background thread
+        // Then check if there's an active audit and update if found
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                databaseService.setSelectedTrain(train)
+                if (train != null) {
+                    // Try to get active audit
+                    val activeAudit = databaseService.getActiveTrainAuditByTrainId(train.trainId)
+                    
+                    if (activeAudit != null) {
+                        Timber.d("Found active audit for train ${train.trainId}")
+                        Timber.d("  - status: ${activeAudit.status}")
+                        Timber.d("  - endTime: ${activeAudit.endTime}")
+                        Timber.d("  - trainControlStation: ${activeAudit.trainControlStation}")
+                        Timber.d("  - trainBorderOne: ${activeAudit.trainBorderOne}")
+                        Timber.d("  - wagons count: ${activeAudit.wagons.size}")
+                        // Update with the active audit data
+                        kotlinx.coroutines.withContext(Dispatchers.Main) {
+                            _selectedTrain.value = activeAudit
+                        }
+                    } else {
+                        Timber.d("No active audit found for train ${train.trainId}, using trainlist data")
+                        Timber.d("  - trainControlStation: ${train.trainControlStation}")
+                        Timber.d("  - trainBorderOne: ${train.trainBorderOne}")
+                    }
+                }
+                
+                databaseService.setSelectedTrain(_selectedTrain.value)
             } catch (e: Exception) {
-                // Handle persistence error:
-                Timber.log(1, "DBError selectTrain $e")
+                // Handle error: keep using the original train
+                Timber.e(e, "DBError selectTrain")
             }
         }
     }
@@ -114,12 +139,16 @@ class MainViewModel(
             if (train.trainId == trainInfoUpdated.trainId) trainInfoUpdated else train
         }
         _allTrains.value = allTrainsUpdated
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                databaseService.upsertTrainList(allTrainsUpdated)
-            } catch (e: Exception) {
-                // Handle persistence error:
-                Timber.log(1, "DBError updatedSelectedTrain $e")
+        
+        // If train has a status other than NOT_OPEN, it should be saved to active_train_audit
+        if (trainInfoUpdated.status != TrainStatusType.NOT_OPEN) {
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    Timber.d("Saving train ${trainInfoUpdated.trainId} to active_train_audit table")
+                    databaseService.saveActualTrain(trainInfoUpdated.toActiveTrainAuditEntity())
+                } catch (e: Exception) {
+                    Timber.e(e, "DBError updateSelectedTrain - saving to active_train_audit")
+                }
             }
         }
     }

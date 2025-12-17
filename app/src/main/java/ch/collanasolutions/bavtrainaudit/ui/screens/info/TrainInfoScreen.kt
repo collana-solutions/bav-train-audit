@@ -65,6 +65,7 @@ fun TrainInfoScreen(
     // Track the initial state when screen is opened to detect changes
     var initialFormState by remember { mutableStateOf<TrainInfoState?>(null) }
     var hasFormChanged by remember { mutableStateOf(false) }
+    var hasInitialized by remember { mutableStateOf(false) }
 
     // Global flag to enable/disable the entire form
     var isFormEnabled by remember { mutableStateOf(true) }
@@ -101,36 +102,47 @@ fun TrainInfoScreen(
     // Capture initial state when screen opens and detect changes
     LaunchedEffect(formState) {
         formState?.let { state ->
+            timber.log.Timber.d("TrainInfoScreen formState updated:")
+            timber.log.Timber.d("  - trainId: ${state.trainId}")
+            timber.log.Timber.d("  - status: ${state.status}")
+            timber.log.Timber.d("  - endTime: ${state.endTime}")
+            timber.log.Timber.d("  - trainControlStation: ${state.trainControlStation}")
+            timber.log.Timber.d("  - trainBorderOne: ${state.trainBorderOne}")
+            
             // Set initial state on first load
             if (initialFormState == null) {
                 initialFormState = state
+                timber.log.Timber.d("  - Set as initialFormState")
             }
             
-            var needsUpdate = false
-            var updatedState = state
-            
-            if (state.trainDate.isBlank()) {
-                updatedState = updatedState.copy(
-                    trainDate = java.time.LocalDate.now().format(
-                        java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+            // Only set default values for NEW trains (NOT_OPEN status)
+            // Don't set defaults for active audits that are loading async
+            if (!hasInitialized && state.status == TrainStatusType.NOT_OPEN) {
+                var needsUpdate = false
+                var updatedState = state
+                
+                if (state.trainDate.isBlank()) {
+                    updatedState = updatedState.copy(
+                        trainDate = java.time.LocalDate.now().format(
+                            java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                        )
                     )
-                )
-                needsUpdate = true
-            }
-            
-            if (state.startTime == null) {
-                updatedState = updatedState.copy(startTime = java.time.LocalTime.now())
-                needsUpdate = true
-            }
-
-            if (state.endTime == null && state.status == TrainStatusType.IN_PROGRESS) {
-                updatedState = updatedState.copy(endTime = java.time.LocalTime.now())
-                needsUpdate = true
-            }
-
-            
-            if (needsUpdate) {
-                viewModel.updateSelectedTrain(updatedState)
+                    needsUpdate = true
+                }
+                
+                if (state.startTime == null) {
+                    updatedState = updatedState.copy(startTime = java.time.LocalTime.now())
+                    needsUpdate = true
+                }
+                
+                if (needsUpdate) {
+                    viewModel.updateSelectedTrain(updatedState)
+                }
+                
+                hasInitialized = true
+            } else if (!hasInitialized) {
+                // For active audits, just mark as initialized without setting defaults
+                hasInitialized = true
             }
             
             // Check if form has changed from initial state (for COMPLETED status)
@@ -233,6 +245,17 @@ fun TrainInfoScreen(
     }
 
     // ---------- UI ----------
+    
+    // Show loading or empty state if formState is null
+    if (formState == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
+        return
+    }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -357,6 +380,7 @@ fun TrainInfoScreen(
                 horizontalArrangement = Arrangement.spacedBy(horizonalSpacing),
             ) {
                 // Train Control Station (Searchable Station List)
+                timber.log.Timber.d("Rendering trainControlStation field with value: ${formState!!.trainControlStation}")
                 CustomField(
                     field = FormField.SearchableSelect(
                         key = "trainControlStation",

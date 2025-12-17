@@ -6,6 +6,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoState
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
 import ch.collanasolutions.bavtrainaudit.data.repository.ActiveTrainAuditRepository
@@ -45,7 +46,7 @@ class DatabaseServiceImpl(
     }
 
     override suspend fun setSelectedTrain(train: TrainInfoState?) {
-        throw Exception("Not yet implemented, used to selected working train for inspection, should only save ID")
+        //throw Exception("Not yet implemented, used to selected working train for inspection, should only save ID")
        // myRepository.saveTrainInfo(train.toDatabaseModel() )
     }
 
@@ -104,6 +105,19 @@ class DatabaseServiceImpl(
 
     override suspend fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity) {
         activeTrainAuditRepository.upsertAudit(activeTrainAuditEntity)
+    }
+    
+    override suspend fun getActiveTrainAuditByTrainId(trainId: String): TrainInfoState? {
+        // Get the basic audit entity first
+        val activeAudit = activeTrainAuditRepository.getAuditByTrainId(trainId)
+        
+        return if (activeAudit != null) {
+            // Get the complete audit with wagons and errors
+            val auditWithWagons = activeTrainAuditRepository.getAuditWithWagons(activeAudit.id)
+            auditWithWagons?.toTrainInfoState()
+        } else {
+            null
+        }
     }
 
     override suspend fun importFirstFile(file: File) {

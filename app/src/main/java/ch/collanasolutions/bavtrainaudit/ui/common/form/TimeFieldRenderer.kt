@@ -49,6 +49,12 @@ internal object TimeFieldRenderer {
 
         var hourText by remember(field.key + "_hour") { mutableStateOf(initialHour) }
         var minuteText by remember(field.key + "_minute") { mutableStateOf(initialMinute) }
+        
+        // Update text fields when field.value changes externally
+        androidx.compose.runtime.LaunchedEffect(field.value) {
+            hourText = field.value?.hour?.toString()?.padStart(2, '0') ?: ""
+            minuteText = field.value?.minute?.toString()?.padStart(2, '0') ?: ""
+        }
 
         val hourInt = hourText.toIntOrNull()
         val minuteInt = minuteText.toIntOrNull()

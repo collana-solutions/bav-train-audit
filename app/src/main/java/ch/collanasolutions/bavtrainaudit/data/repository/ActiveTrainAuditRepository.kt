@@ -29,6 +29,13 @@ class ActiveTrainAuditRepository(
     }
     
     /**
+     * Get train audit by train_id
+     */
+    suspend fun getAuditByTrainId(trainId: String): ActiveTrainAuditEntity? {
+        return activeTrainAuditDao.getByTrainId(trainId)
+    }
+    
+    /**
      * Get train audit by ID with Flow
      */
     fun getAuditByIdFlow(id: Long): Flow<ActiveTrainAuditEntity?> {

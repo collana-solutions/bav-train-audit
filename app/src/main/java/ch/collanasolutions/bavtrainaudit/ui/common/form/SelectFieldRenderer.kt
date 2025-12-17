@@ -219,6 +219,12 @@ internal object SelectFieldRenderer {
         // Local search text
         val initialText = field.value?.let(field.optionLabel).orEmpty()
         val queryState = remember(field.key) { mutableStateOf(initialText) }
+        
+        // Update queryState when field.value changes externally
+        androidx.compose.runtime.LaunchedEffect(field.value) {
+            queryState.value = field.value?.let(field.optionLabel).orEmpty()
+        }
+        
         val query = queryState.value
 
         val allOptions: List<TOption> = field.options ?: emptyList()

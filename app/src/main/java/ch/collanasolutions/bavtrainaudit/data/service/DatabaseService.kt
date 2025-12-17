@@ -58,6 +58,8 @@ interface DatabaseService {
 
     // ---------- ACTUAL TRAIN AUDIT
     suspend fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity)
+    
+    suspend fun getActiveTrainAuditByTrainId(trainId: String): TrainInfoState?
 
 
     // todo: create methods to import files
