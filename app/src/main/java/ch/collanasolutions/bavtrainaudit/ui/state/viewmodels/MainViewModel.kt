@@ -145,7 +145,7 @@ class MainViewModel(
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     Timber.d("Saving train ${trainInfoUpdated.trainId} to active_train_audit table")
-                    databaseService.saveActualTrain(trainInfoUpdated.toActiveTrainAuditEntity())
+                    databaseService.saveActualTrain(trainInfoUpdated)
                 } catch (e: Exception) {
                     Timber.e(e, "DBError updateSelectedTrain - saving to active_train_audit")
                 }
@@ -201,10 +201,10 @@ class MainViewModel(
 
 
     //save train object to active train audit table
-    fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity) {
+    fun saveActualTrain(trainInfoState: TrainInfoState) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                databaseService.saveActualTrain(activeTrainAuditEntity)
+                databaseService.saveActualTrain(trainInfoState)
             } catch (e: Exception) {
                 // Handle persistence error:
                 Timber.log(1, "DBError saveActualTrain $e")

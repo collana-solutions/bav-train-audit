@@ -57,7 +57,7 @@ interface DatabaseService {
     suspend fun getAllErrorCodes(): List<WagonErrorCodeState>
 
     // ---------- ACTUAL TRAIN AUDIT
-    suspend fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity)
+    suspend fun saveActualTrain(trainInfoState: TrainInfoState)
     
     suspend fun getActiveTrainAuditByTrainId(trainId: String): TrainInfoState?
 

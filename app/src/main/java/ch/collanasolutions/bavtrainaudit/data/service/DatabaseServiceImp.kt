@@ -6,10 +6,15 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainStationEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveWagonDataEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoState
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
 import ch.collanasolutions.bavtrainaudit.data.repository.ActiveTrainAuditRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonDataRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonErrorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
@@ -21,6 +26,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 
@@ -31,7 +37,9 @@ class DatabaseServiceImpl(
     private val trainBorderStationRepository: TrainBorderStationRepository,
     private val auditorRepository: AuditorRepository,
     private val measuresRepository: MeasuresRepository,
-    private val activeTrainAuditRepository: ActiveTrainAuditRepository
+    private val activeTrainAuditRepository: ActiveTrainAuditRepository,
+    private val activeWagonDataRepository: ActiveWagonDataRepository,
+    private val activeWagonErrorRepository: ActiveWagonErrorRepository
 ) : DatabaseService {
 
     override suspend fun getAllTrains(): Flow<List<TrainInfoState>> {
@@ -127,8 +135,41 @@ class DatabaseServiceImpl(
 
     // ACTUAL TRAIN AUDIT
 
-    override suspend fun saveActualTrain(activeTrainAuditEntity: ActiveTrainAuditEntity) {
-        activeTrainAuditRepository.upsertAudit(activeTrainAuditEntity)
+    override suspend fun saveActualTrain(trainInfoState: TrainInfoState) {
+        // Save the train audit entity
+        val trainEntity = trainInfoState.toActiveTrainAuditEntity()
+        activeTrainAuditRepository.upsertAudit(trainEntity)
+        
+        // Get the train audit ID (either the existing one or newly inserted)
+        val savedAudit = activeTrainAuditRepository.getAuditByTrainId(trainInfoState.trainId)
+        val trainAuditId = savedAudit?.id ?: return
+        
+        // Delete existing wagons for this train (cascade deletes errors too)
+        activeWagonDataRepository.deleteWagonsByTrainAuditId(trainAuditId)
+        
+        // Save wagons if any exist
+        if (trainInfoState.wagons.isNotEmpty()) {
+            val wagonEntities = trainInfoState.wagons.map { wagonState ->
+                wagonState.toActiveWagonDataEntity(trainAuditId)
+            }
+            activeWagonDataRepository.insertWagons(wagonEntities)
+            
+            // Get the inserted wagons with their IDs
+            val insertedWagons = activeWagonDataRepository.getWagonsByTrainAuditId(trainAuditId).first()
+            
+            // Save wagon errors
+            trainInfoState.wagons.forEachIndexed { index, wagonState ->
+                if (wagonState.errors.isNotEmpty() && index < insertedWagons.size) {
+                    val wagonId = insertedWagons[index].id
+                    val errorEntities = wagonState.errors.map { errorState ->
+                        errorState.toActiveWagonErrorEntity(wagonId)
+                    }
+                    errorEntities.forEach { errorEntity ->
+                        activeWagonErrorRepository.insertError(errorEntity)
+                    }
+                }
+            }
+        }
     }
     
     override suspend fun getActiveTrainAuditByTrainId(trainId: String): TrainInfoState? {
