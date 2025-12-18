@@ -111,5 +111,8 @@ data class TrainlistEntity(
     val art: String?,
     
     @ColumnInfo(name = "muster_t")
-    val musterT: String?
+    val musterT: String?,
+    
+    @ColumnInfo(name = "import_date")
+    val importDate: String? = null
 )

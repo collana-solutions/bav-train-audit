@@ -222,12 +222,19 @@ fun TrainInfoScreen(
     }
 
     fun onCloseButtonClick() {
-        val errorCode = formState!!.validate(ValidationProcess.PROCESS_END)
+        // Auto-set endTime if not already set
+        val formStateWithEndTime = if (formState!!.endTime == null) {
+            formState!!.copy(endTime = java.time.LocalTime.now())
+        } else {
+            formState!!
+        }
+        
+        val errorCode = formStateWithEndTime.validate(ValidationProcess.PROCESS_END)
         validationError = errorCode
         showErrors = errorCode != null
 
         if (errorCode == null) {
-            val updatedFormState = formState!!.copy(status = TrainStatusType.COMPLETED)
+            val updatedFormState = formStateWithEndTime.copy(status = TrainStatusType.COMPLETED)
             onUpdateForm(updatedFormState)
             viewModel.saveActualTrain(updatedFormState.toActiveTrainAuditEntity())
 

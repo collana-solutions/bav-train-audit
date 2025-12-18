@@ -31,12 +31,11 @@ class DatabaseServiceImpl(
     private val trainBorderStationRepository: TrainBorderStationRepository,
     private val auditorRepository: AuditorRepository,
     private val measuresRepository: MeasuresRepository,
-    private val activeTrainAuditRepository: ActiveTrainAuditRepository,
-
+    private val activeTrainAuditRepository: ActiveTrainAuditRepository
 ) : DatabaseService {
 
     override suspend fun getAllTrains(): Flow<List<TrainInfoState>> {
-        // Combine trainlist with active audits to show correct status
+        // Combine trainlist with active audits to show complete info
         return combine(
             trainlistRepository.getAllTrainlist(),
             activeTrainAuditRepository.getAllActiveAudits()

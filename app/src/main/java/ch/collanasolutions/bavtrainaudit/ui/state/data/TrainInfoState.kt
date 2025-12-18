@@ -55,7 +55,8 @@ data class TrainInfoState(
     val status: TrainStatusType = TrainStatusType.NOT_OPEN,
     val hasAlert: Boolean = false,
     val emailSent: Boolean = false,
-    val emailTo: String = ""
+    val emailTo: String = "",
+    val importDate: String? = null // Import timestamp from import_metadata
 ) {
 
     /**

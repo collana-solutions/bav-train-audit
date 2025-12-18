@@ -47,7 +47,8 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
         status = TrainStatusType.NOT_OPEN,
         hasAlert = false,
         emailSent = false,
-        emailTo = ""
+        emailTo = "",
+        importDate = importDate
     )
 }
 

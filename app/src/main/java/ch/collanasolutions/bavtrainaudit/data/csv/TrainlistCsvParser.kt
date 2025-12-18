@@ -26,6 +26,8 @@ class TrainlistCsvParser {
             val trainlist = mutableListOf<TrainlistEntity>()
             // Generate unique timestamp for this import batch in format DDMMyyyyHHmm
             val importTimestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("ddMMyyyyHHmm"))
+            // Generate formatted import date for display (dd.MM.yyyy HH:mm)
+            val importDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
             
             // Use InputStreamReader with UTF-8 to handle BOM properly
             BufferedInputStream(file.inputStream()).use { inputStream ->
@@ -93,7 +95,8 @@ class TrainlistCsvParser {
                                 befB = record.get("Bef-B")?.ifEmpty { null },
                                 gm = record.get("GM")?.ifEmpty { null },
                                 art = record.get("Art")?.ifEmpty { null },
-                                musterT = record.get("MusterT")?.ifEmpty { null }
+                                musterT = record.get("MusterT")?.ifEmpty { null },
+                                importDate = importDate
                             )
                             
                             trainlist.add(entity)

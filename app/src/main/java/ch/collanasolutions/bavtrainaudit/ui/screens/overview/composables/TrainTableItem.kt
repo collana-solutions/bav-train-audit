@@ -98,7 +98,7 @@ fun TrainTableItem(
 
             // Import date (already formatted String in TrainInfoState)
             Text(
-                text = train.trainDate, fontSize = 14.sp, modifier = Modifier.weight(1f),
+                text = train.importDate.toString(), fontSize = 14.sp, modifier = Modifier.weight(1f),
             )
 
             // Status badge wrapped in Box to keep it left-aligned
