@@ -719,14 +719,31 @@ fun TrainInfoScreen(
 
                     }
                     TrainStatusType.IN_PROGRESS -> {
-                        CustomButton(
-                            enabled = true,
-                            onClick = :: onCloseButtonClick,
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = stringResource(R.string.close).uppercase(),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            CustomButton(
+                                fillMaxWidth = false,
+                                enabled = true,
+                                onClick = ::onCloseButtonClick,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.close).uppercase(),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                            CustomButton(
+                                fillMaxWidth = false,
+                                enabled = true,
+                                onClick = :: onNextButtonClick,
+
+                                ) {
+                                Text(
+                                    text = stringResource(R.string.next).uppercase(),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
                         }
                     }
                     TrainStatusType.COMPLETED -> {
