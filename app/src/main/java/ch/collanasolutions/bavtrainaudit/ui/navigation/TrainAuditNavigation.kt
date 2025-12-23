@@ -54,6 +54,10 @@ fun TrainAuditNavigation(
     //collect the UI state
     val uiState by viewModel.uiState.collectAsState()
 
+    //collect the trainNr and WagonNr selection
+    val selectedTrainNr by viewModel.selectedTrain.collectAsState()
+    val selectedWagonNr by viewModel.selectedWagon.collectAsState()
+
     // Get current back stack entry
     val backStackEntry by navController.currentBackStackEntryAsState()
 
@@ -110,8 +114,8 @@ fun TrainAuditNavigation(
                     if (currentScreen.hasAppBar) {
                         CustomAppBar(
                             uiState = uiState,
-                            trainNr = "selectedTrainNr",
-                            wagonNr = "selectedWagonNr",
+                            trainNr = selectedTrainNr?.trainNumber.toString(),//"selectedTrainNr",
+                            wagonNr = selectedWagonNr?.wagonNr.toString(),
                             currentScreen = currentScreen,
                             canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                             navigateUp = { navController.navigateUp() },
