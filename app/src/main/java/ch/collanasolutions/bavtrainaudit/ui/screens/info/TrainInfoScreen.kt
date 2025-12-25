@@ -97,6 +97,7 @@ fun TrainInfoScreen(
         viewModel.loadBorderStationOptions()
         viewModel.loadAuditorOptions()
         viewModel.loadMeasuresOptions()
+        viewModel.loadErrorCodesOptions()
     }
     
     // Capture initial state when screen opens and detect changes

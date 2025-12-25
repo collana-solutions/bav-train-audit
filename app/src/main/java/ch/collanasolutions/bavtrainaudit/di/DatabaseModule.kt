@@ -141,11 +141,11 @@ val databaseModule = module {
     single<DatabaseService> {
         DatabaseServiceImpl(
             // Inject DATABASE or IMPORT repositories here:
-            // errorCatalogueRepository = get(),
              trainlistRepository = get(),
              trainStationRepository = get(),
              evuRepository = get(),
              trainBorderStationRepository = get(),
+             errorCatalogueRepository = get(),
              auditorRepository = get(),
              measuresRepository = get(),
              activeTrainAuditRepository = get(),

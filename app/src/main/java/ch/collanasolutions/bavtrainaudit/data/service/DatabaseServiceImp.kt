@@ -2,6 +2,7 @@ package ch.collanasolutions.bavtrainaudit.data.service
 
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
@@ -12,10 +13,12 @@ import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoState
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainInfoStateList
 import ch.collanasolutions.bavtrainaudit.data.mappers.toTrainlistEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toWagonErrorCodeStateList
 import ch.collanasolutions.bavtrainaudit.data.repository.ActiveTrainAuditRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonDataRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ActiveWagonErrorRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.AuditorRepository
+import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.EvuRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.MeasuresRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
@@ -37,6 +40,7 @@ class DatabaseServiceImpl(
     private val trainBorderStationRepository: TrainBorderStationRepository,
     private val auditorRepository: AuditorRepository,
     private val measuresRepository: MeasuresRepository,
+    private val errorCatalogueRepository: ErrorCatalogueRepository,
     private val activeTrainAuditRepository: ActiveTrainAuditRepository,
     private val activeWagonDataRepository: ActiveWagonDataRepository,
     private val activeWagonErrorRepository: ActiveWagonErrorRepository
@@ -120,8 +124,13 @@ class DatabaseServiceImpl(
         return measuresRepository.getAllMeasures()
     }
 
+// --------------- ERROR CODES
 
-
+    override suspend fun getAllErrorCodes(): Flow<List<WagonErrorCodeState>> {
+        return errorCatalogueRepository.getAllErrors().map { errorEntities ->
+            errorEntities.toWagonErrorCodeStateList("DE") // Default to German, can be made configurable
+        }
+    }
 
     // ------------- WAGONS
 
@@ -129,9 +138,7 @@ class DatabaseServiceImpl(
         throw Exception("Not yet implemented, used on WagonOverview, should only save ID")
     }
 
-    override suspend fun getAllErrorCodes(): List<WagonErrorCodeState> {
-        throw Exception("Not yet implemented, should be used for WagonErrorScreen")
-    }
+
 
     // ACTUAL TRAIN AUDIT
 

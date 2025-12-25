@@ -66,6 +66,9 @@ class MainViewModel(
     private val _measuresOptions = MutableStateFlow<List<String>>(emptyList())
     val measuresOptions: StateFlow<List<String>> = _measuresOptions.asStateFlow()
 
+    private val _errorCodesOptions = MutableStateFlow<List<String>>(emptyList())
+    val errorCodesOptions: StateFlow<List<String>> = _errorCodesOptions.asStateFlow()
+
 
 
     // TODO _importFile1State
@@ -264,6 +267,15 @@ class MainViewModel(
             _measuresOptions.value = measuresOption.map { it.fkNsaMassnahmeDe }
         }
     }
+
+    //load error codes options
+    fun loadErrorCodesOptions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val errorcodesOption = databaseService.getAllErrorCodes().first()
+            _errorCodes.value = errorcodesOption
+        }
+    }
+
 
     // ---------- DUMMY DATA ----------
 

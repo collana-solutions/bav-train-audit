@@ -2,6 +2,7 @@ package ch.collanasolutions.bavtrainaudit.data.service
 
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainBorderStationEntity
@@ -47,14 +48,14 @@ interface DatabaseService {
     // -------- MEASURES
     suspend fun getMeasuresOptions(): Flow<List<MeasuresEntity>>
 
+    // ---------- ERROR CODES  ----------
+    suspend fun getAllErrorCodes(): Flow<List<WagonErrorCodeState>>
+
 
     // ---------- WAGONS ----------
 
     suspend fun setSelectedWagon(train: TrainInfoState?, wagon: WagonDataState?)
 
-    // ---------- ERROR CODES  ----------
-
-    suspend fun getAllErrorCodes(): List<WagonErrorCodeState>
 
     // ---------- ACTUAL TRAIN AUDIT
     suspend fun saveActualTrain(trainInfoState: TrainInfoState)

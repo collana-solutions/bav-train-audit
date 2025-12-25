@@ -81,8 +81,8 @@
     <string name="train_info_emailto_label">Email to</string>
 
     <!-- Wagon Error Form -->
-    <string name="wagon_error_car_owner_label">Car Owner</string>
-    <string name="wagon_error_wagon_un_label">Wagon UN</string>
+    <string name="wagon_error_car_owner_label">VKM</string>
+    <string name="wagon_error_wagon_un_label">UN G/S</string>
     <string name="wagon_error_error_code_label">Error Code</string>
     <string name="wagon_error_comments_label">Comments</string>
 
