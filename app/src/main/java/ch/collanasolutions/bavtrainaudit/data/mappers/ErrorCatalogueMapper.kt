@@ -16,24 +16,38 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 fun ErrorCatalogueEntity.toWagonErrorCodeState(language: String = "DE"): WagonErrorCodeState {
     // Select the appropriate description based on language
     val description = when (language.uppercase()) {
-        "DE" -> titelDe
-        "FR" -> titelFr
-        "IT" -> titelIt
-        "EN" -> titelEn
-        else -> titelDe // Default to German
+        "DE" -> l1KriterienDe
+        "FR" -> l1KriterienFr
+        "IT" -> l1KriterienIt
+        "EN" -> l1KriterienEn
+        else -> l1KriterienDe // Default to German
     }
     
     // Use l1MassnahmeArt as type (measure type)
-    val type = l1MassnahmeArt
-    
-    // Use klasse (class) as severity indicator
-    val severity = when (klasse) {
-        1 -> "HIGH"
-        2 -> "MEDIUM"
-        3 -> "LOW"
-        else -> "UNKNOWN"
+    //val type = l1MassnahmeArt
+    val type = when (language.uppercase()) {
+        "DE" -> abteilungDe
+        "FR" -> abteilungFr
+        "IT" -> abteilungIt
+        "EN" -> abteilungEn
+        else -> abteilungDe // Default to German
     }
-    
+
+    /* // Use klasse (class) as severity indicator
+     val severity = when (klasse) {
+         1 -> "HIGH"
+         2 -> "MEDIUM"
+         3 -> "LOW"
+         else -> "UNKNOWN"
+     }*/
+    val severity = when (language.uppercase()) {
+        "DE" -> massnahmeNsaDe
+        "FR" -> massnahmeNsaFr
+        "IT" -> massnahmeNsaIt
+        "EN" -> massnahmeNsaEn
+        else -> massnahmeNsaDe // Default to German
+    }
+
     return WagonErrorCodeState(
         code = code,
         type = type,
