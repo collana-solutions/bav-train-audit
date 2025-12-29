@@ -347,36 +347,80 @@ fun WagonItem(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Fehler button - only visible when status is NOT GREEN
-            if (wagon.statusColor != WagonStatusColorType.GREEN) {
-                CustomButton(
-                    fillMaxWidth = false,
-                    onClick = onAddErrorClick
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.wagon_add_error_content_description),
-                        modifier = Modifier.size(iconSize)
-                    )
-                    Spacer(modifier = Modifier.width(textSeparator))
-                    Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
+            // Fehler button - visibility and style based on status color
+            when (wagon.statusColor) {
+                WagonStatusColorType.GREEN -> {
+                    // Placeholder when Fehler button is hidden for GREEN status
+                    Spacer(modifier = Modifier.width(120.dp))
                 }
-            } else {
-                // Placeholder when Fehler button is hidden to maintain layout
-                Spacer(modifier = Modifier.width(120.dp))
+                WagonStatusColorType.YELLOW,
+                WagonStatusColorType.ORANGE -> {
+                    // Red background for YELLOW/ORANGE (errors need attention)
+                    CustomButton(
+                        fillMaxWidth = false,
+                        onClick = onAddErrorClick,
+                        color = Color(0xFFB71C1C),
+                        backgroundColor = Color(0xFFB71C1C) // Red background
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.wagon_add_error_content_description),
+                            modifier = Modifier.size(iconSize),
+                            tint = Color.White // White icon on red background
+                        )
+                        Spacer(modifier = Modifier.width(textSeparator))
+                        Text(
+                            stringResource(R.string.wagon_button_errors),
+                            style = labelTextStyle,
+                            color = Color.White // White text on red background
+                        )
+                    }
+                }
+                WagonStatusColorType.NONE -> {
+                    // Normal red border for NONE (no status yet)
+                    CustomButton(
+                        fillMaxWidth = false,
+                        onClick = onAddErrorClick,
+                        color = Color(0xFFB71C1C)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.wagon_add_error_content_description),
+                            modifier = Modifier.size(iconSize)
+                        )
+                        Spacer(modifier = Modifier.width(textSeparator))
+                        Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
+                    }
+                }
             }
 
-            // OK button - light green background when status is GREEN, long click to revert
+            // OK button - styling and enabled state based on status color
+            val (okEnabled, okBorderColor, okBackgroundColor) = when (wagon.statusColor) {
+                WagonStatusColorType.GREEN -> Triple(
+                    true,
+                    Color(0xFF4CAF50), // Green border
+                    Color(0xFFC8E6C9)  // Light green background (already marked OK)
+                )
+                WagonStatusColorType.YELLOW,
+                WagonStatusColorType.ORANGE -> Triple(
+                    false,
+                    Color.LightGray,   // Gray border (disabled)
+                    Color(0xFFF5F5F5)  // Light gray background (disabled)
+                )
+                WagonStatusColorType.NONE -> Triple(
+                    true,
+                    Color(0xFF4CAF50), // Green border
+                    Color.White        // White background (normal)
+                )
+            }
+            
             CustomButton(
                 fillMaxWidth = false,
                 onClick = onOkClick,
-                onLongClick = onOkLongClick,
-                color = Color(0xFF4CAF50),
-                backgroundColor = if (wagon.statusColor == WagonStatusColorType.GREEN) {
-                    Color(0xFFC8E6C9) // Light green background when already marked OK
-                } else {
-                    Color.White // Normal white background
-                }
+                onLongClick = if (okEnabled) onOkLongClick else null,
+                enabled = okEnabled,
+                color = okBorderColor,
+                backgroundColor = okBackgroundColor
             ) {
                 Icon(
                     imageVector = Icons.Default.CheckCircleOutline,
