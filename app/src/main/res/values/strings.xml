@@ -90,7 +90,7 @@
     <string name="wagon_error_header_code">Code</string>
     <string name="wagon_error_header_type">Type</string>
     <string name="wagon_error_header_description">Description</string>
-    <string name="wagon_error_header_comments">Comments</string>
+    <string name="wagon_error_header_comments">Observations</string>
     <string name="wagon_error_toast_long_press_to_delete">Long press to delete</string>
 
     <!-- Wagon Filters -->

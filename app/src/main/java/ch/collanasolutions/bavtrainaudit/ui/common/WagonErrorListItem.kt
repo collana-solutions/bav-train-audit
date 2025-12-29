@@ -82,7 +82,7 @@ fun WagonErrorListItem(
             )
         else
             Text(
-                text = entry.comments,
+                text = entry.errorCode.severity,
                 style = textStyle,
                 modifier = Modifier.weight(commentsOrEditWeight),
             )

@@ -36,6 +36,7 @@ import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagonoverview.composables.*
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusFilterType
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
@@ -90,7 +91,14 @@ fun WagonOverviewScreen(
     }
 
     fun onWagonOkClick(wagon: WagonDataState) {
-        // TODO: Validate and change state of the wagon
+        viewModel.selectWagon(wagon)
+        viewModel.changeWagonColorStatus(WagonStatusColorType.GREEN)
+    }
+
+    fun onWagonOkLongClick(wagon: WagonDataState) {
+        viewModel.selectWagon(wagon)
+        // Revert the status back to NONE (or original state)
+        viewModel.changeWagonColorStatus(WagonStatusColorType.NONE)
     }
 
     fun onUpdateHeaderTrainInfo(trainInfoUpdated: TrainInfoState) {
@@ -189,6 +197,7 @@ fun WagonOverviewScreen(
                     WagonItem(
                         wagon = wagon,
                         onOkClick = { onWagonOkClick(wagon) },
+                        onOkLongClick = { onWagonOkLongClick(wagon) },
                         onAddErrorClick = { onWagonAddErrorOrErrorClick(wagon) }
                     )
                 }

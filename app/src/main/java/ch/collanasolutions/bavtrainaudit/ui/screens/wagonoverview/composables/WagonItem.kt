@@ -52,6 +52,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 fun WagonItem(
     wagon: WagonDataState,
     onOkClick: () -> Unit,
+    onOkLongClick: () -> Unit,
     onAddErrorClick: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -95,6 +96,7 @@ fun WagonItem(
                                 when (wagon.statusColor) {
                                     WagonStatusColorType.GREEN -> Color(0xFF4CAF50)
                                     WagonStatusColorType.YELLOW -> Color(0xFFFFEB3B)
+                                    WagonStatusColorType.ORANGE -> Color(0xFFFF9800)
                                     WagonStatusColorType.NONE -> Color.Transparent
                                 }
                             )
@@ -345,22 +347,36 @@ fun WagonItem(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Fehler button
-            CustomButton(fillMaxWidth = false, onClick = onAddErrorClick) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.wagon_add_error_content_description),
-                    modifier = Modifier.size(iconSize)
-                )
-                Spacer(modifier = Modifier.width(textSeparator))
-                Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
+            // Fehler button - only visible when status is NOT GREEN
+            if (wagon.statusColor != WagonStatusColorType.GREEN) {
+                CustomButton(
+                    fillMaxWidth = false,
+                    onClick = onAddErrorClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.wagon_add_error_content_description),
+                        modifier = Modifier.size(iconSize)
+                    )
+                    Spacer(modifier = Modifier.width(textSeparator))
+                    Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
+                }
+            } else {
+                // Placeholder when Fehler button is hidden to maintain layout
+                Spacer(modifier = Modifier.width(120.dp))
             }
 
-            // OK button
+            // OK button - light green background when status is GREEN, long click to revert
             CustomButton(
                 fillMaxWidth = false,
                 onClick = onOkClick,
-                color = Color(0xFF4CAF50)
+                onLongClick = onOkLongClick,
+                color = Color(0xFF4CAF50),
+                backgroundColor = if (wagon.statusColor == WagonStatusColorType.GREEN) {
+                    Color(0xFFC8E6C9) // Light green background when already marked OK
+                } else {
+                    Color.White // Normal white background
+                }
             ) {
                 Icon(
                     imageVector = Icons.Default.CheckCircleOutline,

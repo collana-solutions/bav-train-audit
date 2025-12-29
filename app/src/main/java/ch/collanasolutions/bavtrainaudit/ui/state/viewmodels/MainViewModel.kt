@@ -158,6 +158,15 @@ class MainViewModel(
 
     // ---------- WAGON SELECTION & ERRORS ----------
 
+    fun changeWagonColorStatus(colorStatus: WagonStatusColorType) {
+        val current = _selectedWagon.value ?: return
+        val updatedWagon = current.copy(
+            statusColor = colorStatus,
+        )
+        updateSelectedWagonAndTrain(updatedWagon)
+
+    }
+
     fun selectWagon(wagon: WagonDataState?) {
         _selectedWagon.value = wagon
         viewModelScope.launch(Dispatchers.IO) {
@@ -188,7 +197,13 @@ class MainViewModel(
         val current = _selectedWagon.value ?: return
         val updatedErrors = current.errors + errorEntry
         val updatedWagon = current.copy(
-            errors = updatedErrors, numberOfRegisteredErrors = updatedErrors.size
+            errors = updatedErrors,
+            numberOfRegisteredErrors = updatedErrors.size,
+            statusColor = when(updatedErrors.size) {
+                0 -> WagonStatusColorType.NONE
+                1 -> WagonStatusColorType.YELLOW
+                else -> WagonStatusColorType.ORANGE
+            }
         )
         updateSelectedWagonAndTrain(updatedWagon)
     }
@@ -197,7 +212,13 @@ class MainViewModel(
         val current = _selectedWagon.value ?: return
         val updatedErrors = current.errors.filterNot { it == errorEntry }
         val updatedWagon = current.copy(
-            errors = updatedErrors, numberOfRegisteredErrors = updatedErrors.size
+            errors = updatedErrors,
+            numberOfRegisteredErrors = updatedErrors.size,
+            statusColor = when(updatedErrors.size) {
+                0 -> WagonStatusColorType.NONE
+                1 -> WagonStatusColorType.YELLOW
+                else -> WagonStatusColorType.ORANGE
+            }
         )
         updateSelectedWagonAndTrain(updatedWagon)
     }

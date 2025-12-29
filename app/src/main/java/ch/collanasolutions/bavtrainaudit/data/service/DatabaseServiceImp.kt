@@ -164,15 +164,22 @@ class DatabaseServiceImpl(
             // Get the inserted wagons with their IDs
             val insertedWagons = activeWagonDataRepository.getWagonsByTrainAuditId(trainAuditId).first()
             
-            // Save wagon errors
-            trainInfoState.wagons.forEachIndexed { index, wagonState ->
-                if (wagonState.errors.isNotEmpty() && index < insertedWagons.size) {
-                    val wagonId = insertedWagons[index].id
-                    val errorEntities = wagonState.errors.map { errorState ->
-                        errorState.toActiveWagonErrorEntity(wagonId)
-                    }
-                    errorEntities.forEach { errorEntity ->
-                        activeWagonErrorRepository.insertError(errorEntity)
+            // Create a map of wagonNr -> wagon entity for quick lookup
+            val wagonMap = insertedWagons.associateBy { it.wagonNr }
+            
+            // Save wagon errors - match by wagon number, not by index
+            trainInfoState.wagons.forEach { wagonState ->
+                if (wagonState.errors.isNotEmpty()) {
+                    // Find the corresponding inserted wagon by wagon number
+                    val insertedWagon = wagonMap[wagonState.wagonNr]
+                    if (insertedWagon != null) {
+                        val wagonId = insertedWagon.id
+                        val errorEntities = wagonState.errors.map { errorState ->
+                            errorState.toActiveWagonErrorEntity(wagonId)
+                        }
+                        errorEntities.forEach { errorEntity ->
+                            activeWagonErrorRepository.insertError(errorEntity)
+                        }
                     }
                 }
             }

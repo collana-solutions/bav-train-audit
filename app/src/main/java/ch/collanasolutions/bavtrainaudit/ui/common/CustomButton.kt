@@ -2,15 +2,28 @@ package ch.collanasolutions.bavtrainaudit.ui.common
 
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,13 +34,16 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 /**
  * Button white with colored borders and needed parameters.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CustomButton(
     enabled: Boolean = true,
     fillMaxWidth: Boolean = true,
     height: Dp = 56.dp,
     color: Color = Color(0xFFB71C1C),
+    backgroundColor: Color = Color.White,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val buttonModifier = if (fillMaxWidth) {
@@ -39,20 +55,49 @@ fun CustomButton(
             .height(height)
     }
 
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = buttonModifier,
-        border = BorderStroke(width = 2.dp, color = color),
-        shape = RoundedCornerShape(4.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.White,
-            contentColor = color,
-            disabledContainerColor = Color.White,
-            disabledContentColor = color.copy(alpha = 0.4f),
-        ),
-    ) {
-        content()
+    if (onLongClick != null && enabled) {
+        // Use styled Box with combinedClickable for long click support
+        val interactionSource = remember { MutableInteractionSource() }
+        Box(
+            modifier = buttonModifier
+                .background(backgroundColor, RoundedCornerShape(4.dp))
+                .border(BorderStroke(2.dp, color), RoundedCornerShape(4.dp))
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    enabled = true,
+                    interactionSource = interactionSource,
+                    indication = rememberRipple()
+                )
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            CompositionLocalProvider(LocalContentColor provides color) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    content()
+                }
+            }
+        }
+    } else {
+        // Normal button without long click
+        OutlinedButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = buttonModifier,
+            border = BorderStroke(width = 2.dp, color = color),
+            shape = RoundedCornerShape(4.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = backgroundColor,
+                contentColor = color,
+                disabledContainerColor = backgroundColor,
+                disabledContentColor = color.copy(alpha = 0.4f),
+            ),
+        ) {
+            content()
+        }
     }
 }
 
