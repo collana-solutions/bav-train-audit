@@ -360,19 +360,19 @@ fun WagonItem(
                         fillMaxWidth = false,
                         onClick = onAddErrorClick,
                         color = Color(0xFFB71C1C),
-                        backgroundColor = Color(0xFFB71C1C) // Red background
+                        backgroundColor = Color(0x43F44336) // Red background
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = stringResource(R.string.wagon_add_error_content_description),
                             modifier = Modifier.size(iconSize),
-                            tint = Color.White // White icon on red background
+                            tint = Color(0xFFB71C1C) // White icon on red background
                         )
                         Spacer(modifier = Modifier.width(textSeparator))
                         Text(
                             stringResource(R.string.wagon_button_errors),
                             style = labelTextStyle,
-                            color = Color.White // White text on red background
+                            color = Color(0xFFB71C1C) // White text on red background
                         )
                     }
                 }
