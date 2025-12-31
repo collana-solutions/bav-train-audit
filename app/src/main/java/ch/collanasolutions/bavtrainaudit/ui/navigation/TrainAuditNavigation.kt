@@ -120,7 +120,12 @@ fun TrainAuditNavigation(
                             canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                             navigateUp = { navController.navigateUp() },
                             logOutClicked = { navController.popBackStack() },
-                            errorDeleteAction = { trainNr, wagonNr -> Unit }
+                            errorDeleteAction = { trainNr, wagonNr -> 
+                                viewModel.deleteAllWagonErrors()
+                                navController.navigate(RoutesNav.WagonOverview.name) {
+                                    popUpTo(RoutesNav.WagonOverview.name) { inclusive = true }
+                                }
+                            }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                     }

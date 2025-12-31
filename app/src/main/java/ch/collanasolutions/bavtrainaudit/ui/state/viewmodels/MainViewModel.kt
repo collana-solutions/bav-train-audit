@@ -223,6 +223,19 @@ class MainViewModel(
         updateSelectedWagonAndTrain(updatedWagon)
     }
 
+    fun deleteAllWagonErrors() {
+        val current = _selectedWagon.value ?: return
+        
+        // Update wagon to remove all errors and set status to NONE
+        val updatedWagon = current.copy(
+            errors = emptyList(),
+            numberOfRegisteredErrors = 0,
+            statusColor = WagonStatusColorType.NONE
+        )
+        // updateSelectedWagonAndTrain will handle both state and database updates
+        updateSelectedWagonAndTrain(updatedWagon)
+    }
+
 
     //save train object to active train audit table
     fun saveActualTrain(trainInfoState: TrainInfoState) {
