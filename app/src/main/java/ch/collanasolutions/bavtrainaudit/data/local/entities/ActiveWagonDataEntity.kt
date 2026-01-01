@@ -48,6 +48,9 @@ data class ActiveWagonDataEntity(
     @ColumnInfo(name = "uno_gs")
     val unoGs: String,
     
+    @ColumnInfo(name = "vkm")
+    val vkm: String = "",
+    
     @ColumnInfo(name = "status_color")
     val statusColor: String // WagonStatusColorType.name (GREEN, YELLOW, NONE)
 )

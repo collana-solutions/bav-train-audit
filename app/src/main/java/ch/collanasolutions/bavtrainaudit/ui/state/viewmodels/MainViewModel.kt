@@ -197,6 +197,7 @@ class MainViewModel(
         val current = _selectedWagon.value ?: return
         val updatedErrors = current.errors + errorEntry
         val updatedWagon = current.copy(
+            vkm = errorEntry.carOwner,
             errors = updatedErrors,
             numberOfRegisteredErrors = updatedErrors.size,
             statusColor = when(updatedErrors.size) {

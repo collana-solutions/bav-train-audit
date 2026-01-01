@@ -69,6 +69,7 @@ fun ActiveWagonWithErrors.toWagonDataState(): WagonDataState {
         weightNet = wagon.weightNet,
         weightBrute = wagon.weightBrute,
         unoGs = wagon.unoGs,
+        vkm = wagon.vkm,
         numberOfRegisteredErrors = errors.size,
         errors = errors.map { it.toWagonErrorEntryState() },
         statusColor = WagonStatusColorType.valueOf(wagon.statusColor)
@@ -140,6 +141,7 @@ fun WagonDataState.toActiveWagonDataEntity(trainAuditId: Long, id: Long = 0): Ac
         weightNet = weightNet,
         weightBrute = weightBrute,
         unoGs = unoGs,
+        vkm = vkm,
         statusColor = statusColor.name
     )
 }

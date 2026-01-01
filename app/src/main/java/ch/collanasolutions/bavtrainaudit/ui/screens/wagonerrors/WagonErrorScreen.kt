@@ -41,7 +41,7 @@ fun WagonErrorScreen(
     val context = LocalContext.current
 
     // Clean Form fields
-    var carOwner by remember { mutableStateOf("") } // TODO where this come from?
+    var carOwner by remember { mutableStateOf(currentWagon!!.vkm) }
     var comments by remember { mutableStateOf("") }
     var selectedErrorCode by remember { mutableStateOf<WagonErrorCodeState?>(null) }
 

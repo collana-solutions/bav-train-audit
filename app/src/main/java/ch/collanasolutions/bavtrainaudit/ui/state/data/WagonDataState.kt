@@ -8,6 +8,7 @@ data class WagonDataState(
     val weightNet: String,
     val weightBrute: String,
     val unoGs: String, // todo: same as WagonErrorEntry wagonUn ?
+    val vkm: String = "",
     val numberOfRegisteredErrors: Int,
     val errors: List<WagonErrorEntryState>,
     val statusColor: WagonStatusColorType
