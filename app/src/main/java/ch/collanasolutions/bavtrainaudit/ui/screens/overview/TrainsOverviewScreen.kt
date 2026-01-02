@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,6 +52,7 @@ fun TrainsOverviewScreen(
     var searchQuery by remember { mutableStateOf("") }
     var sortState by remember { mutableStateOf<TrainSortState?>(null) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showEmailDialog by remember { mutableStateOf(false) }
     var showWagonErrorsDialog by remember { mutableStateOf(false) }
 
     // ViewModel state
@@ -111,8 +115,33 @@ fun TrainsOverviewScreen(
         showWagonErrorsDialog = true
     }
 
+    fun onTrainEmailSentClickDialog(train: TrainInfoState) {
+        viewModel.selectTrain(train)
+        showEmailDialog = true
+    }
+
+
     // ---------- UI ----------
 
+    //EMAIL DIALOG
+    BasicDialog(
+        visible = showEmailDialog,
+        icon = Icons.Default.Email,
+        onDismiss = { showEmailDialog = false },
+        title = stringResource(R.string.dialog_email_send_title),
+        text = selectedTrain?.let {
+            stringResource(R.string.dialog_email_send_message)
+        } ?: "Error: No train selected",
+        confirmText = stringResource(R.string.send),
+        cancelText = stringResource(R.string.cancel),
+        onConfirm = {
+            showEmailDialog = false
+            selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it) }
+        },
+    )
+
+
+    //DELETE DIALOG
     BasicDialog(
         visible = showDeleteDialog,
         onDismiss = { showDeleteDialog = false },
@@ -189,6 +218,7 @@ fun TrainsOverviewScreen(
                     train = train,
                     onOpen = { onTrainOpenClickNavigate(train) },
                     onDelete = { onTrainDeleteClickOpenDeleteDialog(train) },
+                    onEmail = { onTrainEmailSentClickDialog(train) },
                     onOpenErrors = { onTrainErrorBadgeClickOpenTabDialog(train) },
                     isEvenRow = index % 2 == 0
                 )

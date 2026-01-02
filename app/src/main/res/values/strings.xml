@@ -16,6 +16,7 @@
     <string name="start">Start</string>
     <string name="close">Close</string>
     <string name="next">Next</string>
+    <string name="send">Send</string>
 
     <!-- Errors -->
     <string name="error_generic">An error occurred. Please try again.</string>
@@ -58,6 +59,13 @@
     <string name="dialog_delete_train_message">
         Are you sure you want to delete the train with ID ***%1$s***? This action cannot be undone.
     </string>
+
+    <!-- Email send dialog -->
+    <string name="dialog_email_send_title">Send Email</string>
+    <string name="dialog_email_send_message">
+        This will send an email report with PDF and CSV file.
+    </string>
+
 
     <!-- Train Info Screen -->
     <string name="train_info_edit_content_description">Edit Train Info</string>

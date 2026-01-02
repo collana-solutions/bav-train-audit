@@ -133,6 +133,10 @@ class MainViewModel(
         }
     }
 
+    fun sendEmailandCreatePDFreport(train: TrainInfoState) {
+
+    }
+
     /**
      * Updates selectedTrain and keeps allTrains in sync.
      */

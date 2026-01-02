@@ -35,6 +35,7 @@ fun TrainTableItem(
     train: TrainInfoState,
     onOpen: () -> Unit,
     onDelete: () -> Unit,
+    onEmail: () -> Unit,
     onOpenErrors: () -> Unit,
     isEvenRow: Boolean = false
 ) {
@@ -135,14 +136,18 @@ fun TrainTableItem(
 
             // Email indicator
             Box(
-                modifier = Modifier.width(32.dp), contentAlignment = Alignment.Center
+                modifier = Modifier.width(52.dp), contentAlignment = Alignment.Center
             ) {
-                if (train.emailSent) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.material_symbols_light_mail_outline),
-                        contentDescription = stringResource(R.string.email_sent_content_description),
-                        modifier = Modifier.size(24.dp)
-                    )
+                if (train.status == TrainStatusType.COMPLETED) {
+                    IconButton(
+                        onClick = onEmail, modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.material_symbols_light_mail_outline),
+                            contentDescription = stringResource(R.string.email_sent_content_description),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             }
 
