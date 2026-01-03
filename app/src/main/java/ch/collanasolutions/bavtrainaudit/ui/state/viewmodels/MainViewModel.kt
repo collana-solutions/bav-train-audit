@@ -1,9 +1,13 @@
 package ch.collanasolutions.bavtrainaudit.ui.state.viewmodels
 
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainUiState
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
@@ -20,8 +24,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
+import java.io.File
 
 class MainViewModel(
+    private val context: Context,
     private val databaseService: DatabaseService,
 ) : ViewModel(), KoinComponent {
 
@@ -134,6 +140,23 @@ class MainViewModel(
     }
 
     fun sendEmailandCreatePDFreport(train: TrainInfoState) {
+        val outputPath = "${context.getExternalFilesDir(null)}/inspection_report.pdf"
+        val generator = BavInspectionPdfGenerator()
+        generator.createInspectionReport(outputPath)
+
+        //show a popup window with progress bar to indicate the process of PDF file creation
+        //and the CSV file creation
+        //send it as email
+        //after send set the status to SENT
+
+        // Open the PDF with an intent
+        val file = File(outputPath)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/pdf")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+        }
+        context.startActivity(intent)
 
     }
 

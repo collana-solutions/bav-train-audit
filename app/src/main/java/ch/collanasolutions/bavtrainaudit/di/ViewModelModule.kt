@@ -15,6 +15,6 @@ val viewModelModule = module {
     ) }
 
     // Main ViewModel
-    viewModel { MainViewModel(databaseService = get(), ) }
+    viewModel { MainViewModel(context = get(), databaseService = get()) }
 
 }

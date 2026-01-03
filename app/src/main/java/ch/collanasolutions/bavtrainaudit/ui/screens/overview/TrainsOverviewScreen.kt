@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Surface
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.ErrorTabDialog
+import ch.collanasolutions.bavtrainaudit.ui.common.dialog.ReportCreationDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.screens.overview.composables.*
@@ -54,6 +56,7 @@ fun TrainsOverviewScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEmailDialog by remember { mutableStateOf(false) }
     var showWagonErrorsDialog by remember { mutableStateOf(false) }
+    var showCreatingReportDialog by remember { mutableStateOf(false) }
 
     // ViewModel state
     val allTrains by viewModel.allTrains.collectAsState()
@@ -123,6 +126,26 @@ fun TrainsOverviewScreen(
 
     // ---------- UI ----------
 
+    //CREATING REPORT DIALOG
+    ReportCreationDialog(
+        visible = showCreatingReportDialog,
+        icon = Icons.Default.CreateNewFolder,
+        onDismiss = { showCreatingReportDialog = false },
+        title = stringResource(R.string.dialog_create_pdf_title),
+        text = selectedTrain?.let {
+            stringResource(R.string.dialog_create_pdf_message)
+        } ?: "Error: No train selected",
+        //confirmText = stringResource(R.string.send),
+        cancelText = stringResource(R.string.cancel),
+/*
+        onConfirm = {
+            showCreatingReportDialog = false
+            selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it) }
+        },
+*/
+    )
+
+
     //EMAIL DIALOG
     BasicDialog(
         visible = showEmailDialog,
@@ -136,6 +159,7 @@ fun TrainsOverviewScreen(
         cancelText = stringResource(R.string.cancel),
         onConfirm = {
             showEmailDialog = false
+            showCreatingReportDialog = true
             selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it) }
         },
     )
