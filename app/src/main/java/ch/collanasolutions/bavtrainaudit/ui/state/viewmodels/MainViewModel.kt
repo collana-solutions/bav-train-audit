@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
 import java.io.File
+import java.io.IOException
 
 class MainViewModel(
     private val context: Context,
@@ -75,7 +77,9 @@ class MainViewModel(
     private val _errorCodesOptions = MutableStateFlow<List<String>>(emptyList())
     val errorCodesOptions: StateFlow<List<String>> = _errorCodesOptions.asStateFlow()
 
-
+    // CSV Exporter
+    private val csvExporter = TrainAuditCsvExporter()
+    val csvExportState: StateFlow<TrainAuditCsvExporter.ExportState> = csvExporter.exportState
 
     // TODO _importFile1State
 
@@ -140,24 +144,43 @@ class MainViewModel(
     }
 
     fun sendEmailandCreatePDFreport(train: TrainInfoState) {
-        val outputPath = "${context.getExternalFilesDir(null)}/inspection_report.pdf"
-        val generator = BavInspectionPdfGenerator()
-        generator.createInspectionReport(outputPath)
-
-        //show a popup window with progress bar to indicate the process of PDF file creation
-        //and the CSV file creation
-        //send it as email
-        //after send set the status to SENT
-
-        // Open the PDF with an intent
-        val file = File(outputPath)
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/pdf")
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val outputDir = context.getExternalFilesDir(null) ?: throw IOException("External storage not available")
+                
+                // Generate PDF report
+                val pdfPath = "${outputDir.absolutePath}/inspection_report.pdf"
+                val generator = BavInspectionPdfGenerator()
+                generator.createInspectionReport(pdfPath)
+                Timber.d("PDF report created: $pdfPath")
+                
+                // Generate CSV export
+                val csvResult = csvExporter.exportTrainAudit(outputDir, train)
+                csvResult.onSuccess { csvPath ->
+                    Timber.d("CSV export created: $csvPath")
+                }.onFailure { error ->
+                    Timber.e(error, "CSV export failed")
+                }
+                
+                // TODO: Show progress dialog during export
+                // TODO: Send email with attachments
+                // TODO: Update train status to SENT
+                
+                // Open the PDF with an intent
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    val file = File(pdfPath)
+                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/pdf")
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    }
+                    context.startActivity(intent)
+                }
+                
+            } catch (e: Exception) {
+                Timber.e(e, "Error in sendEmailandCreatePDFreport")
+            }
         }
-        context.startActivity(intent)
-
     }
 
     /**

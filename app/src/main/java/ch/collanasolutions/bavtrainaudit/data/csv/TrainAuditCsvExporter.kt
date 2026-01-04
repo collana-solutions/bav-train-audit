@@ -1,0 +1,293 @@
+package ch.collanasolutions.bavtrainaudit.data.csv
+
+import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
+import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import timber.log.Timber
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStreamWriter
+import java.nio.charset.StandardCharsets
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * CSV Exporter for Train Audit data
+ * Exports train audit data to CSV format matching BAV Excel template
+ * Format: One row per wagon with all train and error information
+ */
+class TrainAuditCsvExporter {
+
+    /**
+     * Export state to track progress and status
+     */
+    sealed class ExportState {
+        object Idle : ExportState()
+        object InProgress : ExportState()
+        data class Success(val filePath: String) : ExportState()
+        data class Error(val message: String, val exception: Throwable? = null) : ExportState()
+    }
+
+    private val _exportState = MutableStateFlow<ExportState>(ExportState.Idle)
+    val exportState: StateFlow<ExportState> = _exportState.asStateFlow()
+
+    /**
+     * Generate CSV filename based on train data
+     * Format: BAV-Betriebskontrolle_Güterzüge_ID-{trainNumber}_{trainId}.csv
+     */
+    private fun generateFileName(train: TrainInfoState): String {
+        val trainNumber = train.trainNumber ?: "UNKNOWN"
+        val trainId = train.trainId.replace("_", "-")
+        return "BAV-Betriebskontrolle_Gueterzuege_ID-${trainNumber}_${trainId}.csv"
+    }
+
+    /**
+     * Export train audit data to CSV file
+     * 
+     * @param outputDir Directory where CSV file will be saved
+     * @param train Train info state containing all audit data
+     * @return Result with file path or error
+     */
+    suspend fun exportTrainAudit(outputDir: File, train: TrainInfoState): Result<String> {
+        _exportState.value = ExportState.InProgress
+
+        return try {
+            // Ensure output directory exists
+            if (!outputDir.exists()) {
+                outputDir.mkdirs()
+            }
+
+            val fileName = generateFileName(train)
+            val outputFile = File(outputDir, fileName)
+
+            Timber.d("Starting CSV export to: ${outputFile.absolutePath}")
+
+            // Use FileOutputStream with UTF-8 BOM for Excel compatibility
+            FileOutputStream(outputFile).use { fos ->
+                // Write UTF-8 BOM (0xEF, 0xBB, 0xBF) for Excel
+                fos.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
+                
+                OutputStreamWriter(fos, StandardCharsets.UTF_8).use { writer ->
+                    // Write header row
+                    writeHeader(writer)
+                    
+                    // Write data rows - one row per wagon (or one row if no wagons)
+                    if (train.wagons.isEmpty()) {
+                        // If no wagons, write one row with train info only
+                        writeDataRow(writer, train, null, null)
+                    } else {
+                        train.wagons.forEach { wagon ->
+                            if (wagon.errors.isEmpty()) {
+                                // Wagon with no errors - write one row
+                                writeDataRow(writer, train, wagon, null)
+                            } else {
+                                // Wagon with errors - write one row per error
+                                wagon.errors.forEach { error ->
+                                    writeDataRow(writer, train, wagon, error)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            val filePath = outputFile.absolutePath
+            _exportState.value = ExportState.Success(filePath)
+            Timber.i("CSV export successful: $filePath")
+            Result.success(filePath)
+
+        } catch (e: IOException) {
+            val errorMsg = "Failed to write CSV file: ${e.message}"
+            _exportState.value = ExportState.Error(errorMsg, e)
+            Timber.e(e, errorMsg)
+            Result.failure(e)
+        } catch (e: Exception) {
+            val errorMsg = "Unexpected error during CSV export: ${e.message}"
+            _exportState.value = ExportState.Error(errorMsg, e)
+            Timber.e(e, errorMsg)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Write CSV header row
+     * Column order matches BAV Excel template
+     */
+    private fun writeHeader(writer: OutputStreamWriter) {
+        val headers = listOf(
+            "ID",                    // 1
+            "Zugnummer",            // 2
+            "Kontrolldatum",        // 3
+            "BeginnKontrolle",      // 4
+            "EndeKontrolle",        // 5
+            "Kontrollbahnhof ID",   // 6
+            "Kontrollbahnhof",      // 7
+            "RID",                  // 8
+            "EVU ID",               // 9
+            "EVU",                  // 10
+            "DebiCode",             // 11
+            "Startbahnhof ID",      // 12
+            "Startbahnhof",         // 13
+            "Endbahnhof ID",        // 14
+            "Endbahnhof",           // 15
+            "GrenzeEin ID",         // 16
+            "GrenzeEin",            // 17
+            "Auditor",              // 18
+            "Auditor",              // 19 (duplicate in template)
+            "Massnahme ID",         // 20
+            "Massnahme",            // 21
+            "Bemerkung",            // 22
+            "Sprache",              // 23
+            "Wagnenummer",          // 24
+            "Fehler",               // 25
+            "Fehlercode",           // 26
+            "Wagenhalter",          // 27
+            "UNO G/S",              // 28
+            "Bemerkung"             // 29 (wagon error comments)
+        )
+        
+        writer.write(headers.joinToString(";"))
+        writer.write("\n")
+    }
+
+    /**
+     * Write a data row to CSV
+     * Each row contains train info + wagon info + error info (if applicable)
+     */
+    private fun writeDataRow(
+        writer: OutputStreamWriter,
+        train: TrainInfoState,
+        wagon: WagonDataState?,
+        error: ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState?
+    ) {
+        val row = buildList {
+            // 1. ID
+            add(train.trainId)
+            
+            // 2. Zugnummer
+            add(train.trainNumber?.toString() ?: "")
+            
+            // 3. Kontrolldatum (format: dd.MM.yyyy or existing format)
+            add(train.trainDate)
+            
+            // 4. BeginnKontrolle (format: HH:mm)
+            add(formatTime(train.startTime))
+            
+            // 5. EndeKontrolle (format: HH:mm)
+            add(formatTime(train.endTime))
+            
+            // 6. Kontrollbahnhof ID (not available, leave empty or use placeholder)
+            add("")
+            
+            // 7. Kontrollbahnhof
+            add(train.trainControlStation ?: "")
+            
+            // 8. RID
+            add(train.wagonRid?.toString() ?: "")
+            
+            // 9. EVU ID (not available, leave empty)
+            add("")
+            
+            // 10. EVU
+            add(train.trainIdEvu ?: "")
+            
+            // 11. DebiCode
+            add(train.trainDebiCode?.toString() ?: "")
+            
+            // 12. Startbahnhof ID (not available)
+            add("")
+            
+            // 13. Startbahnhof
+            add(train.trainStartStation ?: "")
+            
+            // 14. Endbahnhof ID (not available)
+            add("")
+            
+            // 15. Endbahnhof
+            add(train.trainEndStation ?: "")
+            
+            // 16. GrenzeEin ID (not available)
+            add("")
+            
+            // 17. GrenzeEin
+            add(train.trainBorderOne ?: "")
+            
+            // 18. Auditor (first column)
+            add(train.trainIdAuditor ?: "")
+            
+            // 19. Auditor (second column - duplicate)
+            add(train.trainIdAuditor ?: "")
+            
+            // 20. Massnahme ID (not available)
+            add("")
+            
+            // 21. Massnahme
+            add(train.measure ?: "")
+            
+            // 22. Bemerkung (train comments)
+            add(train.comments)
+            
+            // 23. Sprache
+            add(train.trainLanguage ?: "")
+            
+            // 24. Wagnenummer
+            add(wagon?.wagonNr ?: "")
+            
+            // 25. Fehler (error description or empty)
+            add(error?.errorCode?.description ?: "")
+            
+            // 26. Fehlercode
+            add(error?.errorCode?.code ?: "")
+            
+            // 27. Wagenhalter (VKM)
+            add(error?.carOwner ?: wagon?.vkm ?: "")
+            
+            // 28. UNO G/S
+            add(error?.wagonUn ?: wagon?.unoGs ?: "")
+            
+            // 29. Bemerkung (error comments)
+            add(error?.comments ?: "")
+        }
+        
+        // Escape and write row
+        writer.write(row.joinToString(";") { escapeCsvValue(it) })
+        writer.write("\n")
+    }
+
+    /**
+     * Format LocalTime to HH:mm string
+     */
+    private fun formatTime(time: LocalTime?): String {
+        return time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: ""
+    }
+
+    /**
+     * Escape CSV values to handle special characters
+     * Handles semicolons, quotes, and newlines
+     */
+    private fun escapeCsvValue(value: String): String {
+        if (value.isEmpty()) return value
+
+        val needsEscaping = value.contains(';') || 
+                           value.contains('"') || 
+                           value.contains('\n') || 
+                           value.contains('\r')
+
+        return if (needsEscaping) {
+            // Escape quotes by doubling them and wrap in quotes
+            "\"${value.replace("\"", "\"\"")}\""
+        } else {
+            value
+        }
+    }
+
+    /**
+     * Reset the export state
+     */
+    fun resetState() {
+        _exportState.value = ExportState.Idle
+    }
+}
