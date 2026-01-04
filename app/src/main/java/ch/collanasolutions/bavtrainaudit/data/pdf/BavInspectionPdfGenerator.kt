@@ -2,6 +2,10 @@ package ch.collanasolutions.bavtrainaudit.data.pdf
 
 import com.itextpdf.kernel.colors.ColorConstants
 import com.itextpdf.kernel.colors.DeviceRgb
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import timber.log.Timber
 import com.itextpdf.kernel.font.PdfFont
 import com.itextpdf.kernel.font.PdfFontFactory
 import com.itextpdf.kernel.geom.PageSize
@@ -18,7 +22,23 @@ import java.io.File
 
 class BavInspectionPdfGenerator {
 
+    /**
+     * PDF generation state
+     */
+    sealed class PdfGenerationState {
+        object Idle : PdfGenerationState()
+        object InProgress : PdfGenerationState()
+        data class Success(val filePath: String) : PdfGenerationState()
+        data class Error(val message: String, val exception: Throwable? = null) : PdfGenerationState()
+    }
+
+    private val _pdfState = MutableStateFlow<PdfGenerationState>(PdfGenerationState.Idle)
+    val pdfState: StateFlow<PdfGenerationState> = _pdfState.asStateFlow()
+
     fun createInspectionReport(outputPath: String) {
+        _pdfState.value = PdfGenerationState.InProgress
+        
+        try {
         val writer = PdfWriter(outputPath)
         val pdfDoc = PdfDocument(writer)
         val document = Document(pdfDoc, PageSize.A4)
@@ -39,6 +59,22 @@ class BavInspectionPdfGenerator {
         addFooterInfo(document)
 
         document.close()
+        
+            _pdfState.value = PdfGenerationState.Success(outputPath)
+            Timber.i("PDF generation successful: $outputPath")
+        } catch (e: Exception) {
+            val errorMsg = "Failed to generate PDF: ${e.message}"
+            _pdfState.value = PdfGenerationState.Error(errorMsg, e)
+            Timber.e(e, errorMsg)
+            throw e
+        }
+    }
+    
+    /**
+     * Reset the PDF generation state
+     */
+    fun resetState() {
+        _pdfState.value = PdfGenerationState.Idle
     }
 
     private fun addHeader(document: Document) {

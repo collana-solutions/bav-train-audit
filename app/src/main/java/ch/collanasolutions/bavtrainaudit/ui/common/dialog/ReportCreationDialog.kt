@@ -13,11 +13,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
+import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,10 +70,10 @@ fun ReportCreationDialog(
     onDismiss: () -> Unit,
     title: String,
     text: String,
+    pdfState: BavInspectionPdfGenerator.PdfGenerationState,
+    csvState: TrainAuditCsvExporter.ExportState,
     icon: ImageVector = Icons.Default.Delete,
-    //confirmText: String = "Confirm",
     cancelText: String = "Cancel",
-    //onConfirm: () -> Unit,
     onCancel: () -> Unit = onDismiss,
 ) {
     if (!visible) return
@@ -117,6 +122,28 @@ fun ReportCreationDialog(
                         text = buildHighlightedText(text),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.Black
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                // PDF Generation Status
+                Row {
+                    Spacer(modifier = Modifier.width(40.dp))
+                    GenerationStatusRow(
+                        label = "PDF Report:",
+                        state = pdfState
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // CSV Export Status
+                Row {
+                    Spacer(modifier = Modifier.width(40.dp))
+                    GenerationStatusRow(
+                        label = "CSV Export:",
+                        state = csvState
                     )
                 }
 
@@ -202,7 +229,103 @@ private fun buildHighlightedText(text: String): AnnotatedString {
 }
 
 /**
- * Preview of [BasicDialog] showing how inline bold highlighting works
+ * Composable to show generation status for PDF or CSV with icon
+ */
+@Composable
+private fun GenerationStatusRow(
+    label: String,
+    state: Any // Can be either PdfGenerationState or ExportState
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black,
+            modifier = Modifier.width(100.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        
+        when (state) {
+            is BavInspectionPdfGenerator.PdfGenerationState -> {
+                when (state) {
+                    is BavInspectionPdfGenerator.PdfGenerationState.Idle -> {
+                        Text("Waiting...", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    }
+                    is BavInspectionPdfGenerator.PdfGenerationState.InProgress -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Generating...", style = MaterialTheme.typography.bodySmall)
+                    }
+                    is BavInspectionPdfGenerator.PdfGenerationState.Success -> {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = "Success",
+                            tint = Color(0xFF4CAF50),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Completed", style = MaterialTheme.typography.bodySmall, color = Color(0xFF4CAF50))
+                    }
+                    is BavInspectionPdfGenerator.PdfGenerationState.Error -> {
+                        Icon(
+                            imageVector = Icons.Default.Error,
+                            contentDescription = "Error",
+                            tint = Color(0xFFB71C1C),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Failed", style = MaterialTheme.typography.bodySmall, color = Color(0xFFB71C1C))
+                    }
+                }
+            }
+            is TrainAuditCsvExporter.ExportState -> {
+                when (state) {
+                    is TrainAuditCsvExporter.ExportState.Idle -> {
+                        Text("Waiting...", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    }
+                    is TrainAuditCsvExporter.ExportState.InProgress -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Exporting...", style = MaterialTheme.typography.bodySmall)
+                    }
+                    is TrainAuditCsvExporter.ExportState.Success -> {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = "Success",
+                            tint = Color(0xFF4CAF50),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Completed", style = MaterialTheme.typography.bodySmall, color = Color(0xFF4CAF50))
+                    }
+                    is TrainAuditCsvExporter.ExportState.Error -> {
+                        Icon(
+                            imageVector = Icons.Default.Error,
+                            contentDescription = "Error",
+                            tint = Color(0xFFB71C1C),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Failed", style = MaterialTheme.typography.bodySmall, color = Color(0xFFB71C1C))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Preview of [ReportCreationDialog] showing how inline bold highlighting works
  * when passing values wrapped with `***`.
  */
 @Preview(
@@ -214,14 +337,14 @@ fun ReportCreationDialogPreview() {
         Box(
             modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
         ) {
-            BasicDialog(
+            ReportCreationDialog(
                 visible = true,
                 onDismiss = {},
-                title = "Delete item",
-                text = "Are you sure you want to delete the train with ID ***234234***? This action cannot be undone.",
-                confirmText = "Delete",
-                cancelText = "Cancel",
-                onConfirm = {},
+                title = "Creating Report",
+                text = "Generating PDF and CSV files for train ***43099***...",
+                pdfState = BavInspectionPdfGenerator.PdfGenerationState.InProgress,
+                csvState = TrainAuditCsvExporter.ExportState.Success("/path/to/file.csv"),
+                cancelText = "Close",
             )
         }
     }

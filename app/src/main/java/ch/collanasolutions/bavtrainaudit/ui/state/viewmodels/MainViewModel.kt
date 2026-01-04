@@ -80,6 +80,10 @@ class MainViewModel(
     // CSV Exporter
     private val csvExporter = TrainAuditCsvExporter()
     val csvExportState: StateFlow<TrainAuditCsvExporter.ExportState> = csvExporter.exportState
+    
+    // PDF Generator
+    private val pdfGenerator = BavInspectionPdfGenerator()
+    val pdfGenerationState: StateFlow<BavInspectionPdfGenerator.PdfGenerationState> = pdfGenerator.pdfState
 
     // TODO _importFile1State
 
@@ -150,8 +154,7 @@ class MainViewModel(
                 
                 // Generate PDF report
                 val pdfPath = "${outputDir.absolutePath}/inspection_report.pdf"
-                val generator = BavInspectionPdfGenerator()
-                generator.createInspectionReport(pdfPath)
+                pdfGenerator.createInspectionReport(pdfPath)
                 Timber.d("PDF report created: $pdfPath")
                 
                 // Generate CSV export

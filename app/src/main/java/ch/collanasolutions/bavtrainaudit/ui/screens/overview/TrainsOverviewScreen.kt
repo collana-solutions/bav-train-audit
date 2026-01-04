@@ -61,6 +61,8 @@ fun TrainsOverviewScreen(
     // ViewModel state
     val allTrains by viewModel.allTrains.collectAsState()
     val selectedTrain by viewModel.selectedTrain.collectAsState()
+    val pdfState by viewModel.pdfGenerationState.collectAsState()
+    val csvState by viewModel.csvExportState.collectAsState()
 
     // Filtered and sorted trains (no remember: always derived from latest state)
     val filteredTrains: List<TrainInfoState> = run {
@@ -135,14 +137,9 @@ fun TrainsOverviewScreen(
         text = selectedTrain?.let {
             stringResource(R.string.dialog_create_pdf_message)
         } ?: "Error: No train selected",
-        //confirmText = stringResource(R.string.send),
+        pdfState = pdfState,
+        csvState = csvState,
         cancelText = stringResource(R.string.cancel),
-/*
-        onConfirm = {
-            showCreatingReportDialog = false
-            selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it) }
-        },
-*/
     )
 
 
