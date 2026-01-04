@@ -6,6 +6,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
+import ch.collanasolutions.bavtrainaudit.data.email.EmailHelper
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
@@ -84,6 +85,9 @@ class MainViewModel(
     // PDF Generator
     private val pdfGenerator = BavInspectionPdfGenerator()
     val pdfGenerationState: StateFlow<BavInspectionPdfGenerator.PdfGenerationState> = pdfGenerator.pdfState
+    
+    // Email Helper
+    private val emailHelper = EmailHelper()
 
     // TODO _importFile1State
 
@@ -159,25 +163,92 @@ class MainViewModel(
                 
                 // Generate CSV export
                 val csvResult = csvExporter.exportTrainAudit(outputDir, train)
-                csvResult.onSuccess { csvPath ->
-                    Timber.d("CSV export created: $csvPath")
+                var csvPath: String? = null
+                csvResult.onSuccess { path ->
+                    csvPath = path
+                    Timber.d("CSV export created: $path")
                 }.onFailure { error ->
                     Timber.e(error, "CSV export failed")
                 }
-                
-                // TODO: Show progress dialog during export
-                // TODO: Send email with attachments
-                // TODO: Update train status to SENT
-                
-                // Open the PDF with an intent
+
+                // Send email with attachments
                 kotlinx.coroutines.withContext(Dispatchers.Main) {
-                    val file = File(pdfPath)
-                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(uri, "application/pdf")
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    try {
+                        val attachments = mutableListOf<File>()
+                        
+                        // Add PDF attachment
+                        val pdfFile = File(pdfPath)
+                        if (pdfFile.exists()) {
+                            attachments.add(pdfFile)
+                        }
+                        
+                        // Add CSV attachment if it was successfully created
+                        csvPath?.let { path ->
+                            val csvFile = File(path)
+                            if (csvFile.exists()) {
+                                attachments.add(csvFile)
+                            }
+                        }
+                        
+                        // Email body text (German)
+                        val emailBody = """Sehr geehrte Damen und Herren
+
+Als Beilage erhalten Sie das Prüfprotokoll zum kontrollierten Güterzug Ihrer Unternehmung. Alle nötigen Informationen sind im Prüfprotokoll enthalten.
+
+Bitte bestätigen Sie uns umgehend den Erhalt des Protokolls unter Angabe der Zugnummer per E-Mail.
+
+Für allfällige Fragen finden Sie die Telefonnummer des Teamleiters BAV im Protokoll.
+
+Mit freundlichen Grüssen
+BUNDESAMT FÜR VERKEHR
+Sektion Sicherheitsüberwachung"""
+                        
+                        // Get recipient email from train data, fallback to empty if not set
+                        val recipients = if (train.emailTo.isNotBlank()) {
+                            arrayOf(train.emailTo)
+                        } else {
+                            arrayOf("") // User will need to fill in email app
+                        }
+                        
+                        val subject = "Prüfprotokoll Betriebskontrolle Güterzüge - Zug ${train.trainNumber ?: train.trainId}"
+                        
+                        // Send email with attachments
+                        if (attachments.isNotEmpty()) {
+                            emailHelper.sendEmailWithMultipleAttachments(
+                                context = context,
+                                recipients = recipients,
+                                subject = subject,
+                                body = emailBody,
+                                attachmentFiles = attachments
+                            )
+                            Timber.d("Email intent launched with ${attachments.size} attachments")
+                        } else {
+                            Timber.w("No attachments available for email")
+                        }
+                        
+                        // TODO: Update train status to SENT after email is sent
+                        // Note: We can't know if email was actually sent, only if intent was launched
+                        val updatedTrain = train.copy(
+                            status = TrainStatusType.SENT,
+                        )
+                        updateSelectedTrain(updatedTrain)
+
+
+                    } catch (e: Exception) {
+                        Timber.e(e, "Error sending email")
                     }
-                    context.startActivity(intent)
+
+
+                    // Open the PDF with an intent
+                    kotlinx.coroutines.withContext(Dispatchers.Main) {
+                        val file = File(pdfPath)
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+                        val intent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/pdf")
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        }
+                        context.startActivity(intent)
+                    }
                 }
                 
             } catch (e: Exception) {
