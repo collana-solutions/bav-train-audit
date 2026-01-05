@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import timber.log.Timber
 import java.io.File
 
 class DatabaseServiceImpl(
@@ -143,6 +144,8 @@ class DatabaseServiceImpl(
     // ACTUAL TRAIN AUDIT
 
     override suspend fun saveActualTrain(trainInfoState: TrainInfoState) {
+        Timber.d("saveActualTrain: Starting save for train ${trainInfoState.trainId} with ${trainInfoState.wagons.size} wagons")
+        
         // Save the train audit entity
         val trainEntity = trainInfoState.toActiveTrainAuditEntity()
         activeTrainAuditRepository.upsertAudit(trainEntity)
@@ -151,39 +154,74 @@ class DatabaseServiceImpl(
         val savedAudit = activeTrainAuditRepository.getAuditByTrainId(trainInfoState.trainId)
         val trainAuditId = savedAudit?.id ?: return
         
-        // Delete existing wagons for this train (cascade deletes errors too)
-        activeWagonDataRepository.deleteWagonsByTrainAuditId(trainAuditId)
+        Timber.d("saveActualTrain: Train audit ID = $trainAuditId")
         
-        // Save wagons if any exist
-        if (trainInfoState.wagons.isNotEmpty()) {
-            val wagonEntities = trainInfoState.wagons.map { wagonState ->
-                wagonState.toActiveWagonDataEntity(trainAuditId)
+        // Get existing wagons to preserve their IDs
+        val existingWagons = activeWagonDataRepository.getWagonsByTrainAuditId(trainAuditId).first()
+        val existingWagonsMap = existingWagons.associateBy { it.wagonNr }
+        
+        Timber.d("saveActualTrain: Found ${existingWagons.size} existing wagons")
+        
+        // Track which wagon numbers are in the new state
+        val newWagonNumbers = trainInfoState.wagons.map { it.wagonNr }.toSet()
+        
+        // Delete wagons that are no longer in the train (cascade deletes their errors)
+        existingWagons.forEach { existingWagon ->
+            if (existingWagon.wagonNr !in newWagonNumbers) {
+                activeWagonDataRepository.deleteWagon(existingWagon)
             }
-            activeWagonDataRepository.insertWagons(wagonEntities)
+        }
+        
+        // Process wagons: update existing ones or insert new ones
+        if (trainInfoState.wagons.isNotEmpty()) {
+            val wagonIdMap = mutableMapOf<String, Long>() // wagonNr -> wagonId
+            var updateCount = 0
+            var insertCount = 0
             
-            // Get the inserted wagons with their IDs
-            val insertedWagons = activeWagonDataRepository.getWagonsByTrainAuditId(trainAuditId).first()
+            trainInfoState.wagons.forEach { wagonState ->
+                val existingWagon = existingWagonsMap[wagonState.wagonNr]
+                
+                if (existingWagon != null) {
+                    // Update existing wagon (preserves ID and cascade-protected errors)
+                    val updatedWagon = wagonState.toActiveWagonDataEntity(trainAuditId, id = existingWagon.id)
+                    activeWagonDataRepository.updateWagon(updatedWagon)
+                    wagonIdMap[wagonState.wagonNr] = existingWagon.id
+                    updateCount++
+                    
+                    // Delete old errors for this wagon before inserting new ones
+                    activeWagonErrorRepository.deleteErrorsByWagonId(existingWagon.id)
+                } else {
+                    // Insert new wagon
+                    val newWagon = wagonState.toActiveWagonDataEntity(trainAuditId)
+                    val insertedId = activeWagonDataRepository.insertWagon(newWagon)
+                    wagonIdMap[wagonState.wagonNr] = insertedId
+                    insertCount++
+                }
+            }
             
-            // Create a map of wagonNr -> wagon entity for quick lookup
-            val wagonMap = insertedWagons.associateBy { it.wagonNr }
+            Timber.d("saveActualTrain: Updated $updateCount wagons, inserted $insertCount new wagons")
             
-            // Save wagon errors - match by wagon number, not by index
+            // Now save all errors with the correct wagon IDs
+            var totalErrors = 0
             trainInfoState.wagons.forEach { wagonState ->
                 if (wagonState.errors.isNotEmpty()) {
-                    // Find the corresponding inserted wagon by wagon number
-                    val insertedWagon = wagonMap[wagonState.wagonNr]
-                    if (insertedWagon != null) {
-                        val wagonId = insertedWagon.id
+                    val wagonId = wagonIdMap[wagonState.wagonNr]
+                    if (wagonId != null) {
                         val errorEntities = wagonState.errors.map { errorState ->
                             errorState.toActiveWagonErrorEntity(wagonId)
                         }
                         errorEntities.forEach { errorEntity ->
                             activeWagonErrorRepository.insertError(errorEntity)
                         }
+                        totalErrors += errorEntities.size
                     }
                 }
             }
+            
+            Timber.d("saveActualTrain: Inserted $totalErrors errors for all wagons")
         }
+        
+        Timber.d("saveActualTrain: Completed successfully for train ${trainInfoState.trainId}")
     }
     
     override suspend fun getActiveTrainAuditByTrainId(trainId: String): TrainInfoState? {

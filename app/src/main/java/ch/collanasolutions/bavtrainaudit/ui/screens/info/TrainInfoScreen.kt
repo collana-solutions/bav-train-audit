@@ -213,8 +213,7 @@ fun TrainInfoScreen(
 
         if (errorCode == null) {
             val updatedFormState = formState!!.copy(status = TrainStatusType.IN_PROGRESS)
-            onUpdateForm(updatedFormState)
-            viewModel.saveActualTrain(updatedFormState)
+            onUpdateForm(updatedFormState) // This already calls updateSelectedTrain() which saves to DB
 
             onNavigate(RoutesNav.WagonOverview.name)
         }
@@ -236,8 +235,7 @@ fun TrainInfoScreen(
 
         if (errorCode == null) {
             val updatedFormState = formStateWithEndTime.copy(status = TrainStatusType.COMPLETED)
-            onUpdateForm(updatedFormState)
-            viewModel.saveActualTrain(updatedFormState)
+            onUpdateForm(updatedFormState) // This already calls updateSelectedTrain() which saves to DB
 
             onNavigate(RoutesNav.TrainsOverview.name)
         }
