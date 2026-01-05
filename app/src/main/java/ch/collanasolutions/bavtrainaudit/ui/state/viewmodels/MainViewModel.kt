@@ -157,7 +157,7 @@ class MainViewModel(
                 val outputDir = context.getExternalFilesDir(null) ?: throw IOException("External storage not available")
                 
                 // Generate PDF report
-                val pdfPath = "${outputDir.absolutePath}/inspection_report.pdf"
+                val pdfPath = "${outputDir.absolutePath}/BAV-inspection_report_ID-${train.trainId}.pdf"
                 pdfGenerator.createInspectionReport(pdfPath)
                 Timber.d("PDF report created: $pdfPath")
                 
@@ -170,6 +170,10 @@ class MainViewModel(
                 }.onFailure { error ->
                     Timber.e(error, "CSV export failed")
                 }
+
+                //close the dialog
+
+
 
                 // Send email with attachments
                 kotlinx.coroutines.withContext(Dispatchers.Main) {
@@ -228,10 +232,12 @@ Sektion Sicherheitsüberwachung"""
                         
                         // TODO: Update train status to SENT after email is sent
                         // Note: We can't know if email was actually sent, only if intent was launched
+/*
                         val updatedTrain = train.copy(
                             status = TrainStatusType.SENT,
                         )
                         updateSelectedTrain(updatedTrain)
+*/
 
 
                     } catch (e: Exception) {
@@ -240,6 +246,7 @@ Sektion Sicherheitsüberwachung"""
 
 
                     // Open the PDF with an intent
+                    /*
                     kotlinx.coroutines.withContext(Dispatchers.Main) {
                         val file = File(pdfPath)
                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
@@ -248,7 +255,7 @@ Sektion Sicherheitsüberwachung"""
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
                         }
                         context.startActivity(intent)
-                    }
+                    }*/
                 }
                 
             } catch (e: Exception) {

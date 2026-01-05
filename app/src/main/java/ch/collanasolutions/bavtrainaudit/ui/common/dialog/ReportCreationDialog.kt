@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
 import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -77,6 +79,16 @@ fun ReportCreationDialog(
     onCancel: () -> Unit = onDismiss,
 ) {
     if (!visible) return
+
+    // Auto-close dialog after both PDF and CSV are successfully generated
+    LaunchedEffect(pdfState, csvState) {
+        if (pdfState is BavInspectionPdfGenerator.PdfGenerationState.Success &&
+            csvState is TrainAuditCsvExporter.ExportState.Success) {
+            // Wait 2 seconds to let user see the success state
+            delay(2000)
+            onDismiss()
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(

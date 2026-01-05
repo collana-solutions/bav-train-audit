@@ -252,8 +252,8 @@ class TrainAuditCsvExporter {
             add(error?.comments ?: "")
         }
         
-        // Escape and write row
-        writer.write(row.joinToString(";") { escapeCsvValue(it) })
+        // Escape and write row and separator
+        writer.write(row.joinToString(",") { escapeCsvValue(it) })
         writer.write("\n")
     }
 
