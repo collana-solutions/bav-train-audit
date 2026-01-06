@@ -89,16 +89,7 @@ fun TrainInfoScreen(
     //MEASURES
     val measuresOptions by viewModel.measuresOptions.collectAsState()
 
-    // Load station options when screen is first composed
-    // maybe could be called in MainViewModel in init
-    LaunchedEffect(Unit) {
-        viewModel.loadStationOptions()
-        viewModel.loadEvuIdOptions()
-        viewModel.loadBorderStationOptions()
-        viewModel.loadAuditorOptions()
-        viewModel.loadMeasuresOptions()
-        viewModel.loadErrorCodesOptions()
-    }
+    // Note: Form options are preloaded in MainViewModel.init, no need to load here
     
     // Capture initial state when screen opens and detect changes
     LaunchedEffect(formState) {

@@ -90,6 +90,19 @@ class MainViewModel(
     private val emailHelper = EmailHelper()
 
     // TODO _importFile1State
+    
+    init {
+        // Preload all form options at ViewModel initialization
+        // This prevents slow loading when TrainInfoScreen opens
+        viewModelScope.launch(Dispatchers.IO) {
+            loadStationOptions()
+            loadEvuIdOptions()
+            loadBorderStationOptions()
+            loadAuditorOptions()
+            loadMeasuresOptions()
+            loadErrorCodesOptions()
+        }
+    }
 
     // ---------- TRAIN SELECTION & UPDATE ----------
 
@@ -102,7 +115,7 @@ class MainViewModel(
         // Set the train immediately so UI can render
         _selectedTrain.value = train
 
-        // Then check if there's an active audit and update if found
+        // Launch async database operations - don't block UI
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (train != null) {

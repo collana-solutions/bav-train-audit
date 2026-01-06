@@ -67,8 +67,11 @@ fun WagonOverviewScreen(
         val matchesSearch = wagon.wagonNr.contains(searchQuery, ignoreCase = true)
         val matchesStatus = when (selectedStatus) {
             WagonStatusFilterType.ALL -> true
-            WagonStatusFilterType.WITH_ERRORS -> wagon.numberOfRegisteredErrors > 0
-            WagonStatusFilterType.NO_ERRORS -> wagon.numberOfRegisteredErrors == 0
+            WagonStatusFilterType.WITH_ERRORS -> wagon.statusColor == WagonStatusColorType.ORANGE || wagon.statusColor == WagonStatusColorType.YELLOW
+            WagonStatusFilterType.NO_ERRORS -> wagon.statusColor == WagonStatusColorType.GREEN
+
+            //WagonStatusFilterType.WITH_ERRORS -> wagon.numberOfRegisteredErrors > 0
+            //WagonStatusFilterType.NO_ERRORS -> wagon.numberOfRegisteredErrors == 0
         }
         matchesSearch && matchesStatus
     }
