@@ -19,7 +19,9 @@ class MainActivity : ComponentActivity() {
         
         setContent {
             BAVTrainAuditTheme {
-                    TrainAuditNavigation()
+                    TrainAuditNavigation(
+                        onExitApp = { finish() }
+                    )
             }
         }
     }

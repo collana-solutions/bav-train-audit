@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -13,9 +15,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -26,6 +30,7 @@ import androidx.navigation.compose.rememberNavController
 import ch.collanasolutions.bavtrainaudit.BuildConfig
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.EnvironmentLabel
+import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.screens.imports.ImportScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.info.TrainInfoScreen
 import ch.collanasolutions.bavtrainaudit.ui.screens.overview.TrainsOverviewScreen
@@ -41,7 +46,8 @@ import org.koin.androidx.compose.koinViewModel
 fun TrainAuditNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    viewModel: MainViewModel = koinViewModel()
+    viewModel: MainViewModel = koinViewModel(),
+    onExitApp: () -> Unit = {}
 ) {
     // Load initial data depending on FLAVOR only once when app starts
     LaunchedEffect(Unit) {
@@ -78,6 +84,19 @@ fun TrainAuditNavigation(
     )
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    // Exit confirmation dialog
+    BasicDialog(
+        visible = showExitDialog,
+        onDismiss = { showExitDialog = false },
+        title = stringResource(R.string.dialog_exit_app_title),
+        text = stringResource(R.string.dialog_exit_app_message),
+        icon = Icons.Default.ExitToApp,
+        confirmText = stringResource(R.string.exit),
+        cancelText = stringResource(R.string.cancel),
+        onConfirm = { onExitApp() }
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -106,8 +125,7 @@ fun TrainAuditNavigation(
                                     restoreState = true
                                 }
                             },
-                            // TODO: EXIT MESSAGE DIALOG TO CONFIRM
-                            onLogoutClick = { navController.popBackStack() }
+                            onLogoutClick = { showExitDialog = true }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                     }
@@ -119,8 +137,8 @@ fun TrainAuditNavigation(
                             currentScreen = currentScreen,
                             canNavigateBack = if (currentScreen == RoutesNav.Import3 || currentScreen == RoutesNav.TrainsOverview) false else navController.previousBackStackEntry != null,
                             navigateUp = { navController.navigateUp() },
-                            logOutClicked = { navController.popBackStack() },
-                            errorDeleteAction = { trainNr, wagonNr -> 
+                            logOutClicked = { showExitDialog = true },
+                            errorDeleteAction = { trainNr, wagonNr ->
                                 viewModel.deleteAllWagonErrors()
                                 navController.navigate(RoutesNav.WagonOverview.name) {
                                     popUpTo(RoutesNav.WagonOverview.name) { inclusive = true }
