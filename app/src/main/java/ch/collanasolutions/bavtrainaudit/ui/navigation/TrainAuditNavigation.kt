@@ -19,8 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -46,7 +48,7 @@ import org.koin.androidx.compose.koinViewModel
 fun TrainAuditNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    viewModel: MainViewModel = koinViewModel(),
+    viewModel: MainViewModel = koinViewModel(viewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)),
     onExitApp: () -> Unit = {}
 ) {
     // Load initial data depending on FLAVOR only once when app starts
@@ -185,6 +187,7 @@ fun TrainAuditNavigation(
 
                 composable(route = RoutesNav.Import3.name) {
                     ImportScreen(
+                        mainViewModel = viewModel,
                         onNavigateBack = {
                             navController.popBackStack()
                         }
@@ -207,7 +210,9 @@ fun TrainAuditNavigation(
                 }
 
                 composable(route = RoutesNav.WagonErrors.name) {
-                    WagonErrorScreen(viewModel = viewModel)
+                    WagonErrorScreen(
+                        viewModel = viewModel
+                    )
                 }
 
             }

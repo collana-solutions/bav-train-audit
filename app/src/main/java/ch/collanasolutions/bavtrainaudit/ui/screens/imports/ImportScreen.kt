@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportFileItem
 import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportUiState
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.ImportViewModel
+import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -42,10 +44,12 @@ import java.util.*
 @Composable
 fun ImportScreen(
     viewModel: ImportViewModel = org.koin.androidx.compose.koinViewModel(),
+    mainViewModel: MainViewModel = org.koin.androidx.compose.koinViewModel(),
     onNavigateBack: () -> Unit = {},
 
     ) {
     val context = LocalContext.current
+    Timber.d("ImportScreen using MainViewModel instance: ${System.identityHashCode(mainViewModel)}")
     val uiStateImport by viewModel.uiStateImport.collectAsState()
     
     // Collect last import metadata for each type
@@ -121,7 +125,16 @@ fun ImportScreen(
                 currentImportItem = null
             }
             is ImportUiState.Success -> {
+                // Capture the import type before clearing currentImportItem
+                val importType = currentImportItem?.id
+                Timber.d("Import success for type: $importType")
                 currentImportItem = null
+                
+                // Reload only the specific form option that was imported
+                importType?.let {
+                    Timber.d("Calling reloadFormOption for: $it")
+                    mainViewModel.reloadFormOption(it)
+                }
             }
             else -> {}
         }

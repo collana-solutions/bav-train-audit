@@ -92,8 +92,17 @@ class MainViewModel(
     // TODO _importFile1State
     
     init {
+        Timber.d("MainViewModel created - instance: ${System.identityHashCode(this)}")
         // Preload all form options at ViewModel initialization
         // This prevents slow loading when TrainInfoScreen opens
+        reloadFormOptions()
+    }
+    
+    /**
+     * Reloads all form options from the database.
+     * Should be called after importing CSV files to refresh the options.
+     */
+    fun reloadFormOptions() {
         viewModelScope.launch(Dispatchers.IO) {
             loadStationOptions()
             loadEvuIdOptions()
@@ -101,6 +110,47 @@ class MainViewModel(
             loadAuditorOptions()
             loadMeasuresOptions()
             loadErrorCodesOptions()
+        }
+    }
+    
+    /**
+     * Reloads a specific form option based on the import type.
+     * More efficient than reloading all options.
+     * @param importType The type of data that was imported (e.g., "train_station", "evu", etc.)
+     */
+    fun reloadFormOption(importType: String) {
+        Timber.d("reloadFormOption called for: $importType")
+        viewModelScope.launch(Dispatchers.IO) {
+            when (importType) {
+                "train_station" -> {
+                    Timber.d("Reloading station options")
+                    loadStationOptions()
+                }
+                "evu" -> {
+                    Timber.d("Reloading EVU options")
+                    loadEvuIdOptions()
+                }
+                "train_border_station" -> {
+                    Timber.d("Reloading border station options")
+                    loadBorderStationOptions()
+                }
+                "auditoren" -> {
+                    Timber.d("Reloading auditor options")
+                    loadAuditorOptions()
+                }
+                "massnahmen" -> {
+                    Timber.d("Reloading measures options")
+                    loadMeasuresOptions()
+                }
+                "fehlercodes" -> {
+                    Timber.d("Reloading error codes options")
+                    loadErrorCodesOptions()
+                }
+                "trainlist" -> {
+                    Timber.d("Trainlist import - no form options to reload")
+                } // Trainlist doesn't affect form options
+                else -> Timber.w("Unknown import type: $importType")
+            }
         }
     }
 
@@ -245,12 +295,10 @@ Sektion Sicherheitsüberwachung"""
                         
                         // TODO: Update train status to SENT after email is sent
                         // Note: We can't know if email was actually sent, only if intent was launched
-/*
                         val updatedTrain = train.copy(
                             status = TrainStatusType.SENT,
                         )
                         updateSelectedTrain(updatedTrain)
-*/
 
 
                     } catch (e: Exception) {
@@ -408,51 +456,49 @@ Sektion Sicherheitsüberwachung"""
     }
 
     //load the stations from DB
-    fun loadStationOptions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val stationOptions = databaseService.getStationOptions().first()
-            _stationOption.value = stationOptions.map { it.bhfBahnhofname }
-        }
+    private suspend fun loadStationOptions() {
+        val stationOptions = databaseService.getStationOptions().first()
+        Timber.d("Loaded ${stationOptions.size} station options")
+        _stationOption.value = stationOptions.map { it.bhfBahnhofname }
     }
 
     //load border stattion from DB
-    fun loadBorderStationOptions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val borderStationOptions = databaseService.getBorderStationOptions().first()
-            _borderStationOption.value = borderStationOptions.map { it.gbfName }
-        }
+    private suspend fun loadBorderStationOptions() {
+        val borderStationOptions = databaseService.getBorderStationOptions().first()
+        Timber.d("Loaded ${borderStationOptions.size} border station options")
+        _borderStationOption.value = borderStationOptions.map { it.gbfName }
     }
 
     //load the evuIdOptions from DB
-    fun loadEvuIdOptions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val evuIdOptions = databaseService.getEvuIdOptions().first()
-            _evuIdOptions.value = evuIdOptions.map { it.abkurzungUnternehmen }
-        }
+    private suspend fun loadEvuIdOptions() {
+        val evuIdOptions = databaseService.getEvuIdOptions().first()
+        Timber.d("Loaded ${evuIdOptions.size} EVU options")
+        val mapped = evuIdOptions.map { it.abkurzungUnternehmen }
+        _evuIdOptions.value = mapped
+        Timber.d("StateFlow updated - new value size: ${_evuIdOptions.value.size}, instance: ${System.identityHashCode(this)}")
     }
 
     //load auditors options
-    fun loadAuditorOptions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val auditorOption = databaseService.getAuditorOptions().first()
-            _auditorOptions.value = auditorOption.map { it.nameAuditor }
-        }
+    private suspend fun loadAuditorOptions() {
+        val auditorOption = databaseService.getAuditorOptions().first()
+        Timber.d("Loaded ${auditorOption.size} auditor options")
+        val mapped = auditorOption.map { it.nameAuditor }
+        _auditorOptions.value = mapped
+        Timber.d("StateFlow updated - new value size: ${_auditorOptions.value.size}, instance: ${System.identityHashCode(this)}")
     }
 
     //load measures options
-    fun loadMeasuresOptions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val measuresOption = databaseService.getMeasuresOptions().first()
-            _measuresOptions.value = measuresOption.map { it.fkNsaMassnahmeDe }
-        }
+    private suspend fun loadMeasuresOptions() {
+        val measuresOption = databaseService.getMeasuresOptions().first()
+        Timber.d("Loaded ${measuresOption.size} measures options")
+        _measuresOptions.value = measuresOption.map { it.fkNsaMassnahmeDe }
     }
 
     //load error codes options
-    fun loadErrorCodesOptions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val errorcodesOption = databaseService.getAllErrorCodes().first()
-            _errorCodes.value = errorcodesOption
-        }
+    private suspend fun loadErrorCodesOptions() {
+        val errorcodesOption = databaseService.getAllErrorCodes().first()
+        Timber.d("Loaded ${errorcodesOption.size} error code options")
+        _errorCodes.value = errorcodesOption
     }
 
 

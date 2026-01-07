@@ -24,13 +24,13 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
-import org.koin.compose.koinInject
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun WagonErrorScreen(
-    onNavigate: (String) -> Unit = {},
-    viewModel: MainViewModel = koinInject(),
+    viewModel: MainViewModel,
+    onNavigate: (String) -> Unit = {}
 ) {
     // ---------- VARIABLES ----------
 
@@ -115,6 +115,6 @@ fun WagonErrorScreen(
 @Composable
 private fun WagonErrorScreenPreview() {
     BAVTrainAuditTheme {
-        WagonErrorScreen()
+       // WagonErrorScreen()
     }
 }

@@ -40,13 +40,13 @@ import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusFilterType
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
-import org.koin.compose.koinInject
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun WagonOverviewScreen(
+    viewModel: MainViewModel,
     modifier: Modifier = Modifier,
-    onNavigate: (String) -> Unit = {},
-    viewModel: MainViewModel = koinInject(),
+    onNavigate: (String) -> Unit = {}
 ) {
     // ---------- VARIABLES ----------
 
@@ -231,6 +231,6 @@ fun WagonOverviewScreen(
 @Composable
 fun WagonOverviewScreenPreview() {
     BAVTrainAuditTheme {
-        WagonOverviewScreen()
+        //WagonOverviewScreen()
     }
 }

@@ -138,7 +138,7 @@ fun TrainTableItem(
             Box(
                 modifier = Modifier.width(52.dp), contentAlignment = Alignment.Center
             ) {
-                if (train.status == TrainStatusType.COMPLETED) {
+                if (train.status == TrainStatusType.COMPLETED || train.status == TrainStatusType.SENT) {
                     IconButton(
                         onClick = onEmail, modifier = Modifier.size(32.dp)
                     ) {

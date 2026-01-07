@@ -48,13 +48,13 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.ValidationProcess
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
-import org.koin.compose.koinInject
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TrainInfoScreen(
     onNavigate: (String) -> Unit = {},
-    viewModel: MainViewModel = koinInject(),
+    viewModel: MainViewModel = koinViewModel(),
 ) {
     // ---------- VARIABLES ----------
 
@@ -74,6 +74,9 @@ fun TrainInfoScreen(
     var showErrors by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
+    // Log ViewModel instance
+    timber.log.Timber.d("TrainInfoScreen using MainViewModel instance: ${System.identityHashCode(viewModel)}")
+    
     //stattions from database
     val stationOptions by viewModel.stationOption.collectAsState()
 
@@ -90,6 +93,11 @@ fun TrainInfoScreen(
     val measuresOptions by viewModel.measuresOptions.collectAsState()
 
     // Note: Form options are preloaded in MainViewModel.init, no need to load here
+    
+    // Log when options change
+    LaunchedEffect(evuIdOptions.size, auditorOptions.size) {
+        timber.log.Timber.d("TrainInfoScreen - Options updated: EVU=${evuIdOptions.size}, Auditors=${auditorOptions.size}")
+    }
     
     // Capture initial state when screen opens and detect changes
     LaunchedEffect(formState) {

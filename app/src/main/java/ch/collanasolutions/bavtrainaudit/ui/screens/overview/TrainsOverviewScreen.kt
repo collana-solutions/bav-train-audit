@@ -39,11 +39,11 @@ import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainSortFieldType
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainSortState
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
-import org.koin.compose.koinInject
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun TrainsOverviewScreen(
-    viewModel: MainViewModel = koinInject(),
+    viewModel: MainViewModel = koinViewModel(),
     onOpenTrain: () -> Unit
 ) {
     // ---------- VARIABLES ----------
