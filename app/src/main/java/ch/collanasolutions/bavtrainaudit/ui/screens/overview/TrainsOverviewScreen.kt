@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
+import ch.collanasolutions.bavtrainaudit.ui.common.dialog.EmailDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.ErrorTabDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.ReportCreationDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
@@ -57,6 +58,7 @@ fun TrainsOverviewScreen(
     var showEmailDialog by remember { mutableStateOf(false) }
     var showWagonErrorsDialog by remember { mutableStateOf(false) }
     var showCreatingReportDialog by remember { mutableStateOf(false) }
+    var emailWithConfirmation by remember { mutableStateOf(true) }
 
     // ViewModel state
     val allTrains by viewModel.allTrains.collectAsState()
@@ -144,7 +146,7 @@ fun TrainsOverviewScreen(
 
 
     //EMAIL DIALOG
-    BasicDialog(
+    EmailDialog(
         visible = showEmailDialog,
         icon = Icons.Default.Email,
         onDismiss = { showEmailDialog = false },
@@ -154,11 +156,13 @@ fun TrainsOverviewScreen(
         } ?: "Error: No train selected",
         confirmText = stringResource(R.string.send),
         cancelText = stringResource(R.string.cancel),
+        withConfirmation = emailWithConfirmation,
+        onWithConfirmationChange = { emailWithConfirmation = it },
         onConfirm = {
             showEmailDialog = false
             showCreatingReportDialog = true
             selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it) }
-        },
+        }
     )
 
 
