@@ -51,6 +51,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 @Composable
 fun WagonItem(
     wagon: WagonDataState,
+    trainNumber: Int?,
     onOkClick: () -> Unit,
     onOkLongClick: () -> Unit,
     onAddErrorClick: () -> Unit
@@ -65,6 +66,9 @@ fun WagonItem(
     val labelTextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
     val iconSize = 24.dp
     val textSeparator = 4.dp
+    
+    // Check if this is the special wagon
+    val isSpecialWagon = wagon.wagonNr == "0"
 
     // Weights for header/value grid
     val cellWeight = 1f
@@ -76,7 +80,9 @@ fun WagonItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(2f),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(
+                containerColor = if (isSpecialWagon) Color(0x52D3D3D3) else Color.White
+            ),
             border = BorderStroke(1.dp, Color.LightGray)
         ) {
             Column {
@@ -200,13 +206,17 @@ fun WagonItem(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Wagon number
+                            // Wagon number or Train number (for special wagon)
                             Box(
                                 modifier = Modifier.weight(cellWeight * 2),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = wagon.wagonNr,
+                                    text = if (isSpecialWagon && trainNumber != null) {
+                                        trainNumber.toString()
+                                    } else {
+                                        wagon.wagonNr
+                                    },
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center

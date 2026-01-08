@@ -199,6 +199,7 @@ fun WagonOverviewScreen(
                 itemsIndexed(filteredWagons) { _: Int, wagon: WagonDataState ->
                     WagonItem(
                         wagon = wagon,
+                        trainNumber = trainInfo!!.trainNumber,
                         onOkClick = { onWagonOkClick(wagon) },
                         onOkLongClick = { onWagonOkLongClick(wagon) },
                         onAddErrorClick = { onWagonAddErrorOrErrorClick(wagon) }

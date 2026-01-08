@@ -162,8 +162,26 @@ class DatabaseServiceImpl(
         
         Timber.d("saveActualTrain: Found ${existingWagons.size} existing wagons")
         
+        // Add special wagon with wagon_nr = "0" if not already present
+        val wagonsWithSpecial = if (trainInfoState.wagons.none { it.wagonNr == "0" }) {
+            val specialWagon = WagonDataState(
+                wagonNr = "0",
+                tara = "",
+                weightNet = "",
+                weightBrute = "",
+                unoGs = "",
+                vkm = "",
+                numberOfRegisteredErrors = 0,
+                errors = emptyList(),
+                statusColor = ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType.NONE
+            )
+            listOf(specialWagon) + trainInfoState.wagons
+        } else {
+            trainInfoState.wagons
+        }
+        
         // Track which wagon numbers are in the new state
-        val newWagonNumbers = trainInfoState.wagons.map { it.wagonNr }.toSet()
+        val newWagonNumbers = wagonsWithSpecial.map { it.wagonNr }.toSet()
         
         // Delete wagons that are no longer in the train (cascade deletes their errors)
         existingWagons.forEach { existingWagon ->
@@ -173,12 +191,12 @@ class DatabaseServiceImpl(
         }
         
         // Process wagons: update existing ones or insert new ones
-        if (trainInfoState.wagons.isNotEmpty()) {
+        if (wagonsWithSpecial.isNotEmpty()) {
             val wagonIdMap = mutableMapOf<String, Long>() // wagonNr -> wagonId
             var updateCount = 0
             var insertCount = 0
             
-            trainInfoState.wagons.forEach { wagonState ->
+            wagonsWithSpecial.forEach { wagonState ->
                 val existingWagon = existingWagonsMap[wagonState.wagonNr]
                 
                 if (existingWagon != null) {
@@ -203,7 +221,7 @@ class DatabaseServiceImpl(
             
             // Now save all errors with the correct wagon IDs
             var totalErrors = 0
-            trainInfoState.wagons.forEach { wagonState ->
+            wagonsWithSpecial.forEach { wagonState ->
                 if (wagonState.errors.isNotEmpty()) {
                     val wagonId = wagonIdMap[wagonState.wagonNr]
                     if (wagonId != null) {

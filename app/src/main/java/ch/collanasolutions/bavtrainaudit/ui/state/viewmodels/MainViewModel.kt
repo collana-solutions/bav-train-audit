@@ -341,6 +341,19 @@ Sektion Sicherheitsüberwachung"""
                 try {
                     Timber.d("Saving train ${trainInfoUpdated.trainId} to active_train_audit table")
                     databaseService.saveActualTrain(trainInfoUpdated)
+                    
+                    // Reload the train from database to get the special wagon and any other DB-generated data
+                    val reloadedTrain = databaseService.getActiveTrainAuditByTrainId(trainInfoUpdated.trainId)
+                    if (reloadedTrain != null) {
+                        kotlinx.coroutines.withContext(Dispatchers.Main) {
+                            _selectedTrain.value = reloadedTrain
+                            // Also update in allTrains
+                            val updatedAllTrains = _allTrains.value.map { train ->
+                                if (train.trainId == reloadedTrain.trainId) reloadedTrain else train
+                            }
+                            _allTrains.value = updatedAllTrains
+                        }
+                    }
                 } catch (e: Exception) {
                     Timber.e(e, "DBError updateSelectedTrain - saving to active_train_audit")
                 }
