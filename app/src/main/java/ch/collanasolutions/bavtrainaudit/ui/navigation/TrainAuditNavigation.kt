@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +88,7 @@ fun TrainAuditNavigation(
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     var showExitDialog by remember { mutableStateOf(false) }
+    var showDeleteErrorsDialog by remember { mutableStateOf(false) }
 
     // Exit confirmation dialog
     BasicDialog(
@@ -99,6 +101,23 @@ fun TrainAuditNavigation(
         cancelText = stringResource(R.string.cancel),
         onConfirm = { onExitApp() }
     )
+    // Delete errors from wagon dialog
+    BasicDialog(
+        visible = showDeleteErrorsDialog,
+        onDismiss = { showDeleteErrorsDialog = false },
+        title = stringResource(R.string.dialog_delete_wagon_error_title),
+        text = stringResource(R.string.dialog_delete_wagon_error_message),
+        icon = Icons.Default.DeleteOutline,
+        confirmText = stringResource(R.string.delete),
+        cancelText = stringResource(R.string.cancel),
+        onConfirm = {
+            viewModel.deleteAllWagonErrors()
+            navController.navigate(RoutesNav.WagonOverview.name) {
+                popUpTo(RoutesNav.WagonOverview.name) { inclusive = true }
+            }
+        }
+    )
+
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -141,10 +160,7 @@ fun TrainAuditNavigation(
                             navigateUp = { navController.navigateUp() },
                             logOutClicked = { showExitDialog = true },
                             errorDeleteAction = { trainNr, wagonNr ->
-                                viewModel.deleteAllWagonErrors()
-                                navController.navigate(RoutesNav.WagonOverview.name) {
-                                    popUpTo(RoutesNav.WagonOverview.name) { inclusive = true }
-                                }
+                                showDeleteErrorsDialog = true
                             }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))

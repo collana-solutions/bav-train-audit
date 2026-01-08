@@ -60,6 +60,12 @@
         Are you sure you want to delete the train with ID ***%1$s***? This action cannot be undone.
     </string>
 
+    <!-- Delete wagon errors  dialog -->
+    <string name="dialog_delete_wagon_error_title">Delete all errors from wagon</string>
+    <string name="dialog_delete_wagon_error_message">
+        Are you sure you want to delete all wagon errors from this wagon? This action cannot be undone.
+    </string>
+
     <!-- Exit app dialog -->
     <string name="dialog_exit_app_title">Exit Application</string>
     <string name="dialog_exit_app_message">Are you sure you want to exit the application?</string>
