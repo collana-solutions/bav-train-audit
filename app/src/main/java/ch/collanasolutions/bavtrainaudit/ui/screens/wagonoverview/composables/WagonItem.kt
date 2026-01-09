@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -125,12 +126,16 @@ fun WagonItem(
                                 modifier = Modifier.weight(cellWeight * 2),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.material_symbols_light_train_outline),
-                                    contentDescription = stringResource(R.string.wagon_header_icon_content_description),
-                                    modifier = Modifier.size(28.dp),
-                                    tint = Color.Black
-                                )
+                                if (isSpecialWagon) {
+                                    Spacer(modifier = Modifier.size(28.dp))
+                                } else {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.material_symbols_light_train_outline),
+                                        contentDescription = stringResource(R.string.wagon_header_icon_content_description),
+                                        modifier = Modifier.size(28.dp),
+                                        tint = Color.Black
+                                    )
+                                }
                             }
 
                             Box(
@@ -142,7 +147,8 @@ fun WagonItem(
                                     fontSize = 12.sp,
                                     color = Color.Gray,
                                     fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.alpha(if (isSpecialWagon) 0f else 1f)
                                 )
                             }
 
@@ -155,7 +161,8 @@ fun WagonItem(
                                     fontSize = 12.sp,
                                     color = Color.Gray,
                                     fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.alpha(if (isSpecialWagon) 0f else 1f)
                                 )
                             }
 
@@ -168,7 +175,8 @@ fun WagonItem(
                                     fontSize = 12.sp,
                                     color = Color.Gray,
                                     fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.alpha(if (isSpecialWagon) 0f else 1f)
                                 )
                             }
 
@@ -181,7 +189,8 @@ fun WagonItem(
                                     fontSize = 12.sp,
                                     color = Color.Gray,
                                     fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.alpha(if (isSpecialWagon) 0f else 1f)
                                 )
                             }
 
