@@ -175,9 +175,8 @@ fun TrainInfoScreen(
     )*/
     val languageOptions = listOf(
         "DE",
-        "EN",
-        "FR",
         "IT",
+        "FR",
     )
    /* val auditorOptions = listOf(
         "Auditor 1",

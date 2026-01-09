@@ -161,7 +161,7 @@ fun TrainsOverviewScreen(
         onConfirm = {
             showEmailDialog = false
             showCreatingReportDialog = true
-            selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it) }
+            selectedTrain?.let { viewModel.sendEmailandCreatePDFreport(it, emailWithConfirmation) }
         }
     )
 

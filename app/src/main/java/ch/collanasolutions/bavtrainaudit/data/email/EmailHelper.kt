@@ -52,7 +52,9 @@ class EmailHelper {
         recipients: Array<String>,
         ccRecipients: Array<String>? = null,
         subject: String,
-        body: String,
+        //body: String,
+        languageTemplate: EmailTemplates.Language,
+        confirmation: Boolean,
         attachmentFiles: List<File>
     ) {
         val uris = ArrayList<Uri>()
@@ -65,6 +67,11 @@ class EmailHelper {
             )
             uris.add(uri)
         }
+
+        val body = EmailTemplates.getTemplate(
+            language = languageTemplate,
+            type = if (confirmation) EmailTemplates.TemplateType.WITH_CONFIRMATION else EmailTemplates.TemplateType.WITHOUT_CONFIRMATION
+        )
 
         val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             type = "message/rfc822"

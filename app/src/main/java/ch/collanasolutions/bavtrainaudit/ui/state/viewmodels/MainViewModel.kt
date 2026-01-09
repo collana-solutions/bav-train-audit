@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
 import ch.collanasolutions.bavtrainaudit.data.email.EmailHelper
+import ch.collanasolutions.bavtrainaudit.data.email.EmailTemplates
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
@@ -214,7 +215,7 @@ class MainViewModel(
         }
     }
 
-    fun sendEmailandCreatePDFreport(train: TrainInfoState) {
+    fun sendEmailandCreatePDFreport(train: TrainInfoState, emailWithConfirmation: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val outputDir = context.getExternalFilesDir(null) ?: throw IOException("External storage not available")
@@ -256,20 +257,7 @@ class MainViewModel(
                                 attachments.add(csvFile)
                             }
                         }
-                        
-                        // Email body text (German)
-                        val emailBody = """Sehr geehrte Damen und Herren
 
-Als Beilage erhalten Sie das Prüfprotokoll zum kontrollierten Güterzug Ihrer Unternehmung. Alle nötigen Informationen sind im Prüfprotokoll enthalten.
-
-Bitte bestätigen Sie uns umgehend den Erhalt des Protokolls unter Angabe der Zugnummer per E-Mail.
-
-Für allfällige Fragen finden Sie die Telefonnummer des Teamleiters BAV im Protokoll.
-
-Mit freundlichen Grüssen
-BUNDESAMT FÜR VERKEHR
-Sektion Sicherheitsüberwachung"""
-                        
                         // Get recipient email from train data, fallback to empty if not set
                         val recipients = if (train.emailTo.isNotBlank()) {
                             arrayOf(train.emailTo)
@@ -285,7 +273,13 @@ Sektion Sicherheitsüberwachung"""
                                 context = context,
                                 recipients = recipients,
                                 subject = subject,
-                                body = emailBody,
+                                languageTemplate = when (train.trainLanguage) {
+                                    "DE" -> EmailTemplates.Language.DE
+                                    "IT" -> EmailTemplates.Language.IT
+                                    "FR" -> EmailTemplates.Language.FR
+                                    else -> {EmailTemplates.Language.DE}
+                                },
+                                confirmation = emailWithConfirmation,
                                 attachmentFiles = attachments
                             )
                             Timber.d("Email intent launched with ${attachments.size} attachments")
