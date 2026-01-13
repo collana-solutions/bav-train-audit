@@ -149,7 +149,7 @@ class TrainAuditCsvExporter {
             "Bemerkung"             // 29 (wagon error comments)
         )
         
-        writer.write(headers.joinToString(","))
+        writer.write(headers.joinToString(";"))
         writer.write("\n")
     }
 
@@ -253,7 +253,7 @@ class TrainAuditCsvExporter {
         }
         
         // Escape and write row and separator
-        writer.write(row.joinToString(",") { escapeCsvValue(it) })
+        writer.write(row.joinToString(";") { escapeCsvValue(it) })
         writer.write("\n")
     }
 
