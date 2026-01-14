@@ -82,6 +82,7 @@ data class TrainInfoState(
                 if (endTime.isBefore(startTime)) {
                     return "End time must be after start time."
                 }
+                if (measure.isNullOrBlank()) return "Measure is required."
 
             }
             ValidationProcess.PROCESS_EDIT -> {
@@ -95,14 +96,14 @@ data class TrainInfoState(
         if (totalWagons == null) return "Total wagons is required."
         if (wagonRid == null) return "Wagon RID is required."
         if (trainIdEvu.isNullOrBlank()) return "EVU ID is required."
-        if (trainDebiCode == null) return "Debi code is required."
+        //if (trainDebiCode == null) return "Debi code is required."
         if (trainStartStation.isNullOrBlank()) return "Train start station is required."
         if (trainBorderOne.isNullOrBlank()) return "Train border one is required."
         if (trainEndStation.isNullOrBlank()) return "Train end station is required."
         if (trainLanguage.isNullOrBlank()) return "Language is required."
         if (trainIdAuditor.isNullOrBlank()) return "Auditor ID is required."
-        if (measure.isNullOrBlank()) return "Measure is required."
-        if (emailTo.isNullOrBlank()) return "Email To is required."
+        //if (measure.isNullOrBlank()) return "Measure is required."
+        //if (emailTo.isNullOrBlank()) return "Email To is required."
 
         // All checks passed
         return null

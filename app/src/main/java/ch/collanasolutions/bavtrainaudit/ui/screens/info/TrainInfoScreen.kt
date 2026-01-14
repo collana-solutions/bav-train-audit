@@ -74,6 +74,9 @@ fun TrainInfoScreen(
     var showErrors by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
+    // Measures required flag
+    var measuresRequired by remember { mutableStateOf(false) }
+
     // Log ViewModel instance
     timber.log.Timber.d("TrainInfoScreen using MainViewModel instance: ${System.identityHashCode(viewModel)}")
     
@@ -220,6 +223,9 @@ fun TrainInfoScreen(
     }
 
     fun onCloseButtonClick() {
+        //set measures field as required in this case
+        measuresRequired = true
+
         // Auto-set endTime if not already set
         val formStateWithEndTime = if (formState!!.endTime == null) {
             formState!!.copy(endTime = java.time.LocalTime.now())
@@ -474,7 +480,7 @@ fun TrainInfoScreen(
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 160.dp,
-                        required = true,
+                        required = false,
                     ),
                     onValueChange = { newValue ->
                         onUpdateForm(formState!!.copy(trainDebiCode = newValue))
@@ -608,7 +614,7 @@ fun TrainInfoScreen(
                                 key = "measure",
                                 label = stringResource(R.string.train_info_measure_label),
                                 value = formState!!.measure,
-                                required = true,
+                                required = measuresRequired, //mandatory only before trying to click CLOSE button, means if InProgress and trying to change to COMPLETED state
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 350.dp,
@@ -637,7 +643,7 @@ fun TrainInfoScreen(
                                 showError = showErrors,
                                 enabled = true,
                                 maxWidth = 300.dp,
-                                required = true,
+                                required = false,
                             ),
                             onValueChange = { newValue ->
                                 onUpdateForm(formState!!.copy(emailTo = newValue))
