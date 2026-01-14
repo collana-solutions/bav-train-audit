@@ -489,7 +489,7 @@ class MainViewModel(
     private suspend fun loadAuditorOptions() {
         val auditorOption = databaseService.getAuditorOptions().first()
         Timber.d("Loaded ${auditorOption.size} auditor options")
-        val mapped = auditorOption.map { it.nameAuditor }
+        val mapped = auditorOption.map { it.abkurzungAuditor + " " + it.nameAuditor + " " + it.vornameAuditor }
         _auditorOptions.value = mapped
         Timber.d("StateFlow updated - new value size: ${_auditorOptions.value.size}, instance: ${System.identityHashCode(this)}")
     }
