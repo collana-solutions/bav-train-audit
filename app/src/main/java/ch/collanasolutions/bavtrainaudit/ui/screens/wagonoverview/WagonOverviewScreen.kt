@@ -64,7 +64,7 @@ fun WagonOverviewScreen(
 
     // Filtered wagons
     val filteredWagons: List<WagonDataState> = trainInfo!!.wagons.filter { wagon: WagonDataState ->
-        val matchesSearch = wagon.wagonNr.contains(searchQuery, ignoreCase = true)
+        val matchesSearch = wagon.wagonNr.replace(" ", "").contains(searchQuery.replace(" ", ""), ignoreCase = true)
         val matchesStatus = when (selectedStatus) {
             WagonStatusFilterType.ALL -> true
             WagonStatusFilterType.WITH_ERRORS -> wagon.statusColor == WagonStatusColorType.ORANGE || wagon.statusColor == WagonStatusColorType.YELLOW
