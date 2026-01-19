@@ -18,7 +18,7 @@ fun LogoInfo(
     modifier: Modifier = Modifier,
     maxWidth: Dp = 500.dp,
 ) {
-    val painter = painterResource(id = R.drawable.logo_rgb_farbig_positiv)
+    val painter = painterResource(id = R.drawable.logo_bav)
 
     Image(
         painter = painter,
