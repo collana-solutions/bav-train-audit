@@ -208,18 +208,19 @@ private fun WagonErrorFormPreview() {
     val dummyErrorCodes: List<WagonErrorCodeState> = listOf(
         WagonErrorCodeState(
             code = "3.4.2",
-            type = "Brake",
-            description = "Brake system pressure too low after multiple test cycles on departure.",
+           chapter = "Kapitel",
+            department = "Abteilung",
+            subrgoup = "Untergruppe",
+            deficit = "Mangel",
+
         ),
         WagonErrorCodeState(
-            code = "2.1.1",
-            type = "Door",
-            description = "Side door not fully locked, potential risk of cargo loss during transit.",
-        ),
-        WagonErrorCodeState(
-            code = "4.3.5",
-            type = "Load",
-            description = "Load securing straps damaged, insufficient securing for current route profile.",
+        code = "3.4.2",
+        chapter = "Kapitel",
+        department = "Abteilung",
+        subrgoup = "Untergruppe",
+        deficit = "Mangel",
+
         ),
     )
 

@@ -14,18 +14,17 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
  * @return WagonErrorCodeState with localized description
  */
 fun ErrorCatalogueEntity.toWagonErrorCodeState(language: String = "DE"): WagonErrorCodeState {
-    // Select the appropriate description based on language
-    val description = when (language.uppercase()) {
-        "DE" -> l1KriterienDe
-        "FR" -> l1KriterienFr
-        "IT" -> l1KriterienIt
-        "EN" -> l1KriterienEn
-        else -> l1KriterienDe // Default to German
+    // Select the appropriate field based on language
+    val chapter = when (language.uppercase()) {
+        "DE" -> kapitelDe
+        "FR" -> kapitelFr
+        "IT" -> kapitelIt
+        "EN" -> kapitelEn
+        else -> kapitelDe // Default to German
     }
     
-    // Use l1MassnahmeArt as type (measure type)
-    //val type = l1MassnahmeArt
-    val type = when (language.uppercase()) {
+
+    val department = when (language.uppercase()) {
         "DE" -> abteilungDe
         "FR" -> abteilungFr
         "IT" -> abteilungIt
@@ -33,26 +32,30 @@ fun ErrorCatalogueEntity.toWagonErrorCodeState(language: String = "DE"): WagonEr
         else -> abteilungDe // Default to German
     }
 
-    /* // Use klasse (class) as severity indicator
-     val severity = when (klasse) {
-         1 -> "HIGH"
-         2 -> "MEDIUM"
-         3 -> "LOW"
-         else -> "UNKNOWN"
-     }*/
-    val severity = when (language.uppercase()) {
-        "DE" -> massnahmeNsaDe
-        "FR" -> massnahmeNsaFr
-        "IT" -> massnahmeNsaIt
-        "EN" -> massnahmeNsaEn
-        else -> massnahmeNsaDe // Default to German
+
+    val subgroup = when (language.uppercase()) {
+        "DE" -> untergruppeDe
+        "FR" -> untergruppeFr
+        "IT" -> untergruppeIt
+        "EN" -> untergruppeEn
+        else -> untergruppeDe // Default to German
     }
+
+    val deficit = when (language.uppercase()) {
+        "DE" -> l1MangelDe
+        "FR" -> l1MangelFr
+        "IT" -> l1MangelIt
+        "EN" -> l1MangelEn
+        else -> l1MangelDe // Default to German
+    }
+
 
     return WagonErrorCodeState(
         code = code,
-        type = type,
-        description = description,
-        severity = severity
+        chapter = chapter,
+        department = department,
+        subrgoup = subgroup,
+        deficit = deficit
     )
 }
 

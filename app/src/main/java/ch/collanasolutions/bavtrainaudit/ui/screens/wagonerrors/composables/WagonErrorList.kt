@@ -26,8 +26,10 @@ fun WagonErrorList(
 ) {
     val horizontalSpacing: Dp = 18.dp
     val codeWeight = 0.12f
-    val typeWeight = 0.18f
-    val descriptionWeight = 0.35f
+    val chapterWeight = 0.18f
+    val departmentWeight = 0.25f
+    val subgroupWeight = 0.25f
+    val deficitWeight = 0.25f
     val commentsWeight = 0.35f
 
     Column(
@@ -36,8 +38,10 @@ fun WagonErrorList(
         WagonErrorListHeader(
             horizontalSpacing = horizontalSpacing,
             codeWeight = codeWeight,
-            typeWeight = typeWeight,
-            descriptionWeight = descriptionWeight,
+            chapterWeight = chapterWeight,
+            departmentWeight = departmentWeight,
+            subgroupWeight = subgroupWeight,
+            deficitWeight = deficitWeight,
             commentsWeight = commentsWeight,
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
@@ -50,8 +54,10 @@ fun WagonErrorList(
                     entry = entry,
                     horizontalSpacing = horizontalSpacing,
                     codeWeight = codeWeight,
-                    typeWeight = typeWeight,
-                    descriptionWeight = descriptionWeight,
+                    chapterWeight = chapterWeight,
+                    departmentWeight = departmentWeight,
+                    subgroupWeight = subgroupWeight,
+                    deficitWeight = deficitWeight,
                     commentsOrEditWeight = commentsWeight,
                     onLongPress = { onDeleteEntryAtIndex(index) },
                     toastMessage =  stringResource(R.string.wagon_error_toast_long_press_to_delete),
@@ -76,8 +82,10 @@ private fun WagonErrorListPreview() {
             wagonUn = "33/1170",
             errorCode = WagonErrorCodeState(
                 code = "3.4.2",
-                type = "Brake",
-                description = "Brake system pressure too low after multiple test cycles on departure",
+                chapter = "Chapter",
+                department = "Department",
+                subrgoup = "Subgroup",
+                deficit = "Deficit",
             ),
             comments = "Check main brake line before next use.",
         ),
@@ -85,9 +93,11 @@ private fun WagonErrorListPreview() {
             carOwner = "DB Cargo",
             wagonUn = "31/1203",
             errorCode = WagonErrorCodeState(
-                code = "2.1.1",
-                type = "Door",
-                description = "Side door not fully locked, potential risk of cargo loss during transit",
+                code = "3.4.2",
+                chapter = "Chapter",
+                department = "Department",
+                subrgoup = "Subgroup",
+                deficit = "Deficit",
             ),
             comments = "Driver informed, wagon blocked until fixed.",
         ),
@@ -95,9 +105,11 @@ private fun WagonErrorListPreview() {
             carOwner = "BLS Cargo",
             wagonUn = "35/1350",
             errorCode = WagonErrorCodeState(
-                code = "4.3.5",
-                type = "Load",
-                description = "Load securing straps damaged, insufficient securing for current route profile",
+                code = "3.4.2",
+                chapter = "Chapter",
+                department = "Department",
+                subrgoup = "Subgroup",
+                deficit = "Deficit",
             ),
             comments = "Requires re-securing at next yard.",
         ),

@@ -5,10 +5,11 @@ package ch.collanasolutions.bavtrainaudit.ui.state.data
  */
 data class WagonErrorCodeState(
     val code: String,
-    val type: String,
-    val description: String,
-    val severity: String = "",
+    val chapter: String,//DE Kapitel
+    val department: String,//DE Abteilung
+    val subrgoup: String = "",//DE Untergruppe
+    val deficit: String = "",//DE Mangel
 ) {
     val completeName: String
-        get() = "$code - $description"
+        get() = "$code - $chapter - $department - $subrgoup - $deficit"
 }

@@ -515,21 +515,24 @@ class MainViewModel(
     fun loadDummyDataToTest() {
         val errorCode1 = WagonErrorCodeState(
             code = "1.3.1.1",
-            type = "Radreifen / Teile des Vollrades:",
-            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-            severity = "M) Meldung an EVU /zu untersuchen"
+            chapter = "Chapter",
+            department = "Department",
+            subrgoup = "Subgroup",
+            deficit = "Deficit"
         )
         val errorCode2 = WagonErrorCodeState(
             code = "3.3.3.3",
-            type = "Radreifen / Teile des Vollrades:",
-            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-            severity = "M) Meldung an EVU /zu untersuchen"
+            chapter = "Chapter",
+            department = "Department",
+            subrgoup = "Subgroup",
+            deficit = "Deficit"
         )
         val errorCode3 = WagonErrorCodeState(
             code = "6.6.6.6",
-            type = "Radreifen / Teile des Vollrades:",
-            description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-            severity = "M) Meldung an EVU /zu untersuchen"
+            chapter = "Chapter",
+            department = "Department",
+            subrgoup = "Subgroup",
+            deficit = "Deficit"
         )
 
         _errorCodes.value = listOf(

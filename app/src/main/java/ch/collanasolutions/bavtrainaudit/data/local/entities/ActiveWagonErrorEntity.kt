@@ -43,15 +43,19 @@ data class ActiveWagonErrorEntity(
     @ColumnInfo(name = "error_code")
     val errorCode: String,
     
-    @ColumnInfo(name = "error_type")
-    val errorType: String,
+    @ColumnInfo(name = "error_chapter")
+    val errorChapter: String,
     
-    @ColumnInfo(name = "error_description")
-    val errorDescription: String,
+    @ColumnInfo(name = "error_department")
+    val errorDepartment: String,
     
-    @ColumnInfo(name = "error_severity")
-    val errorSeverity: String,
-    
+    @ColumnInfo(name = "error_subgroup")
+    val errorSubgroup: String,
+
+    @ColumnInfo(name = "error_deficit")
+    val errorDeficit: String,
+
+
     @ColumnInfo(name = "comments")
     val comments: String,
     

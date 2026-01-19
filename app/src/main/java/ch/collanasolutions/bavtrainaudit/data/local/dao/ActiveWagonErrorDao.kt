@@ -81,6 +81,6 @@ interface ActiveWagonErrorDao {
     /**
      * Get errors by severity
      */
-    @Query("SELECT * FROM active_wagon_error WHERE error_severity = :severity ORDER BY created_at DESC")
-    fun getErrorsBySeverity(severity: String): Flow<List<ActiveWagonErrorEntity>>
+    @Query("SELECT * FROM active_wagon_error WHERE error_department = :deficit ORDER BY created_at DESC")
+    fun getErrorsByDeficit(deficit: String): Flow<List<ActiveWagonErrorEntity>>
 }

@@ -114,9 +114,11 @@
 
     <!-- Wagon Error List -->
     <string name="wagon_error_header_code">Code</string>
-    <string name="wagon_error_header_type">Type</string>
-    <string name="wagon_error_header_description">Description</string>
-    <string name="wagon_error_header_comments">Observations</string>
+    <string name="wagon_error_header_chapter">Chapter</string>
+    <string name="wagon_error_header_department">Department</string>
+    <string name="wagon_error_header_subgroup">Subgroup</string>
+    <string name="wagon_error_header_deficit">Deficit</string>
+
     <string name="wagon_error_toast_long_press_to_delete">Long press to delete</string>
 
     <!-- Wagon Filters -->

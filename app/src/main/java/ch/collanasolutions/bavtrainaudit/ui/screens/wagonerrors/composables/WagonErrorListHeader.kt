@@ -21,8 +21,10 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 fun WagonErrorListHeader(
     horizontalSpacing: Dp,
     codeWeight: Float,
-    typeWeight: Float,
-    descriptionWeight: Float,
+    chapterWeight: Float,
+    departmentWeight: Float,
+    subgroupWeight: Float,
+    deficitWeight: Float,
     commentsWeight: Float,
 ) {
     val textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
@@ -39,20 +41,26 @@ fun WagonErrorListHeader(
             modifier = Modifier.weight(codeWeight),
         )
         Text(
-            text = stringResource(R.string.wagon_error_header_type),
+            text = stringResource(R.string.wagon_error_header_chapter),
             style = textStyle,
-            modifier = Modifier.weight(typeWeight),
+            modifier = Modifier.weight(chapterWeight),
         )
         Text(
-            text = stringResource(R.string.wagon_error_header_description),
+            text = stringResource(R.string.wagon_error_header_department),
             style = textStyle,
-            modifier = Modifier.weight(descriptionWeight),
+            modifier = Modifier.weight(departmentWeight),
         )
         Text(
-            text = stringResource(R.string.wagon_error_header_comments),
+            text = stringResource(R.string.wagon_error_header_subgroup),
             style = textStyle,
-            modifier = Modifier.weight(commentsWeight),
+            modifier = Modifier.weight(subgroupWeight),
         )
+        Text(
+            text = stringResource(R.string.wagon_error_header_deficit),
+            style = textStyle,
+            modifier = Modifier.weight(deficitWeight),
+        )
+
     }
 }
 
@@ -68,9 +76,11 @@ private fun WagonErrorListHeaderPreview() {
         WagonErrorListHeader(
             horizontalSpacing = 18.dp,
             codeWeight = 0.12f,
-            typeWeight = 0.18f,
-            descriptionWeight = 0.35f,
-            commentsWeight = 0.35f,
+            chapterWeight = 0.25f,
+            departmentWeight = 0.25f,
+            subgroupWeight = 0.25f,
+            deficitWeight = 0.25f,
+            commentsWeight = 0.20f
         )
     }
 }

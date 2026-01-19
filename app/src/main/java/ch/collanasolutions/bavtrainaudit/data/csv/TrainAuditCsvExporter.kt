@@ -237,7 +237,7 @@ class TrainAuditCsvExporter {
             add(wagon?.wagonNr ?: "")
             
             // 25. Fehler (error description or empty)
-            add(error?.errorCode?.description ?: "")
+            add(error?.errorCode?.department ?: "")
             
             // 26. Fehlercode
             add(error?.errorCode?.code ?: "")

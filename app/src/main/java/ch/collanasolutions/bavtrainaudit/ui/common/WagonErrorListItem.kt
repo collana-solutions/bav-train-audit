@@ -26,6 +26,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WagonErrorListItem(
@@ -33,8 +34,10 @@ fun WagonErrorListItem(
     showEditInsteadOfComments: Boolean = false,
     horizontalSpacing: Dp,
     codeWeight: Float,
-    typeWeight: Float,
-    descriptionWeight: Float,
+    chapterWeight: Float,
+    departmentWeight: Float,
+    subgroupWeight: Float,
+    deficitWeight: Float,
     commentsOrEditWeight: Float,
     onLongPress: () -> Unit,
     toastMessage: String
@@ -64,15 +67,21 @@ fun WagonErrorListItem(
             modifier = Modifier.weight(codeWeight),
         )
         Text(
-            text = entry.errorCode.type,
+            text = entry.errorCode.chapter,
             style = textStyle,
-            modifier = Modifier.weight(typeWeight),
+            modifier = Modifier.weight(chapterWeight),
         )
         Text(
-            text = entry.errorCode.description,
+            text = entry.errorCode.department,
             style = textStyle,
-            modifier = Modifier.weight(descriptionWeight),
+            modifier = Modifier.weight(departmentWeight),
         )
+        Text(
+            text = entry.errorCode.subrgoup,
+            style = textStyle,
+            modifier = Modifier.weight(subgroupWeight),
+        )
+
         if (showEditInsteadOfComments)
             Icon(
                 imageVector = Icons.Default.Edit,
@@ -82,9 +91,9 @@ fun WagonErrorListItem(
             )
         else
             Text(
-                text = entry.errorCode.severity,
+                text = entry.errorCode.deficit,
                 style = textStyle,
-                modifier = Modifier.weight(commentsOrEditWeight),
+                modifier = Modifier.weight(deficitWeight),
             )
 
     }
@@ -103,8 +112,10 @@ private fun WagonErrorListItemPreview() {
         wagonUn = "33/1170",
         errorCode = WagonErrorCodeState(
             code = "3.4.2",
-            type = "Brake system",
-            description = "Brake broken or not responding correctly (dummy long description)",
+            chapter = "Chapter",
+            department = "Department",
+            subrgoup = "Subgroup",
+            deficit = "Deficit",
         ),
         comments = "Brake cylinder leaking, needs immediate repair.",
     )
@@ -114,8 +125,10 @@ private fun WagonErrorListItemPreview() {
             entry = sampleEntry,
             horizontalSpacing = 18.dp,
             codeWeight = 0.12f,
-            typeWeight = 0.18f,
-            descriptionWeight = 0.35f,
+            chapterWeight = 0.18f,
+            departmentWeight = 0.35f,
+            subgroupWeight = 0.35f,
+            deficitWeight = 0.35f,
             commentsOrEditWeight = 0.35f,
             onLongPress = {},
             toastMessage =  stringResource(R.string.wagon_error_toast_long_press_to_delete)

@@ -52,7 +52,7 @@ class ActiveWagonErrorRepository(
      * Get errors by severity
      */
     fun getErrorsBySeverity(severity: String): Flow<List<ActiveWagonErrorEntity>> {
-        return activeWagonErrorDao.getErrorsBySeverity(severity)
+        return activeWagonErrorDao.getErrorsByDeficit(severity)
     }
     
     /**

@@ -185,16 +185,20 @@ fun ErrorTabDialog(
                             } else {
                                 val horizontalSpacing: Dp = 18.dp
                                 val codeWeight = 0.12f
-                                val typeWeight = 0.18f
-                                val descriptionWeight = 0.25f
+                                val chapterWeight = 0.18f
+                                val departmentWeight = 0.25f
+                                val subgroupWeight = 0.25f
+                                val deficitWeight = 0.25f
                                 val commentsWeight = 0.35f
                                 currentWagon.errors.forEachIndexed { index, error ->
                                     WagonErrorListItem(
                                         entry = error,
                                         horizontalSpacing = horizontalSpacing,
                                         codeWeight = codeWeight,
-                                        typeWeight = typeWeight,
-                                        descriptionWeight = descriptionWeight,
+                                        chapterWeight = chapterWeight,
+                                        departmentWeight = departmentWeight,
+                                        subgroupWeight = subgroupWeight,
+                                        deficitWeight = deficitWeight,
                                         commentsOrEditWeight = commentsWeight,
                                         onLongPress = { /* Do Nothing */ },
                                         toastMessage =  stringResource(R.string.no_action_toast)
@@ -273,9 +277,10 @@ fun ErrorTabDialogPreview() {
         val wagonError1 = WagonErrorEntryState(
             errorCode = WagonErrorCodeState(
                 code = "2.1.4.3",
-                type = "Aufbauten / Türen:",
-                description = "Türe nicht vollständig geschlossen.",
-                severity = "L) Beheben vor Weiterfahrt"
+                chapter = "chapter",
+                department = "department",
+                subrgoup = "subrgoup",
+                deficit = "deficit",
             ),
             wagonUn = "",
             carOwner = "",
@@ -285,9 +290,10 @@ fun ErrorTabDialogPreview() {
             errorCode =
                 WagonErrorCodeState(
                     code = "1.3.1.1",
-                    type = "Radreifen / Teile des Vollrades:",
-                    description = "Breite: > 139 mm, <140 mm\n*Vorhandensein einer Überwalzung",
-                    severity = "M) Meldung an EVU / zu untersuchen"
+                    chapter = "chapter",
+                    department = "department",
+                    subrgoup = "subrgoup",
+                    deficit = "deficit",
                 ),
             wagonUn = "",
             carOwner = "",
