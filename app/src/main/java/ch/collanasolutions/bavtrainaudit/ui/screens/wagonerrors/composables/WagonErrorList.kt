@@ -31,7 +31,7 @@ fun WagonErrorList(
     val departmentWeight = 0.25f
     val subgroupWeight = 0.25f
     val deficitWeight = 0.25f
-    val commentsWeight = 0.35f
+    val commentsWeight = 0.15f
 
     Column(
         modifier = modifier,

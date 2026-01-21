@@ -60,6 +60,11 @@ fun WagonErrorListHeader(
             style = textStyle,
             modifier = Modifier.weight(deficitWeight),
         )
+        Text(
+            text = stringResource(R.string.wagon_error_header_comment),
+            style = textStyle,
+            modifier = Modifier.weight(commentsWeight),
+        )
 
     }
 }

@@ -100,6 +100,11 @@ fun WagonErrorListItem(
                 style = textStyle,
                 modifier = Modifier.weight(deficitWeight),
             )
+            Text(
+                text = entry.comments,
+                style = textStyle,
+                modifier = Modifier.weight(commentsOrEditWeight),
+            )
 
             // Delete button
             IconButton(
