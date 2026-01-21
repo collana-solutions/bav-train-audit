@@ -65,6 +65,11 @@
     <string name="dialog_delete_wagon_error_message">
         Are you sure you want to delete all wagon errors from this wagon? This action cannot be undone.
     </string>
+    <string name="dialog_delete_wagon_error_entry">Delete selected error entry</string>
+    <string name="dialog_delete_wagon_error_entry_message">
+        Are you sure you want to delete the error entry with code ***%1$s***? This action cannot be undone.
+    </string>
+
 
     <!-- Exit app dialog -->
     <string name="dialog_exit_app_title">Exit Application</string>
@@ -119,7 +124,7 @@
     <string name="wagon_error_header_subgroup">Subgroup</string>
     <string name="wagon_error_header_deficit">Deficit</string>
 
-    <string name="wagon_error_toast_long_press_to_delete">Long press to delete</string>
+    <string name="wagon_error_toast_long_press_to_delete">Long press to edit</string>
 
     <!-- Wagon Filters -->
     <string name="wagon_filter_all">ALL</string>

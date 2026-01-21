@@ -22,6 +22,7 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 fun WagonErrorList(
     entries: List<WagonErrorEntryState>,
     modifier: Modifier = Modifier,
+    onEditEntryAtIndex: (Int) -> Unit,
     onDeleteEntryAtIndex: (Int) -> Unit,
 ) {
     val horizontalSpacing: Dp = 18.dp
@@ -59,7 +60,8 @@ fun WagonErrorList(
                     subgroupWeight = subgroupWeight,
                     deficitWeight = deficitWeight,
                     commentsOrEditWeight = commentsWeight,
-                    onLongPress = { onDeleteEntryAtIndex(index) },
+                    onLongPress = { onEditEntryAtIndex(index) },
+                    onDelete = { onDeleteEntryAtIndex(index)},
                     toastMessage =  stringResource(R.string.wagon_error_toast_long_press_to_delete),
                 )
                 HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
@@ -119,6 +121,7 @@ private fun WagonErrorListPreview() {
         WagonErrorList(
             entries = dummyEntries,
             modifier = Modifier.fillMaxSize(),
+            onEditEntryAtIndex = {},
             onDeleteEntryAtIndex = { /* preview: no-op */ },
         )
     }

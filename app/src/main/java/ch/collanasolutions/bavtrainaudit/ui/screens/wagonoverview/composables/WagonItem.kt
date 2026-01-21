@@ -347,6 +347,7 @@ fun WagonItem(
                                 deficitWeight = deficitWeight,
                                 commentsOrEditWeight = editWeight,
                                 onLongPress = onAddErrorClick,
+                                onDelete = {},
                                 toastMessage = stringResource(R.string.wagon_item_navigate)
                             )
                             if (!isLast) {

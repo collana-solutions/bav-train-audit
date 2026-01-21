@@ -16,9 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.screens.wagonerrors.composables.*
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
@@ -42,8 +44,14 @@ fun WagonErrorScreen(
 
     // Clean Form fields
     var carOwner by remember { mutableStateOf(currentWagon!!.vkm) }
+    var wagonUn by remember { mutableStateOf(currentWagon!!.unoGs) }
     var comments by remember { mutableStateOf("") }
     var selectedErrorCode by remember { mutableStateOf<WagonErrorCodeState?>(null) }
+
+    //dialogs
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    var workingEntry by remember { mutableStateOf<WagonErrorEntryState?>(null) }
 
     // Validation state
     var showErrors by remember { mutableStateOf(false) }
@@ -70,11 +78,44 @@ fun WagonErrorScreen(
     fun onDeleteError(index: Int) {
         if (index in currentWagon!!.errors.indices) {
             val entry = currentWagon!!.errors[index]
+
+            workingEntry = entry
+            showDeleteDialog = true
+
+        }
+    }
+    
+    fun onEditEntry(index: Int) {
+        if (index in currentWagon!!.errors.indices) {
+            val entry = currentWagon!!.errors[index]
+            //fill the fields of forms with actual data
+            comments = entry.comments
+            wagonUn = entry.wagonUn
+            selectedErrorCode = entry.errorCode
+            carOwner = entry.carOwner
+
+            //delete the editing entry to avoid duplicity
             viewModel.removeWagonError(entry)
         }
     }
 
     // ---------- UI ----------
+
+    //DELETE DIALOG
+    BasicDialog(
+        visible = showDeleteDialog,
+        onDismiss = { showDeleteDialog = false },
+        title = stringResource(R.string.dialog_delete_wagon_error_entry),
+        text = workingEntry?.let {
+            stringResource(R.string.dialog_delete_wagon_error_entry_message, it.errorCode.code)
+        } ?: "Error: No train selected",
+        confirmText = stringResource(R.string.delete),
+        cancelText = stringResource(R.string.cancel),
+        onConfirm = {
+            showDeleteDialog = false
+            workingEntry?.let { viewModel.removeWagonError(it) }
+        },
+    )
 
     Column(
         modifier = Modifier
@@ -84,7 +125,7 @@ fun WagonErrorScreen(
         WagonErrorForm(
             carOwner = carOwner,
             onCarOwnerChange = { carOwner = it },
-            wagonUn = currentWagon!!.unoGs,
+            wagonUn = wagonUn,//currentWagon!!.unoGs,
             selectedErrorCode = selectedErrorCode,
             onSelectedErrorCodeChange = { selectedErrorCode = it },
             comments = comments,
@@ -93,11 +134,13 @@ fun WagonErrorScreen(
             validationError = validationError,
             errorCodeOptions = errorCodeOptions,
             onAddEntry = ::onAddError,
+
         )
         Spacer(modifier = Modifier.height(16.dp))
 
         WagonErrorList(
             entries = currentWagon!!.errors,
+            onEditEntryAtIndex = ::onEditEntry,
             onDeleteEntryAtIndex = ::onDeleteError,
             modifier = Modifier
                 .fillMaxWidth()

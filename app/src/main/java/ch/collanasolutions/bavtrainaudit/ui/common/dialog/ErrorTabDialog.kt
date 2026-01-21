@@ -201,6 +201,7 @@ fun ErrorTabDialog(
                                         deficitWeight = deficitWeight,
                                         commentsOrEditWeight = commentsWeight,
                                         onLongPress = { /* Do Nothing */ },
+                                        onDelete = {},
                                         toastMessage =  stringResource(R.string.no_action_toast)
                                     )
                                     if (index != currentWagon.errors.lastIndex) {

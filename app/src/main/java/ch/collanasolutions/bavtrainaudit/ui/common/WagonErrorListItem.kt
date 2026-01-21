@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -40,6 +44,7 @@ fun WagonErrorListItem(
     deficitWeight: Float,
     commentsOrEditWeight: Float,
     onLongPress: () -> Unit,
+    onDelete: () -> Unit,
     toastMessage: String
 ) {
     val context = LocalContext.current
@@ -89,12 +94,26 @@ fun WagonErrorListItem(
                 modifier = Modifier.weight(commentsOrEditWeight),
                 tint = Color.Black
             )
-        else
+        else {
             Text(
                 text = entry.errorCode.deficit,
                 style = textStyle,
                 modifier = Modifier.weight(deficitWeight),
             )
+
+            // Delete button
+            IconButton(
+                onClick = onDelete, modifier = Modifier.size(32.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.material_symbols_light_delete_outline_rounded),
+                    contentDescription = stringResource(R.string.delete),
+                    modifier = Modifier.size(24.dp).weight(0.10f)
+                )
+            }
+
+        }
+
 
     }
 }
@@ -131,6 +150,7 @@ private fun WagonErrorListItemPreview() {
             deficitWeight = 0.35f,
             commentsOrEditWeight = 0.35f,
             onLongPress = {},
+            onDelete = {},
             toastMessage =  stringResource(R.string.wagon_error_toast_long_press_to_delete)
         )
     }

@@ -9,28 +9,41 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
@@ -51,6 +64,7 @@ fun WagonErrorForm(
     validationError: String?,
     errorCodeOptions: List<WagonErrorCodeState>,
     onAddEntry: (WagonErrorEntryState) -> Unit,
+    onSave: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
@@ -145,7 +159,9 @@ fun WagonErrorForm(
                                 optionLabel = { it.completeName },
                             ),
                             onValueChange = { selected ->
-                                val code = selected ?: return@CustomField
+                                onSelectedErrorCodeChange(selected)
+
+                                /*val code = selected ?: return@CustomField
 
                                 val newEntry = WagonErrorEntryState(
                                     carOwner = carOwner,
@@ -158,7 +174,7 @@ fun WagonErrorForm(
 
                                 onSelectedErrorCodeChange(null)
                                 onCommentsChange("")
-                                focusManager.clearFocus()
+                                focusManager.clearFocus()*/
                             },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
@@ -166,23 +182,66 @@ fun WagonErrorForm(
                     }
                 }
 
-                CustomField(
-                    field = FormField.Text(
-                        key = "comments",
-                        label = stringResource(R.string.wagon_error_comments_label),
-                        value = comments,
-                        showError = showErrors,
-                        enabled = true,
-                        maxWidth = 475.dp,
-                        singleLine = false,
-                        required = false,
-                    ),
-                    onValueChange = { onCommentsChange(it) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() },
-                    ),
-                )
+                // Comments field with SAVE button on the right
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.widthIn(max = 570.dp),
+                ) {
+                    CustomField(
+                        field = FormField.Text(
+                            key = "comments",
+                            label = stringResource(R.string.wagon_error_comments_label),
+                            value = comments,
+                            showError = showErrors,
+                            enabled = true,
+                            maxWidth = 400.dp,
+                            singleLine = false,
+                            required = false,
+                        ),
+                        onValueChange = { onCommentsChange(it) },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() },
+                        ),
+                    )
+                    
+                    // SAVE button aligned to bottom of comments field
+                    Column(
+                        modifier = Modifier.height(200.dp),
+                        verticalArrangement = Arrangement.Bottom
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val newEntry = WagonErrorEntryState(
+                                    carOwner = carOwner,
+                                    wagonUn = wagonUn,
+                                    errorCode = selectedErrorCode ?: return@OutlinedButton,
+                                    comments = comments,
+                                )
+
+                                onAddEntry(newEntry)
+
+                                onSelectedErrorCodeChange(null)
+                                onCommentsChange("")
+
+                            },
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = Color.White,
+                                contentColor = Color(0xFFDC0018)
+                            ),
+                            border = ButtonDefaults.outlinedButtonBorder.copy(
+                                width = 1.dp,
+                                brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFDC0018))
+                            ),
+                            shape = androidx.compose.ui.graphics.RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = "SPEICHERN",
+                                fontSize = 14.sp
+                            )
+                        }                    }
+                }
             }
 
             validationError?.let { errorText ->
@@ -199,7 +258,7 @@ fun WagonErrorForm(
 
 @Preview(
     showBackground = true,
-    widthDp = 1200,
+    widthDp = 1280,
     heightDp = 500,
     name = "WagonErrorForm Preview",
 )
