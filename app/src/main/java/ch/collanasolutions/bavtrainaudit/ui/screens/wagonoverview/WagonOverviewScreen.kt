@@ -121,7 +121,10 @@ fun WagonOverviewScreen(
         TrainInfoHeader(
             trainInfo = trainInfo!!,
             enabled = isTrainInfoHeaderEnabled,
-            onEditClick = { isTrainInfoHeaderEnabled = !isTrainInfoHeaderEnabled },
+            onEditClick = {
+                /*navigate back to trainInfo screen*/
+                onNavigate(RoutesNav.TrainInfo.name)
+            }, //{ isTrainInfoHeaderEnabled = !isTrainInfoHeaderEnabled },
             onTrainInfoChanged = ::onUpdateHeaderTrainInfo,
         )
 

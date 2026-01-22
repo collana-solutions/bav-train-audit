@@ -221,7 +221,19 @@ fun TrainAuditNavigation(
                     WagonOverviewScreen(
                         viewModel = viewModel,
                         // Navigates to WagonErrors after saving selectedWagon in MainViewModel
-                        onNavigate = { route -> navController.navigate(route) }
+                        onNavigate = { route -> 
+                            if (route == RoutesNav.TrainInfo.name) {
+                                // When navigating back to TrainInfo, pop WagonOverview from stack
+                                navController.navigate(route) {
+                                    popUpTo(RoutesNav.TrainInfo.name) {
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
+                                }
+                            } else {
+                                navController.navigate(route)
+                            }
+                        }
                     )
                 }
 
