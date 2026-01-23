@@ -125,17 +125,19 @@ fun TrainInfoScreen(
                 var updatedState = state
                 
                 if (state.trainDate.isBlank()) {
-                    updatedState = updatedState.copy(
+                    //do not show the date until START is clicked
+                    /*updatedState = updatedState.copy(
                         trainDate = java.time.LocalDate.now().format(
                             java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
                         )
                     )
-                    needsUpdate = true
+                    needsUpdate = true*/
                 }
                 
                 if (state.startTime == null) {
-                    updatedState = updatedState.copy(startTime = java.time.LocalTime.now())
-                    needsUpdate = true
+                    //do not show the time until START is clicked
+                    //updatedState = updatedState.copy(startTime = java.time.LocalTime.now())
+                    //needsUpdate = true
                 }
                 
                 if (needsUpdate) {
@@ -207,13 +209,24 @@ fun TrainInfoScreen(
         viewModel.updateSelectedTrain(trainInfoUpdated)
     }
 
+    //ONLY START BUTTON
     fun onConfirmButtonClick() {
-        val errorCode = formState!!.validate(ValidationProcess.PROCESS_START)
+        //set actual date and time
+        var updatedFormState = formState!!.copy(
+            startTime = java.time.LocalTime.now(),
+            trainDate = java.time.LocalDate.now().format(
+                java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+            )
+        )
+
+        val errorCode = updatedFormState!!.validate(ValidationProcess.PROCESS_START)
         validationError = errorCode
         showErrors = errorCode != null
 
         if (errorCode == null) {
-            val updatedFormState = formState!!.copy(status = TrainStatusType.IN_PROGRESS)
+            updatedFormState = updatedFormState!!.copy(
+                status = TrainStatusType.IN_PROGRESS,
+                )
             onUpdateForm(updatedFormState) // This already calls updateSelectedTrain() which saves to DB
 
             onNavigate(RoutesNav.WagonOverview.name)
@@ -336,7 +349,7 @@ fun TrainInfoScreen(
                     field = FormField.Time(
                         key = "startTime",
                         label = stringResource(R.string.train_info_start_time_label),
-                        value = formState!!.startTime ?: java.time.LocalTime.now(),
+                        value = formState!!.startTime,// ?: java.time.LocalTime.now(),
                         showError = showErrors,
                         enabled = false,
                     ),
