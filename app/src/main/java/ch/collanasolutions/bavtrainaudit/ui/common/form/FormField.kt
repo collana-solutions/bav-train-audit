@@ -63,6 +63,35 @@ sealed class FormField<T>(
     )
 
     /**
+     * Text field with two parts separated by a hyphen.
+     *
+     * Typical uses: codes like "CH-HOLCH" where first part has 1-3 capital letters
+     * and second part has up to 10 capital letters.
+     * [value] is the complete string including the hyphen separator (e.g., "CH-HOLCH").
+     */
+    data class TextSeparated(
+        override val key: String,
+        override val label: String,
+        override val value: String,
+        override val error: String? = null,
+        override val required: Boolean = true,
+        override val showError: Boolean = false,
+        override val enabled: Boolean = true,
+        override val maxWidth: Dp = 340.dp,
+        override val outsideLabel: Boolean = true,
+    ) : FormField<String>(
+        key,
+        label,
+        value,
+        error,
+        required,
+        showError,
+        enabled,
+        maxWidth,
+        outsideLabel
+    )
+
+    /**
      * Integer number field.
      *
      * Typical uses: counts, ages, units…

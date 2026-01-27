@@ -60,7 +60,11 @@ fun WagonErrorScreen(
     // ---------- ACTIONS ----------
 
     fun onValidate(): String? {
-        if (carOwner.isBlank()) {
+        val trimmedOwner = carOwner.trim()
+        if (trimmedOwner.length !in 4..14) {
+            return context.getString(R.string.wagon_error_car_owner_required)
+        }
+        if (trimmedOwner.substringBefore("-").length < 3) {
             return context.getString(R.string.wagon_error_car_owner_required)
         }
         return null

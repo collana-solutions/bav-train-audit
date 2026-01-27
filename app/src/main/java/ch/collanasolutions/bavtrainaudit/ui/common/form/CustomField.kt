@@ -173,6 +173,127 @@ fun <T> CustomField(
             }
         }
 
+        is FormField.TextSeparated -> {
+            val parts = field.value.split("-")
+            var part1 by remember(field.key) { mutableStateOf(parts.getOrNull(0)?.uppercase() ?: "") }
+            var part2 by remember(field.key) { mutableStateOf(parts.getOrNull(1)?.uppercase() ?: "") }
+
+            val error = field.error
+            
+            // Validation: part1 must be 1-3 capital letters, part2 must be up to 10 capital letters
+            val part1Valid = part1.isEmpty() || (part1.length in 1..3 && part1.all { it.isLetter() && it.isUpperCase() })
+            val part2Valid = part2.isEmpty() || (part2.length <= 10 && part2.all { it.isLetter() && it.isUpperCase() })
+            
+            val requiredError = field.required && (part1.isBlank() || part2.isBlank())
+            val validationError = !part1Valid || !part2Valid
+            val isError = field.showError && (error != null || requiredError || validationError)
+
+            val labelColor = when {
+                isError -> errorLabelColor
+                !field.enabled -> disabledLabelColor
+                else -> normalLabelColor
+            }
+
+            val baseOptions = keyboardOptions ?: KeyboardOptions.Default
+            val effectiveKeyboardOptions = baseOptions
+
+            Column(
+                modifier = modifier.widthIn(max = field.maxWidth),
+            ) {
+                if (field.outsideLabel) {
+                    Text(
+                        text = field.label,
+                        color = labelColor,
+                        style = labelTextStyle,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
+
+                // Row with two text fields separated by hyphen
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    // First field (1-3 capital letters)
+                    OutlinedTextField(
+                        value = part1,
+                        onValueChange = { newValue ->
+                            val filtered = newValue.uppercase().filter { it.isLetter() }.take(3)
+                            part1 = filtered
+                            // Update combined value
+                            onValueChange("$filtered-$part2" as T)
+                        },
+                        isError = isError && !part1Valid,
+                        enabled = field.enabled,
+                        singleLine = true,
+                        modifier = Modifier.weight(0.3f),
+                        keyboardOptions = effectiveKeyboardOptions,
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) }
+                        ),
+                    )
+
+                    // Hyphen separator
+                    Text(
+                        text = "-",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+
+                    // Second field (up to 10 capital letters)
+                    OutlinedTextField(
+                        value = part2,
+                        onValueChange = { newValue ->
+                            val filtered = newValue.uppercase().filter { it.isLetter() }.take(10)
+                            part2 = filtered
+                            // Update combined value
+                            onValueChange("$part1-$filtered" as T)
+                        },
+                        isError = isError && !part2Valid,
+                        enabled = field.enabled,
+                        singleLine = true,
+                        modifier = Modifier.weight(0.7f),
+                        keyboardOptions = effectiveKeyboardOptions,
+                        keyboardActions = resolvedKeyboardActions,
+                    )
+                }
+
+                // Supporting text for errors
+                if (field.showError) {
+                    when {
+                        error != null -> Text(
+                            text = error,
+                            style = helperTextStyle,
+                            color = errorLabelColor,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+
+                        requiredError -> Text(
+                            text = stringResource(R.string.form_error_required),
+                            style = helperTextStyle,
+                            color = errorLabelColor,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+
+                        validationError -> Text(
+                            text = "Format: 1-3 letters - up to 10 letters (e.g., CH-HOLCH)",
+                            style = helperTextStyle,
+                            color = errorLabelColor,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+                    }
+                } else {
+                    // Keep consistent height
+                    Text(
+                        text = " ",
+                        style = helperTextStyle,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+            }
+        }
+
         is FormField.IntNumber -> {
             val text = field.value?.toString().orEmpty()
             val error = field.error

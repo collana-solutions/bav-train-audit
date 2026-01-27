@@ -111,7 +111,7 @@ fun WagonErrorForm(
                         horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
                     ) {
                         CustomField(
-                            field = FormField.Text(
+                            field = FormField.TextSeparated(
                                 key = "carOwner",
                                 label = stringResource(R.string.wagon_error_car_owner_label),
                                 value = carOwner,
