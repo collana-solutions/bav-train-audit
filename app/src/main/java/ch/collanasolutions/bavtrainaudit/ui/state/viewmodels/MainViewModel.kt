@@ -24,11 +24,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class MainViewModel(
     private val context: Context,
@@ -258,20 +261,42 @@ class MainViewModel(
                             }
                         }
 
-                        // Get recipient email from train data, fallback to empty if not set
-                        val recipients = if (train.emailTo.isNotBlank()) {
-                            arrayOf(train.emailTo)
+                        // Get recipient email "TO" from train data, fallback to empty if not set
+                        val emailTo = databaseService.getEvuByAbreviation(train.trainIdEvu.toString()).first().map { it.eMailUnternehmen }
+                        val recipients = if (emailTo.isNotEmpty()) {
+                            emailTo.filterNotNull().toTypedArray()
                         } else {
                             arrayOf("") // User will need to fill in email app
                         }
-                        
-                        val subject = "Prüfprotokoll Betriebskontrolle Güterzüge - Zug ${train.trainNumber ?: train.trainId}"
+
+                        // Get recipient email "CC" from train data, fallback to empty if not set
+                        val auditorCodeFromEvu = databaseService.getEvuByAbreviation(train.trainIdEvu.toString()).firstOrNull()?.map { it.apBavP21Unternehmen }?.firstOrNull()
+                        val recepientsCC_1 = auditorCodeFromEvu?.let { code ->
+                            databaseService.getAuditorByCode(code.toString())?.eMailAuditor
+                        } ?: ""
+                        println("EMAIL CC 1: $recepientsCC_1")
+
+                        //Get recepient email "CC" from train data auditorEmailFromAuditors
+                        val recepientsCC_2 = databaseService.getAuditorByCode(train.trainIdAuditor?.substringBefore(" ").toString())?.eMailAuditor ?: ""
+                        println("EMAIL CC 2: $recepientsCC_2")
+
+                        val recepientsCC = listOf(recepientsCC_1, recepientsCC_2)
+                            .filter { it.isNotEmpty() }
+                            .distinct()
+                            .toTypedArray()
+
+                        Timber.log(1, "Email CC: ", recepientsCC.contentToString())
+                        println("EMAIL CC: " + recepientsCC.contentToString())
+
+                        val dateStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        val subject = "BAV_${train.trainNumber ?: train.trainId}_${train.trainControlStation}_$dateStamp"
                         
                         // Send email with attachments
                         if (attachments.isNotEmpty()) {
                             emailHelper.sendEmailWithMultipleAttachments(
                                 context = context,
                                 recipients = recipients,
+                                ccRecipients = recepientsCC,
                                 subject = subject,
                                 languageTemplate = when (train.trainLanguage) {
                                     "DE" -> EmailTemplates.Language.DE

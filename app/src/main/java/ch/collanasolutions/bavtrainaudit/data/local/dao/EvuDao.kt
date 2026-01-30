@@ -35,8 +35,8 @@ interface EvuDao {
     suspend fun getById(id: Int): EvuEntity?
     
     @Query("SELECT * FROM evu WHERE abkurzung_unternehmen = :abbreviation")
-    suspend fun getByAbbreviation(abbreviation: String): EvuEntity?
-    
+    fun getByAbbreviation(abbreviation: String): Flow<List<EvuEntity>>
+
     @Query("""
         SELECT * FROM evu 
         WHERE name_unternehmen LIKE '%' || :query || '%'

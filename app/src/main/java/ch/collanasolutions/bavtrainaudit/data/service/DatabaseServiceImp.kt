@@ -115,9 +115,18 @@ class DatabaseServiceImpl(
         return evuRepository.getAllEvus()
     }
 
+    override suspend fun getEvuByAbreviation(abreviation: String): Flow<List<EvuEntity>> {
+        return evuRepository.getEvuByAbbreviation(abreviation)
+    }
+
+
     // ---------- AUDITORS
     override suspend fun getAuditorOptions(): Flow<List<AuditorEntity>> {
         return auditorRepository.getAllAuditors()
+    }
+
+    override suspend fun getAuditorByCode(abkurzung: String): AuditorEntity? {
+        return auditorRepository.getAuditorByAbkurzung(abkurzung)
     }
 
     // ---------- MEASURES

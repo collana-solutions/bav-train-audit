@@ -643,6 +643,8 @@ fun TrainInfoScreen(
                     }
 
                     // Third logical row: EmailTo
+                    //not used for now
+/*
                     FlowRow(
                         maxItemsInEachRow = 2,
                         horizontalArrangement = Arrangement.spacedBy(horizonalSpacing),
@@ -666,6 +668,7 @@ fun TrainInfoScreen(
                         )
 
                     }
+*/
                 }
 
                 // Right block: Comments (multiline, last field → Done)

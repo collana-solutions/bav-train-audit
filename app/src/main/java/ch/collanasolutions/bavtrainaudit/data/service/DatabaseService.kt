@@ -42,8 +42,12 @@ interface DatabaseService {
 
     suspend fun getEvuIdOptions(): Flow<List<EvuEntity>>
 
+    suspend fun getEvuByAbreviation(abreviation: String): Flow<List<EvuEntity>>
+
     // --------- AUDITORS
     suspend fun getAuditorOptions(): Flow<List<AuditorEntity>>
+
+    suspend fun getAuditorByCode(abkurzung: String): AuditorEntity?
 
     // -------- MEASURES
     suspend fun getMeasuresOptions(): Flow<List<MeasuresEntity>>

@@ -17,7 +17,7 @@ class EvuRepository(
         return evuDao.getById(id)
     }
     
-    suspend fun getEvuByAbbreviation(abbreviation: String): EvuEntity? {
+    suspend fun getEvuByAbbreviation(abbreviation: String): Flow<List<EvuEntity>> {
         return evuDao.getByAbbreviation(abbreviation)
     }
     
