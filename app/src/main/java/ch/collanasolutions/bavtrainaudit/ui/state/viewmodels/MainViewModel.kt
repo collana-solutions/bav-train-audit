@@ -2,6 +2,7 @@ package ch.collanasolutions.bavtrainaudit.ui.state.viewmodels
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.remember
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,6 +20,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.utils.PreferencesManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +43,8 @@ class MainViewModel(
     //managing UI states
     private val _uiState = MutableStateFlow(TrainUiState())
     val uiState: StateFlow<TrainUiState> = _uiState.asStateFlow()
+
+    val preferencesManager = PreferencesManager(context)
 
     // trainData collection
     /*val trainData: StateFlow<List<TrainlistEntity>?> = trainlistRepository.trainData.stateIn(
@@ -288,6 +292,15 @@ class MainViewModel(
                         Timber.log(1, "Email CC: ", recepientsCC.contentToString())
                         println("EMAIL CC: " + recepientsCC.contentToString())
 
+                        //BCC from Shared Pref filled in ImportScreen
+                        val emailBCCvalue = preferencesManager.getEmailBCC()
+                        val recepientBCC = listOf(emailBCCvalue)
+                            .filter { it.isNotEmpty() }
+                            .distinct()
+                            .toTypedArray()
+
+                        println("EMAIL BCC: " + recepientBCC.contentToString())
+
                         val dateStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
                         val subject = "BAV_${train.trainNumber ?: train.trainId}_${train.trainControlStation}_$dateStamp"
                         
@@ -297,6 +310,7 @@ class MainViewModel(
                                 context = context,
                                 recipients = recipients,
                                 ccRecipients = recepientsCC,
+                                bccRecipients = recepientBCC,
                                 subject = subject,
                                 languageTemplate = when (train.trainLanguage) {
                                     "DE" -> EmailTemplates.Language.DE

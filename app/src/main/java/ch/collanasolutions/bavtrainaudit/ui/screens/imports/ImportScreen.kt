@@ -9,12 +9,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,10 +28,13 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
+import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportFileItem
 import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportUiState
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.ImportViewModel
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
+import ch.collanasolutions.bavtrainaudit.utils.PreferencesManager
 import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.*
@@ -49,6 +56,7 @@ fun ImportScreen(
 
     ) {
     val context = LocalContext.current
+    val preferencesManager = remember { PreferencesManager(context) }
     Timber.d("ImportScreen using MainViewModel instance: ${System.identityHashCode(mainViewModel)}")
     val uiStateImport by viewModel.uiStateImport.collectAsState()
     
@@ -116,6 +124,8 @@ fun ImportScreen(
     
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var currentImportItem by remember { mutableStateOf<ImportFileItem?>(null) }
+    var emailBCCvalue by remember { mutableStateOf(preferencesManager.getEmailBCC()) }
+    var isEditingEmailBCC by remember { mutableStateOf(false) }
     
     // Show loading/success/error dialog based on import state
     LaunchedEffect(uiStateImport) {
@@ -151,7 +161,7 @@ fun ImportScreen(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(36.dp),
             verticalArrangement = Arrangement.spacedBy(26.dp),
-            modifier = Modifier.weight(0.8f)
+            modifier = Modifier.weight(1f)
         ) {
             items(importItems) { item ->
                 ImportFileCard(
@@ -304,6 +314,56 @@ fun ImportScreen(
                         errorMessage = error
                     },
                     isLoading = currentImportItem?.id == item.id && uiStateImport is ImportUiState.Loading
+                )
+            }
+        }
+
+        // Custom text field with edit icon
+        Row(
+            modifier = Modifier
+                .width(600.dp)
+                .padding(horizontal = 10.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CustomField(
+                field = FormField.Text(
+                    key = "emailBCC",
+                    label = "EMAIL BAV BCC",
+                    value = emailBCCvalue,
+                    enabled = isEditingEmailBCC,
+                    required = false,
+                    showError = false,
+                    maxWidth = 600.dp,
+                    outsideLabel = true
+                ),
+                onValueChange = { emailBCCvalue = it },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        isEditingEmailBCC = false
+                        preferencesManager.saveEmailBCC(emailBCCvalue)
+                    }
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            
+            // Edit icon button
+            IconButton(
+                onClick = {
+                    if (isEditingEmailBCC) {
+                        // Save when toggling from edit mode to view mode
+                        preferencesManager.saveEmailBCC(emailBCCvalue)
+                    }
+                    isEditingEmailBCC = !isEditingEmailBCC
+                },
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = if (isEditingEmailBCC) "Save" else "Edit",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }

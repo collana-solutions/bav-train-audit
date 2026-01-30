@@ -51,6 +51,7 @@ class EmailHelper {
         context: Context,
         recipients: Array<String>,
         ccRecipients: Array<String>? = null,
+        bccRecipients: Array<String>? = null,
         subject: String,
         //body: String,
         languageTemplate: EmailTemplates.Language,
@@ -77,6 +78,7 @@ class EmailHelper {
             type = "message/rfc822"
             putExtra(Intent.EXTRA_EMAIL, recipients)
             ccRecipients?.let { putExtra(Intent.EXTRA_CC, it) }
+            bccRecipients?.let { putExtra(Intent.EXTRA_BCC, it) }
             putExtra(Intent.EXTRA_SUBJECT, subject)
             putExtra(Intent.EXTRA_TEXT, body)
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
