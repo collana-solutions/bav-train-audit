@@ -87,7 +87,7 @@ class MainViewModel(
     val errorCodesOptions: StateFlow<List<String>> = _errorCodesOptions.asStateFlow()
 
     // CSV Exporter
-    private val csvExporter = TrainAuditCsvExporter()
+    private val csvExporter = TrainAuditCsvExporter(context)
     val csvExportState: StateFlow<TrainAuditCsvExporter.ExportState> = csvExporter.exportState
     
     // PDF Generator

@@ -29,28 +29,29 @@ data class ActiveWagonDataEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
     val id: Long = 0,
-    
+
     @ColumnInfo(name = "train_audit_id")
     val trainAuditId: Long,
-    
+
     @ColumnInfo(name = "wagon_nr")
     val wagonNr: String,
-    
+
     @ColumnInfo(name = "tara")
     val tara: String,
-    
+
     @ColumnInfo(name = "weight_net")
     val weightNet: String,
-    
+
     @ColumnInfo(name = "weight_brute")
     val weightBrute: String,
-    
+
     @ColumnInfo(name = "uno_gs")
     val unoGs: String,
-    
+
     @ColumnInfo(name = "vkm")
     val vkm: String = "",
-    
+
     @ColumnInfo(name = "status_color")
     val statusColor: String // WagonStatusColorType.name (GREEN, YELLOW, NONE)
+
 )

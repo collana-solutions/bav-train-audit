@@ -1,7 +1,9 @@
 package ch.collanasolutions.bavtrainaudit.data.csv
 
+import android.content.Context
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +21,7 @@ import java.time.format.DateTimeFormatter
  * Exports train audit data to CSV format matching BAV Excel template
  * Format: One row per wagon with all train and error information
  */
-class TrainAuditCsvExporter {
+class TrainAuditCsvExporter(private val context: Context) {
 
     /**
      * Export state to track progress and status
@@ -236,8 +238,9 @@ class TrainAuditCsvExporter {
             // 24. Wagnenummer
             add(wagon?.wagonNr ?: "")
             
-            // 25. Fehler (error description or empty)
-            add(error?.errorCode?.department ?: "")
+            // 25. Fehler (Checked by status_color in wagon_data)
+            //add(error?.errorCode?.department ?: "")
+            add(wagon?.hasFailure(context) ?: "")
             
             // 26. Fehlercode
             add(error?.errorCode?.code ?: "")

@@ -1,5 +1,7 @@
 package ch.collanasolutions.bavtrainaudit.ui.state.data
 
+import android.content.Context
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 
 data class WagonDataState(
@@ -12,4 +14,17 @@ data class WagonDataState(
     val numberOfRegisteredErrors: Int,
     val errors: List<WagonErrorEntryState>,
     val statusColor: WagonStatusColorType
-)
+
+) {
+    /**
+     * Returns the failure status as a localized string.
+     * @param context Context needed to resolve string resources
+     */
+    fun hasFailure(context: Context): String {
+        return when (statusColor) {
+            WagonStatusColorType.ORANGE, WagonStatusColorType.YELLOW -> context.getString(R.string.wagon_failure_yes)
+            WagonStatusColorType.GREEN -> context.getString(R.string.wagon_failure_no)
+            else -> ""
+        }
+    }
+}
