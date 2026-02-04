@@ -182,6 +182,28 @@ private fun parseTimeFromIso(timeString: String?): LocalTime? {
 }
 
 /**
+ * Convert wagons with errors from TrainInfoState to List<ActiveWagonWithErrors>
+ * Useful for PDF generation
+ */
+fun TrainInfoState.toActiveWagonsWithErrors(): List<ActiveWagonWithErrors> {
+    return wagons.mapIndexed { wagonIndex, wagonState ->
+        val wagonEntity = wagonState.toActiveWagonDataEntity(
+            trainAuditId = 0, // Not needed for PDF
+            id = wagonIndex.toLong()
+        )
+        val errorEntities = wagonState.errors.map { errorState ->
+            errorState.toActiveWagonErrorEntity(
+                wagonId = wagonIndex.toLong()
+            )
+        }
+        ActiveWagonWithErrors(
+            wagon = wagonEntity,
+            errors = errorEntities
+        )
+    }
+}
+
+/**
  * Convert complete TrainInfoState with nested wagons and errors to entities
  * Returns a triple of (train entity, wagon entities, error entities)
  * Useful for bulk insertion

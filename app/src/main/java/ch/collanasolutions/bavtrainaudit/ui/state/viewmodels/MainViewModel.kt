@@ -11,7 +11,9 @@ import ch.collanasolutions.bavtrainaudit.data.email.EmailHelper
 import ch.collanasolutions.bavtrainaudit.data.email.EmailTemplates
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveWagonsWithErrors
 import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
+import ch.collanasolutions.bavtrainaudit.data.pdf.PdfReportData
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainUiState
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
@@ -91,7 +93,7 @@ class MainViewModel(
     val csvExportState: StateFlow<TrainAuditCsvExporter.ExportState> = csvExporter.exportState
     
     // PDF Generator
-    private val pdfGenerator = BavInspectionPdfGenerator()
+    private val pdfGenerator = BavInspectionPdfGenerator(context)
     val pdfGenerationState: StateFlow<BavInspectionPdfGenerator.PdfGenerationState> = pdfGenerator.pdfState
     
     // Email Helper
@@ -229,7 +231,26 @@ class MainViewModel(
                 
                 // Generate PDF report
                 val pdfPath = "${outputDir.absolutePath}/BAV-inspection_report_ID-${train.trainId}.pdf"
-                pdfGenerator.createInspectionReport(pdfPath)
+                
+                // Get EVU data for the report
+                val evuData = train.trainIdEvu?.let { evuId ->
+                    databaseService.getEvuByAbreviation(evuId).firstOrNull()?.firstOrNull()
+                }
+                
+                // Get wagons with errors for the report
+                val wagonsWithErrors = train.toActiveWagonsWithErrors()
+                
+                // Create report data
+                val reportData = PdfReportData(
+                    trainAudit = train.toActiveTrainAuditEntity(),
+                    evu = evuData,
+                    controlNumber = train.trainNumber ?: 0,
+                    wagonsWithErrors = wagonsWithErrors,
+                    measureText = train.measure ?: "",
+                    protocolCreatedAt = System.currentTimeMillis()
+                )
+                
+                pdfGenerator.createInspectionReport(pdfPath, reportData)
                 Timber.d("PDF report created: $pdfPath")
                 
                 // Generate CSV export

@@ -1,26 +1,73 @@
 package ch.collanasolutions.bavtrainaudit.data.pdf
 
+import android.content.Context
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonWithErrors
+import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import com.itextpdf.kernel.colors.ColorConstants
+import com.itextpdf.io.image.ImageDataFactory
 import com.itextpdf.kernel.colors.DeviceRgb
+import com.itextpdf.kernel.events.Event
+import com.itextpdf.kernel.events.IEventHandler
+import com.itextpdf.kernel.events.PdfDocumentEvent
+import com.itextpdf.kernel.geom.PageSize
+import com.itextpdf.kernel.geom.Rectangle
+import com.itextpdf.kernel.pdf.PdfDocument
+import com.itextpdf.kernel.pdf.PdfPage
+import com.itextpdf.kernel.pdf.PdfWriter
+import com.itextpdf.kernel.pdf.canvas.PdfCanvas
+import com.itextpdf.layout.Canvas
+import com.itextpdf.layout.Document
+import com.itextpdf.layout.borders.Border
+import com.itextpdf.layout.borders.SolidBorder
+import com.itextpdf.layout.element.Cell
+import com.itextpdf.layout.element.Image
+import com.itextpdf.layout.element.Paragraph
+import com.itextpdf.layout.element.Table
+import com.itextpdf.layout.element.Text
+import com.itextpdf.layout.properties.TextAlignment
+import com.itextpdf.layout.properties.UnitValue
+import com.itextpdf.layout.properties.VerticalAlignment
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import timber.log.Timber
-import com.itextpdf.kernel.font.PdfFont
-import com.itextpdf.kernel.font.PdfFontFactory
-import com.itextpdf.kernel.geom.PageSize
-import com.itextpdf.kernel.pdf.PdfDocument
-import com.itextpdf.kernel.pdf.PdfWriter
-import com.itextpdf.layout.Document
-import com.itextpdf.layout.borders.SolidBorder
-import com.itextpdf.layout.element.Cell
-import com.itextpdf.layout.element.Paragraph
-import com.itextpdf.layout.element.Table
-import com.itextpdf.layout.properties.TextAlignment
-import com.itextpdf.layout.properties.UnitValue
-import java.io.File
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
-class BavInspectionPdfGenerator {
+/**
+ * Data class containing all information needed to generate the PDF
+ */
+data class PdfReportData(
+    val trainAudit: ActiveTrainAuditEntity,
+    val evu: EvuEntity?,
+    val controlNumber: Int,
+    val wagonsWithErrors: List<ActiveWagonWithErrors> = emptyList(),
+    val measureText: String = "",
+    val protocolCreatedAt: Long = System.currentTimeMillis()
+)
+
+class BavInspectionPdfGenerator(private val context: Context) {
+
+    companion object {
+        private const val LOGO_ASSET_PATH = "logo/Logo_RGB_farbig_EN_positiv.png"
+        private const val HEADER_HEIGHT = 30f
+        private const val FOOTER_HEIGHT = 30f
+        private const val MARGIN_LEFT = 50f
+        private const val MARGIN_RIGHT = 50f
+        private const val MARGIN_TOP = 70f
+        private const val MARGIN_BOTTOM = 50f
+        
+        // Colors
+        private val GRAY_BACKGROUND = DeviceRgb(230, 230, 230)
+        private val LIGHT_GRAY_BACKGROUND = DeviceRgb(245, 245, 245)
+        private val YELLOW_BACKGROUND = DeviceRgb(255, 255, 200)
+        private val CYAN_COLOR = DeviceRgb(0, 159, 218)
+    }
 
     /**
      * PDF generation state
@@ -35,31 +82,42 @@ class BavInspectionPdfGenerator {
     private val _pdfState = MutableStateFlow<PdfGenerationState>(PdfGenerationState.Idle)
     val pdfState: StateFlow<PdfGenerationState> = _pdfState.asStateFlow()
 
-    fun createInspectionReport(outputPath: String) {
+    /**
+     * Creates the inspection report PDF
+     * @param outputPath The file path where the PDF will be saved
+     * @param reportData The data to include in the report
+     */
+    fun createInspectionReport(outputPath: String, reportData: PdfReportData) {
         _pdfState.value = PdfGenerationState.InProgress
-        
+
         try {
-        val writer = PdfWriter(outputPath)
-        val pdfDoc = PdfDocument(writer)
-        val document = Document(pdfDoc, PageSize.A4)
+            val writer = PdfWriter(outputPath)
+            val pdfDoc = PdfDocument(writer)
+            val document = Document(pdfDoc, PageSize.A4)
 
-        // Set margins
-        document.setMargins(40f, 40f, 40f, 40f)
+            // Set margins to leave space for header and footer
+            document.setMargins(MARGIN_TOP, MARGIN_RIGHT, MARGIN_BOTTOM, MARGIN_LEFT)
 
-        // Add header
-        addHeader(document)
+            // Add event handlers for header and footer
+            val headerFooterHandler = HeaderFooterEventHandler(
+                trainNumber = reportData.trainAudit.trainNumber.toString(),
+                trainDate = formatDate(reportData.trainAudit.trainDate),
+                trainStation = reportData.trainAudit.trainControlStation ?: "",
+                protocolCreatedAt = reportData.protocolCreatedAt
+            )
+            pdfDoc.addEventHandler(PdfDocumentEvent.END_PAGE, headerFooterHandler)
 
-        // Add train info section
-        addTrainInfoSection(document)
+            // Add first page content
+            addFirstPageContent(document, reportData)
 
-        // Add defects section
-        addDefectsSection(document)
+            // Get total pages before closing (document.close() also closes pdfDoc)
+            val totalPages = pdfDoc.numberOfPages
+            
+            document.close()
 
-        // Add footer for additional pages
-        addFooterInfo(document)
+            // Log total pages for debugging
+            Timber.d("Total pages in document: $totalPages")
 
-        document.close()
-        
             _pdfState.value = PdfGenerationState.Success(outputPath)
             Timber.i("PDF generation successful: $outputPath")
         } catch (e: Exception) {
@@ -69,7 +127,7 @@ class BavInspectionPdfGenerator {
             throw e
         }
     }
-    
+
     /**
      * Reset the PDF generation state
      */
@@ -77,274 +135,646 @@ class BavInspectionPdfGenerator {
         _pdfState.value = PdfGenerationState.Idle
     }
 
-    private fun addHeader(document: Document) {
-        // Page number
-        val pageInfo = Paragraph("Seite 1 von 4")
+    /**
+     * Adds the first page content: logo, recipient info, and train info table
+     */
+    private fun addFirstPageContent(document: Document, reportData: PdfReportData) {
+        val trainAudit = reportData.trainAudit
+        val evu = reportData.evu
+        val year = extractYear(trainAudit.trainDate)
+
+        // Main layout table: Logo on left, Recipient on right
+        val mainTable = Table(UnitValue.createPercentArray(floatArrayOf(55f, 45f)))
+            .useAllAvailableWidth()
+            .setMarginBottom(15f)
+
+        // Left column: Logo and Control Number
+        val leftCell = Cell().setBorder(Border.NO_BORDER)
+        
+        // Add logo
+        try {
+            val logoData = loadLogoFromAssets()
+            if (logoData != null) {
+                val image = Image(ImageDataFactory.create(logoData))
+                    .setWidth(200f)
+                    .setMarginBottom(10f)
+                leftCell.add(image)
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Could not load logo image")
+            // Add text fallback
+            leftCell.add(Paragraph("Schweizerische Eidgenossenschaft")
+                .setFontSize(10f)
+                .setBold())
+            leftCell.add(Paragraph("Confédération suisse")
+                .setFontSize(9f)
+                .setItalic())
+            leftCell.add(Paragraph("Confederazione Svizzera")
+                .setFontSize(9f)
+                .setItalic())
+            leftCell.add(Paragraph("Confederaziun svizra")
+                .setFontSize(9f)
+                .setItalic())
+        }
+
+        // Add "Bundesamt für Verkehr BAV" below logo
+        leftCell.add(Paragraph("Bundesamt für Verkehr BAV")
             .setFontSize(9f)
+            .setBold()
+            .setMarginTop(5f))
+
+        // Add Control Number
+        leftCell.add(Paragraph()
+            .add(Text("Kontrolle Nr. ").setFontSize(10f))
+            .add(Text("${reportData.controlNumber}").setFontSize(10f).setBold())
+            .add(Text("   / $year").setFontSize(10f))
+            .setMarginTop(15f))
+
+        mainTable.addCell(leftCell)
+
+        // Right column: Recipient info in gray box
+        val rightCell = Cell().setBorder(Border.NO_BORDER)
+        
+        // "Dringend - per E-Mail an:" header
+        rightCell.add(Paragraph("Dringend - per E-Mail an:")
+            .setFontSize(10f)
+            .setBold()
+            .setUnderline()
             .setTextAlignment(TextAlignment.LEFT)
-        document.add(pageInfo)
+            .setMarginBottom(5f))
 
-        // Header table with train number, date, and station
-        val headerTable = Table(UnitValue.createPercentArray(floatArrayOf(33f, 33f, 34f)))
+        // EVU info box
+        val evuBox = Table(1)
             .useAllAvailableWidth()
-            .setMarginTop(5f)
+            .setBackgroundColor(GRAY_BACKGROUND)
+            .setBorder(SolidBorder(0.5f))
 
-        headerTable.addCell(createHeaderCell("Zugnummer:", "40159"))
-        headerTable.addCell(createHeaderCell("Kontrolldatum:", "28.08.2025"))
-        headerTable.addCell(createHeaderCell("Kontrollbahnhof:", "Basel Bad Bf"))
+        val evuInfo = buildEvuInfoString(evu)
+        evuBox.addCell(Cell()
+            .add(Paragraph(evuInfo).setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(8f))
 
-        document.add(headerTable)
+        rightCell.add(evuBox)
+        mainTable.addCell(rightCell)
 
-        // Control number and recipient
-        val controlTable = Table(UnitValue.createPercentArray(floatArrayOf(50f, 50f)))
-            .useAllAvailableWidth()
-            .setMarginTop(10f)
-
-        controlTable.addCell(createSimpleCell("Kontrolle Nr.\n3553", TextAlignment.LEFT))
-        controlTable.addCell(createSimpleCell("Dringend - per E-Mail an:", TextAlignment.RIGHT))
-
-        document.add(controlTable)
+        document.add(mainTable)
 
         // Title
-        val title = Paragraph("Prüfprotokoll Betriebskontrolle Güterzüge BAV")
+        document.add(Paragraph("Prüfprotokoll Betriebskontrolle Güterzüge BAV")
             .setFontSize(14f)
             .setBold()
             .setMarginTop(15f)
-            .setMarginBottom(10f)
-        document.add(title)
+            .setMarginBottom(10f))
 
         // Subtitle
-        val subtitle = Paragraph("Das Bundesamt für Verkehr (BAV) hat folgenden Zug kontrolliert:")
+        document.add(Paragraph("Das Bundesamt für Verkehr (BAV) hat folgenden Zug kontrolliert:")
             .setFontSize(10f)
-            .setMarginBottom(10f)
-        document.add(subtitle)
-    }
-
-    private fun addTrainInfoSection(document: Document) {
-        // Company info box
-        val companyBox = Table(1)
-            .useAllAvailableWidth()
-            .setBackgroundColor(DeviceRgb(230, 230, 230))
-            .setMarginBottom(10f)
-
-        val companyInfo = """BLS Cargo AG
-Bollwerk 27
-CH-3001 Bern
-+41 58 5124439
-customer-care.cargo@bls.ch"""
-
-        companyBox.addCell(Cell()
-            .add(Paragraph(companyInfo).setFontSize(9f))
-            .setBorder(SolidBorder(1f))
-            .setPadding(8f))
-
-        document.add(companyBox)
+            .setMarginBottom(10f))
 
         // Train details table
-        val trainTable = Table(UnitValue.createPercentArray(floatArrayOf(15f, 20f, 15f, 15f, 15f, 20f)))
-            .useAllAvailableWidth()
-            .setMarginBottom(10f)
-
-        trainTable.addCell(createLabelValueCell("Zug:", "40159"))
-        trainTable.addCell(createLabelValueCell("am:", "28.08.2025"))
-        trainTable.addCell(createLabelValueCell("EVU:", "BLSC"))
-        trainTable.addCell(createLabelValueCell("Debi:", "7049"))
-        trainTable.addCell(createLabelValueCell("von:", "10:25"))
-        trainTable.addCell(createLabelValueCell("/ 2025", ""))
-
-        trainTable.addCell(createLabelValueCell("in:", "Basel Bad Bf"))
-        trainTable.addCell(createLabelValueCell("von:", "Bierset"))
-        trainTable.addCell(createLabelValueCell("nach:", "Milano Smistamento"))
-        trainTable.addCell(createLabelValueCell("bis:", "11:00"))
-        trainTable.addCell(createLabelValueCell("kontrollierte Wagen:", "19"))
-        trainTable.addCell(createLabelValueCell("davon RID:", "0"))
-
-        document.add(trainTable)
-
-        // Defects header
-        val defectsHeader = Paragraph("Folgende Mängel wurden festgestellt (bleibt leer, wenn keine Mängel festgestellt wurden):")
-            .setFontSize(10f)
-            .setMarginTop(10f)
-            .setMarginBottom(10f)
-        document.add(defectsHeader)
+        addTrainDetailsTable(document, trainAudit, year)
+        
+        // Massnahmen section
+        addMassnahmenSection(document, reportData.measureText)
+        
+        // Bemerkungen section
+        addBemerkungenSection(document, trainAudit.comments)
+        
+        // Defects header and entries
+        addDefectsSection(document, reportData.wagonsWithErrors)
     }
 
-    private fun addDefectsSection(document: Document) {
-        // Defect 1
-        addDefectEntry(document,
-            wagonNumber = "31 80 4954 311-5",
-            wagenhalter = "D-AAEC",
-            errorCode = "5.2.3.2",
-            classification = "5",
-            description = """Pufferteller:
-Verriefungen an den Berührungsflächen
-- mehr als 2 scharfkantige Verriefungen > 3 mm Tiefe und Länge > 50 mm""",
-            measure = "Aussetzen",
-            bavMeasure = "L) Beheben vor Weiterfahrt",
-            bavRemarks = ""
-        )
-
-        // Defect 2
-        addDefectEntry(document,
-            wagonNumber = "31 80 4954 230-7",
-            wagenhalter = "D-AAEC",
-            errorCode = "5.2.3.2",
-            classification = "5",
-            description = """Pufferteller:
-Verriefungen an den Berührungsflächen
-- mehr als 2 scharfkantige Verriefungen > 3 mm Tiefe und Länge > 50 mm""",
-            measure = "Aussetzen",
-            bavMeasure = "L) Beheben vor Weiterfahrt",
-            bavRemarks = ""
-        )
-
-        // Defect 3
-        addDefectEntry(document,
-            wagonNumber = "31 80 4953 700-0",
-            wagenhalter = "D-AAEC",
-            errorCode = "7.5.6",
-            classification = "5",
-            description = """ILU: Plane, Wände:
-1)Verriegelung, Verzurrung nicht ausreichend
-2)Planen Spannstange / Verriegelung beschädigt, unzureichend im Eingriff
-** Beanstandung bei 1) LE, mit Gurten verschlossen (max. 2 Gurten je
-Seite lose; nicht die erste / letzte, nicht nebeneinander); 2) LE mit Oesen
-verschlossen (max. 4 Oesen längsseitig, max. 2 Oesen stirnseitig nicht
-eingeschlauft / fehlen)""",
-            measure = "Aussetzen",
-            bavMeasure = "L) Beheben vor Weiterfahrt",
-            bavRemarks = "MAGE0451828",
-            isLoadingUnit = true
-        )
-
-        // Measures box
-        val measuresBox = Table(1)
+    /**
+     * Adds the train details table with all inspection information
+     */
+    private fun addTrainDetailsTable(document: Document, trainAudit: ActiveTrainAuditEntity, year: String) {
+        // Row 1: Zug, am, in
+        val row1Table = Table(UnitValue.createPercentArray(floatArrayOf(8f, 17f, 8f, 17f, 8f, 42f)))
             .useAllAvailableWidth()
-            .setBackgroundColor(DeviceRgb(255, 255, 200))
-            .setMarginTop(15f)
+            .setBorder(SolidBorder(0.5f))
 
-        val measuresText = """Massnahmen:
-Die Weiterfahrt des Zuges wird verboten. Die Mängel (L) müssen vor der Weiterfahrt behoben
-werden. Sobald die Mängel behoben sind, kann die Zugbereitschaft erstellt und der
-Infrastrukturbetreiberin gemeldet werden. Es erfolgt keine Freigabe durch das BAV."""
+        row1Table.addCell(createLabelCell("Zug:"))
+        row1Table.addCell(createValueCell(trainAudit.trainNumber.toString()))
+        row1Table.addCell(createLabelCell("am:"))
+        row1Table.addCell(createValueCell(formatDate(trainAudit.trainDate)))
+        row1Table.addCell(createLabelCell("in:"))
+        row1Table.addCell(createValueCell(trainAudit.trainControlStation ?: "").setBold())
 
-        measuresBox.addCell(Cell()
-            .add(Paragraph(measuresText).setFontSize(9f))
-            .setBorder(SolidBorder(1f))
-            .setPadding(8f))
+        document.add(row1Table)
 
-        document.add(measuresBox)
+        // Row 2: von, nach
+        val row2Table = Table(UnitValue.createPercentArray(floatArrayOf(8f, 42f, 8f, 42f)))
+            .useAllAvailableWidth()
+            .setBorder(SolidBorder(0.5f))
 
-        // Remarks section
-        val remarksTitle = Paragraph("Bemerkungen:")
+        row2Table.addCell(createLabelCell("von:"))
+        row2Table.addCell(createValueCell(trainAudit.trainStartStation ?: ""))
+        row2Table.addCell(createLabelCell("nach:"))
+        row2Table.addCell(createValueCell(trainAudit.trainEndStation ?: ""))
+
+        document.add(row2Table)
+
+        // Row 3: EVU, Debi, von (time), bis (time)
+        val row3Table = Table(UnitValue.createPercentArray(floatArrayOf(8f, 17f, 8f, 17f, 8f, 17f, 8f, 17f)))
+            .useAllAvailableWidth()
+            .setBorder(SolidBorder(0.5f))
+
+        row3Table.addCell(createLabelCell("EVU:"))
+        row3Table.addCell(createValueCell(trainAudit.trainIdEvu ?: ""))
+        row3Table.addCell(createLabelCell("Debi:"))
+        row3Table.addCell(createValueCell(trainAudit.trainDebiCode?.toString() ?: ""))
+        row3Table.addCell(createLabelCell("von:"))
+        row3Table.addCell(createValueCell(formatTime(trainAudit.startTime)))
+        row3Table.addCell(createLabelCell("bis:"))
+        row3Table.addCell(createValueCell(formatTime(trainAudit.endTime)))
+
+        document.add(row3Table)
+
+        // Row 4: kontrollierte Wagen, davon RID
+        val row4Table = Table(UnitValue.createPercentArray(floatArrayOf(25f, 12f, 20f, 12f, 31f)))
+            .useAllAvailableWidth()
+            .setBorder(SolidBorder(0.5f))
+
+        row4Table.addCell(createLabelCell("kontrollierte Wagen:"))
+        row4Table.addCell(createValueCell(trainAudit.totalWagons?.toString() ?: "0"))
+        row4Table.addCell(createLabelCell("davon RID:"))
+        row4Table.addCell(createValueCell(trainAudit.wagonRid?.toString() ?: "0"))
+        row4Table.addCell(Cell().setBorder(Border.NO_BORDER)) // Empty cell
+
+        document.add(row4Table)
+    }
+
+    /**
+     * Adds the Massnahmen (Measures) section with yellow background
+     */
+    private fun addMassnahmenSection(document: Document, measureText: String) {
+        // Massnahmen title
+        document.add(Paragraph("Massnahmen:")
             .setFontSize(10f)
             .setBold()
             .setMarginTop(15f)
-        document.add(remarksTitle)
-    }
+            .setMarginBottom(5f))
 
-    private fun addDefectEntry(
-        document: Document,
-        wagonNumber: String,
-        wagenhalter: String,
-        errorCode: String,
-        classification: String,
-        description: String,
-        measure: String,
-        bavMeasure: String,
-        bavRemarks: String,
-        isLoadingUnit: Boolean = false
-    ) {
-        val defectTable = Table(UnitValue.createPercentArray(floatArrayOf(25f, 75f)))
+        // Yellow box with measure text
+        val defaultMeasureText = """Die Weiterfahrt des Zuges wird verboten. Die Mängel (L) müssen vor der Weiterfahrt behoben werden. Sobald die Mängel behoben sind, kann die Zugbereitschaft erstellt und der Infrastrukturbetreiberin gemeldet werden. Es erfolgt keine Freigabe durch das BAV."""
+        
+        val textToDisplay = measureText.ifBlank { defaultMeasureText }
+        
+        val measuresBox = Table(1)
             .useAllAvailableWidth()
+            .setBackgroundColor(YELLOW_BACKGROUND)
+            .setBorder(SolidBorder(0.5f))
             .setMarginBottom(10f)
-            .setBorder(SolidBorder(1f))
 
-        // Wagon/Loading unit number
+        measuresBox.addCell(Cell()
+            .add(Paragraph(textToDisplay).setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(8f))
+
+        document.add(measuresBox)
+    }
+
+    /**
+     * Adds the Bemerkungen (Remarks) section
+     */
+    private fun addBemerkungenSection(document: Document, comments: String) {
+        document.add(Paragraph("Bemerkungen:")
+            .setFontSize(10f)
+            .setBold()
+            .setMarginTop(10f))
+        
+        if (comments.isNotBlank()) {
+            document.add(Paragraph(comments)
+                .setFontSize(9f)
+                .setMarginBottom(10f))
+        } else {
+            document.add(Paragraph(" ")
+                .setFontSize(9f)
+                .setMarginBottom(10f))
+        }
+    }
+
+    /**
+     * Adds the defects section header and all wagon error entries
+     */
+    private fun addDefectsSection(document: Document, wagonsWithErrors: List<ActiveWagonWithErrors>) {
+        // Defects header with full-width underline
+        val defectsHeader = Paragraph("Folgende Mängel wurden festgestellt (bleibt leer, wenn keine Mängel festgestellt wurden):")
+            .setFontSize(10f)
+            .setBold()
+            .setMarginTop(15f)
+            .setMarginBottom(5f)
+        document.add(defectsHeader)
+        
+        // Full width separator line
+        addFullWidthLine(document)
+        
+        // Add each wagon error entry
+        for (wagonWithErrors in wagonsWithErrors) {
+            for (error in wagonWithErrors.errors) {
+                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, error)
+                // Add separator line after each entry
+                addFullWidthLine(document)
+            }
+        }
+    }
+
+    /**
+     * Adds a full-width horizontal line
+     */
+    private fun addFullWidthLine(document: Document) {
+        val lineTable = Table(1)
+            .useAllAvailableWidth()
+            .setBorderTop(SolidBorder(ColorConstants.BLACK, 0.5f))
+            .setMarginTop(5f)
+            .setMarginBottom(10f)
+        
+        lineTable.addCell(Cell()
+            .setBorder(Border.NO_BORDER)
+            .setHeight(1f))
+        
+        document.add(lineTable)
+    }
+
+    /**
+     * Adds a single wagon error entry
+     */
+    private fun addWagonErrorEntry(document: Document, wagonNr: String, error: ActiveWagonErrorEntity) {
+        // Determine if it's a loading unit or wagon based on error chapter
+        val isLoadingUnit = error.errorChapter.contains("ILU", ignoreCase = true) || 
+                           error.errorChapter.contains("Ladeeinheit", ignoreCase = true)
         val wagonLabel = if (isLoadingUnit) "Ladeeinheit" else "Wagen"
-        defectTable.addCell(createDefectLabelCell("Wagennummer:"))
-        defectTable.addCell(createDefectValueCell("$wagonLabel $wagonNumber"))
-
-        // Wagenhalter
-        defectTable.addCell(createDefectLabelCell("Wagenhalter:"))
-        defectTable.addCell(createDefectValueCell(wagenhalter))
-
-        // Error code
-        defectTable.addCell(createDefectLabelCell("Fehlercode:"))
-        defectTable.addCell(createDefectValueCell("$errorCode  Kl. $classification"))
-
-        // Description
-        defectTable.addCell(createDefectLabelCell("Beschreibung:"))
-        defectTable.addCell(createDefectValueCell(description))
-
-        // Measure
-        defectTable.addCell(createDefectLabelCell("Massnahme nach AVV:"))
-        defectTable.addCell(createDefectValueCell(measure))
-
-        // BAV Measure
-        defectTable.addCell(createDefectLabelCell("Massnahme BAV:"))
-        defectTable.addCell(createDefectValueCell(bavMeasure))
-
-        // BAV Remarks
-        defectTable.addCell(createDefectLabelCell("Bemerkungen BAV:"))
-        defectTable.addCell(createDefectValueCell(bavRemarks))
-
-        document.add(defectTable)
+        
+        // Main table for the error entry
+        val mainTable = Table(UnitValue.createPercentArray(floatArrayOf(18f, 32f, 18f, 32f)))
+            .useAllAvailableWidth()
+            .setMarginBottom(5f)
+        
+        // Row 1: Wagon type + number, Wagenhalter
+        mainTable.addCell(Cell()
+            .add(Paragraph(wagonLabel).setFontSize(9f).setBold())
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        mainTable.addCell(Cell()
+            .add(Paragraph()
+                .add(Text("Wagennummer:\n").setFontSize(8f))
+                .add(Text(wagonNr).setFontSize(9f).setBold()))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        mainTable.addCell(Cell()
+            .add(Paragraph("Wagenhalter:").setFontSize(8f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        mainTable.addCell(Cell()
+            .add(Paragraph(error.carOwner).setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        // Row 2: Fehlercode + Kl., Massnahme BAV
+        mainTable.addCell(Cell()
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        mainTable.addCell(Cell()
+            .add(Paragraph()
+                .add(Text("Fehlercode:\n").setFontSize(8f))
+                .add(Text(error.errorCode).setFontSize(9f).setBold())
+                .add(Text("     Kl.\n").setFontSize(8f))
+                .add(Text("5").setFontSize(9f).setBold())) // Classification - TODO: get from error data
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        mainTable.addCell(Cell()
+            .add(Paragraph("Massnahme BAV:").setFontSize(8f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        mainTable.addCell(Cell()
+            .add(Paragraph("L) Beheben vor Weiterfahrt").setFontSize(9f).setBold()) // TODO: get from error data
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        document.add(mainTable)
+        
+        // Description section
+        val descriptionTable = Table(UnitValue.createPercentArray(floatArrayOf(18f, 82f)))
+            .useAllAvailableWidth()
+            .setMarginBottom(5f)
+        
+        descriptionTable.addCell(Cell()
+            .add(Paragraph("Beschreibung:").setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        // Build description from error fields
+        val descriptionText = buildDescriptionText(error)
+        descriptionTable.addCell(Cell()
+            .add(Paragraph(descriptionText).setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        document.add(descriptionTable)
+        
+        // Massnahme nach AVV (in cyan/blue italic)
+        val avvTable = Table(UnitValue.createPercentArray(floatArrayOf(18f, 82f)))
+            .useAllAvailableWidth()
+            .setMarginBottom(5f)
+        
+        avvTable.addCell(Cell()
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        avvTable.addCell(Cell()
+            .add(Paragraph()
+                .add(Text("Massnahme nach AVV: ").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
+                .add(Text("Aussetzen").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))) // TODO: get from error data
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        document.add(avvTable)
+        
+        // Bemerkungen BAV
+        val remarksTable = Table(UnitValue.createPercentArray(floatArrayOf(25f, 75f)))
+            .useAllAvailableWidth()
+            .setMarginBottom(5f)
+        
+        remarksTable.addCell(Cell()
+            .add(Paragraph("Bemerkungen BAV:").setFontSize(9f).setBold().setItalic())
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        remarksTable.addCell(Cell()
+            .add(Paragraph(error.comments).setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
+        
+        document.add(remarksTable)
     }
 
-    private fun addFooterInfo(document: Document) {
-        val footer = Paragraph("\nProtokoll erstellt:\nDonnerstag, 28. August 2025 11:31:38")
-            .setFontSize(8f)
-            .setMarginTop(20f)
-        document.add(footer)
-
-        val inspector = Paragraph("\nSchüpfer Roger\n+41 79 619 43 86")
-            .setFontSize(9f)
-            .setMarginTop(10f)
-        document.add(inspector)
+    /**
+     * Builds the description text from error fields
+     */
+    private fun buildDescriptionText(error: ActiveWagonErrorEntity): String {
+        val parts = mutableListOf<String>()
+        
+        if (error.errorChapter.isNotBlank()) {
+            parts.add(error.errorChapter)
+        }
+        if (error.errorDepartment.isNotBlank()) {
+            parts.add(error.errorDepartment)
+        }
+        if (error.errorSubgroup.isNotBlank()) {
+            parts.add(error.errorSubgroup)
+        }
+        if (error.errorDeficit.isNotBlank()) {
+            parts.add(error.errorDeficit)
+        }
+        
+        return parts.joinToString("\n")
     }
 
-    private fun createHeaderCell(label: String, value: String): Cell {
-        val content = Paragraph("$label\n$value")
-            .setFontSize(9f)
+    /**
+     * Builds the EVU information string for the recipient box
+     */
+    private fun buildEvuInfoString(evu: EvuEntity?): String {
+        if (evu == null) {
+            return "EVU Information nicht verfügbar"
+        }
+
+        val sb = StringBuilder()
+        sb.appendLine(evu.nameUnternehmen)
+        
+        evu.adresseStrasseUnternehmen?.let { 
+            if (it.isNotBlank()) sb.appendLine(it) 
+        }
+        
+        val plzOrt = listOfNotNull(
+            evu.plzUnternehmen?.takeIf { it.isNotBlank() },
+            evu.ortUnternehmen?.takeIf { it.isNotBlank() }
+        ).joinToString(" ")
+        if (plzOrt.isNotBlank()) {
+            sb.appendLine(plzOrt)
+        }
+        
+        evu.hotlineUnternehmen?.let { 
+            if (it.isNotBlank()) sb.appendLine(it) 
+        }
+        
+        evu.eMailUnternehmen?.let { 
+            if (it.isNotBlank()) sb.append(it) 
+        }
+        
+        return sb.toString().trimEnd()
+    }
+
+    /**
+     * Loads the logo image from assets
+     */
+    private fun loadLogoFromAssets(): ByteArray? {
+        return try {
+            val inputStream: InputStream = context.assets.open(LOGO_ASSET_PATH)
+            val outputStream = ByteArrayOutputStream()
+            inputStream.use { input ->
+                outputStream.use { output ->
+                    input.copyTo(output)
+                }
+            }
+            outputStream.toByteArray()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to load logo from assets")
+            null
+        }
+    }
+
+    private fun createLabelCell(text: String): Cell {
         return Cell()
-            .add(content)
-            .setBorder(SolidBorder(1f))
-            .setPadding(5f)
-            .setBackgroundColor(DeviceRgb(240, 240, 240))
+            .add(Paragraph(text).setFontSize(9f))
+            .setBorder(SolidBorder(0.5f))
+            .setPadding(3f)
+            .setBackgroundColor(LIGHT_GRAY_BACKGROUND)
     }
 
-    private fun createSimpleCell(text: String, alignment: TextAlignment): Cell {
+    private fun createValueCell(text: String): Cell {
         return Cell()
-            .add(Paragraph(text).setFontSize(9f).setTextAlignment(alignment))
-            .setBorder(null)
-    }
-
-    private fun createLabelValueCell(label: String, value: String): Cell {
-        val content = Paragraph(label).setFontSize(8f).setBold()
-            .add(Paragraph(value).setFontSize(9f))
-        return Cell()
-            .add(content)
+            .add(Paragraph(text).setFontSize(9f))
             .setBorder(SolidBorder(0.5f))
             .setPadding(3f)
     }
 
-    private fun createDefectLabelCell(label: String): Cell {
-        return Cell()
-            .add(Paragraph(label).setFontSize(8f).setBold())
-            .setBorder(null)
-            .setPadding(5f)
-            .setBackgroundColor(DeviceRgb(245, 245, 245))
+    private fun formatDate(dateString: String): String {
+        return try {
+            // Assuming input is ISO format (yyyy-MM-dd)
+            val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val outputFormat = SimpleDateFormat("dd.MM.yyyy", Locale.GERMAN)
+            val date = inputFormat.parse(dateString)
+            date?.let { outputFormat.format(it) } ?: dateString
+        } catch (e: Exception) {
+            dateString
+        }
     }
 
-    private fun createDefectValueCell(value: String): Cell {
-        return Cell()
-            .add(Paragraph(value).setFontSize(8f))
-            .setBorder(null)
-            .setPadding(5f)
+    private fun formatTime(timeString: String?): String {
+        if (timeString.isNullOrBlank()) return ""
+        return try {
+            // Assuming input is ISO format (HH:mm:ss or HH:mm)
+            val parts = timeString.split(":")
+            if (parts.size >= 2) {
+                "${parts[0]}:${parts[1]}"
+            } else {
+                timeString
+            }
+        } catch (e: Exception) {
+            timeString
+        }
+    }
+
+    private fun extractYear(dateString: String): String {
+        return try {
+            val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val date = inputFormat.parse(dateString)
+            val calendar = Calendar.getInstance()
+            date?.let {
+                calendar.time = it
+                calendar.get(Calendar.YEAR).toString()
+            } ?: Calendar.getInstance().get(Calendar.YEAR).toString()
+        } catch (e: Exception) {
+            Calendar.getInstance().get(Calendar.YEAR).toString()
+        }
+    }
+
+    /**
+     * Event handler for adding header and footer to every page
+     */
+    private inner class HeaderFooterEventHandler(
+        private val trainNumber: String,
+        private val trainDate: String,
+        private val trainStation: String,
+        private val protocolCreatedAt: Long
+    ) : IEventHandler {
+
+        override fun handleEvent(event: Event) {
+            val docEvent = event as PdfDocumentEvent
+            val pdfDoc = docEvent.document
+            val page = docEvent.page
+            val pageSize = page.pageSize
+            val currentPageNumber = pdfDoc.getPageNumber(page)
+
+            val pdfCanvas = PdfCanvas(page.newContentStreamBefore(), page.resources, pdfDoc)
+
+            // Draw header
+            drawHeader(pdfCanvas, pdfDoc, page, pageSize, currentPageNumber)
+
+            // Draw footer
+            drawFooter(pdfCanvas, pdfDoc, page, pageSize)
+
+            pdfCanvas.release()
+        }
+
+        private fun drawHeader(
+            pdfCanvas: PdfCanvas,
+            pdfDoc: PdfDocument,
+            page: PdfPage,
+            pageSize: Rectangle,
+            currentPageNumber: Int
+        ) {
+            val headerY = pageSize.top - 35f
+            val headerRect = Rectangle(
+                MARGIN_LEFT,
+                headerY,
+                pageSize.width - MARGIN_LEFT - MARGIN_RIGHT,
+                HEADER_HEIGHT
+            )
+
+            Canvas(pdfCanvas, headerRect).use { canvas ->
+                // Create header table
+                val headerTable = Table(UnitValue.createPercentArray(floatArrayOf(70f, 30f)))
+                    .useAllAvailableWidth()
+
+                // Left side: Train info
+                val leftContent = Paragraph()
+                    .add(Text("Zugnummer: ").setFontSize(9f).setItalic())
+                    .add(Text(trainNumber).setFontSize(9f).setBold())
+                    .add(Text("     Kontrolldatum: ").setFontSize(9f).setItalic())
+                    .add(Text(trainDate).setFontSize(9f))
+                    .add(Text("  Kontrollbahnhof: ").setFontSize(9f).setItalic())
+                    .add(Text(trainStation).setFontSize(9f))
+
+                headerTable.addCell(Cell()
+                    .add(leftContent)
+                    .setBorder(Border.NO_BORDER)
+                    .setTextAlignment(TextAlignment.LEFT)
+                    .setVerticalAlignment(VerticalAlignment.MIDDLE))
+
+                // Right side: Page number
+                // Note: Total pages will be determined after document is complete
+                val totalPages = pdfDoc.numberOfPages.coerceAtLeast(currentPageNumber)
+                val pageInfo = Paragraph("Seite $currentPageNumber von $totalPages")
+                    .setFontSize(9f)
+                    .setItalic()
+
+                headerTable.addCell(Cell()
+                    .add(pageInfo)
+                    .setBorder(Border.NO_BORDER)
+                    .setTextAlignment(TextAlignment.RIGHT)
+                    .setVerticalAlignment(VerticalAlignment.MIDDLE))
+
+                canvas.add(headerTable)
+            }
+        }
+
+        private fun drawFooter(
+            pdfCanvas: PdfCanvas,
+            pdfDoc: PdfDocument,
+            page: PdfPage,
+            pageSize: Rectangle
+        ) {
+            val footerY = MARGIN_BOTTOM - 20f
+            val footerRect = Rectangle(
+                MARGIN_LEFT,
+                footerY,
+                pageSize.width - MARGIN_LEFT - MARGIN_RIGHT,
+                FOOTER_HEIGHT
+            )
+
+            Canvas(pdfCanvas, footerRect).use { canvas ->
+                // Format protocol creation date/time
+                val dateFormat = SimpleDateFormat("EEEE, d. MMMM yyyy", Locale.GERMAN)
+                val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.GERMAN)
+                val createdDate = java.util.Date(protocolCreatedAt)
+                val dateStr = dateFormat.format(createdDate)
+                val timeStr = timeFormat.format(createdDate)
+
+                // Create footer table
+                val footerTable = Table(UnitValue.createPercentArray(floatArrayOf(70f, 30f)))
+                    .useAllAvailableWidth()
+
+                // Left side: Protocol created
+                val leftContent = Paragraph()
+                    .add(Text("Protokoll erstellt: ").setFontSize(8f).setItalic())
+                    .add(Text(dateStr).setFontSize(8f))
+
+                footerTable.addCell(Cell()
+                    .add(leftContent)
+                    .setBorder(Border.NO_BORDER)
+                    .setTextAlignment(TextAlignment.LEFT)
+                    .setVerticalAlignment(VerticalAlignment.MIDDLE))
+
+                // Right side: Time
+                val rightContent = Paragraph(timeStr)
+                    .setFontSize(8f)
+
+                footerTable.addCell(Cell()
+                    .add(rightContent)
+                    .setBorder(Border.NO_BORDER)
+                    .setTextAlignment(TextAlignment.RIGHT)
+                    .setVerticalAlignment(VerticalAlignment.MIDDLE))
+
+                canvas.add(footerTable)
+            }
+        }
     }
 }
-
-// Usage example
-//    val generator = BavInspectionPdfGenerator()
-//    generator.createInspectionReport("/path/to/output/inspection_report.pdf")
