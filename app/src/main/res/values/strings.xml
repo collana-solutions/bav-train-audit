@@ -57,7 +57,7 @@
     <string name="no_action_toast">Go to Train Wagon Overview to edit Wagon Errors</string>
     <string name="wagon_item_navigate">Long press to navigate to Wagon Error Screen</string>
     <string name="dialog_delete_train_message">
-        Are you sure you want to delete the train with ID ***%1$s***? This action cannot be undone.
+        Are you sure you want to delete the train Nr.***%1$s*** with ID ***%2$s***? This action cannot be undone.
     </string>
 
     <!-- Delete wagon errors  dialog -->

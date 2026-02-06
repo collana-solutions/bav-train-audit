@@ -172,7 +172,7 @@ fun TrainsOverviewScreen(
         onDismiss = { showDeleteDialog = false },
         title = stringResource(R.string.dialog_delete_train_title),
         text = selectedTrain?.let {
-            stringResource(R.string.dialog_delete_train_message, it.trainId)
+            stringResource(R.string.dialog_delete_train_message, it.trainNumber.toString(), it.trainId)
         } ?: "Error: No train selected",
         confirmText = stringResource(R.string.delete),
         cancelText = stringResource(R.string.cancel),
