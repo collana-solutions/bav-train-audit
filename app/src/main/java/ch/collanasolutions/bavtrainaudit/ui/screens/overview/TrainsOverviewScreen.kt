@@ -40,6 +40,8 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainSortState
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import org.koin.androidx.compose.koinViewModel
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun TrainsOverviewScreen(
@@ -66,6 +68,9 @@ fun TrainsOverviewScreen(
     val pdfState by viewModel.pdfGenerationState.collectAsState()
     val csvState by viewModel.csvExportState.collectAsState()
 
+    //date formatter to sort date in correct order while already as string
+    val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+
     // Filtered and sorted trains (no remember: always derived from latest state)
     val filteredTrains: List<TrainInfoState> = run {
         val query = searchQuery.trim()
@@ -86,7 +91,7 @@ fun TrainsOverviewScreen(
                 TrainSortFieldType.TRAIN_ID -> trains.sortedBy { it.trainId }
                 TrainSortFieldType.FROM_STATION -> trains.sortedBy { it.trainStartStation }
                 TrainSortFieldType.TO_STATION -> trains.sortedBy { it.trainEndStation }
-                TrainSortFieldType.IMPORT_DATE -> trains.sortedBy { it.trainDate }
+                TrainSortFieldType.IMPORT_DATE -> trains.sortedBy { LocalDateTime.parse(it.importDate, formatter)  }
             }
             if (!sort.ascending) {
                 trains = trains.reversed()
