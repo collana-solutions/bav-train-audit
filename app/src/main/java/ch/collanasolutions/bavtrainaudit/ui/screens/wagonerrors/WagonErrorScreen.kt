@@ -61,14 +61,27 @@ fun WagonErrorScreen(
 
     fun onValidate(): String? {
         val trimmedOwner = carOwner.trim()
-        if (trimmedOwner.length !in 4..14) {
+        if (trimmedOwner.substringAfter("-").length < 1) {
             return context.getString(R.string.wagon_error_car_owner_required)
         }
-        if (trimmedOwner.substringBefore("-").length < 3) {
+        if (trimmedOwner.substringBefore("-").length < 1) {
             return context.getString(R.string.wagon_error_car_owner_required)
         }
         return null
     }
+    //possible better solution:
+/*
+    fun onValidate(): String? {
+        // Matches: non-empty text + hyphen + non-empty text
+        val regex = Regex(".+-.+")
+
+        return if (carOwner.trim().matches(regex)) {
+            null
+        } else {
+            context.getString(R.string.wagon_error_car_owner_required)
+        }
+    }
+*/
 
     fun onAddError(entry: WagonErrorEntryState) {
         val errorMsg = onValidate()

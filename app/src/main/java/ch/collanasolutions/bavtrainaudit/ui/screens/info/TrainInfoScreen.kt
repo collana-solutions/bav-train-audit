@@ -338,6 +338,7 @@ fun TrainInfoScreen(
                         label = stringResource(R.string.train_info_train_date_label),
                         value = formState!!.trainDate,
                         showError = showErrors,
+                        required = false,
                         enabled = false,
                         maxWidth = 200.dp,
                     ),
@@ -351,6 +352,7 @@ fun TrainInfoScreen(
                         label = stringResource(R.string.train_info_start_time_label),
                         value = formState!!.startTime,// ?: java.time.LocalTime.now(),
                         showError = showErrors,
+                        required = false,
                         enabled = false,
                     ),
                     onValueChange = { newValue ->
