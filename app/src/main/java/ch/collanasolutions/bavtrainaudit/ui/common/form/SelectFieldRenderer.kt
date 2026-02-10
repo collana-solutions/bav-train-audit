@@ -10,12 +10,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -276,6 +278,9 @@ internal object SelectFieldRenderer {
                     onValueChange = { newText ->
                         if (!field.enabled) return@OutlinedTextField
                         queryState.value = newText
+                        if (newText.isBlank()) {
+                            onValueChange(null)
+                        }
                         if (hasOptions) {
                             expanded.value = true
                         }
@@ -287,10 +292,23 @@ internal object SelectFieldRenderer {
                         .menuAnchor()
                         .fillMaxWidth(),
                     trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search"
-                        )
+                        val hasText = queryState.value.isNotBlank()
+                        IconButton(
+                            onClick = {
+                                queryState.value = ""
+                                onValueChange(null)
+                            },
+                            enabled = field.enabled,
+                        ) {
+                            Icon(
+                                imageVector = if (hasText) Icons.Filled.SearchOff else Icons.Filled.Search,
+                                contentDescription = if (hasText) {
+                                    "Clear search"
+                                } else {
+                                    "Search"
+                                },
+                            )
+                        }
                     },
                     supportingText = {
                         if (field.showError || baseError == missingDataError) {

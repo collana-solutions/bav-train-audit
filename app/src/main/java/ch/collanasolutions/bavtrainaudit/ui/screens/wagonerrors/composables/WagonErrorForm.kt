@@ -158,8 +158,12 @@ fun WagonErrorForm(
                                 options = errorCodeOptions,
                                 optionLabel = { it.completeName },
                             ),
+                            keyboardOptions = nextKeyboardOptions,
+                            keyboardActions = nextKeyboardActions,
                             onValueChange = { selected ->
-                                onSelectedErrorCodeChange(selected)
+                                val code: WagonErrorCodeState? = if (selected?.code.isNullOrEmpty()) null else selected
+
+                                onSelectedErrorCodeChange(code)
 
                                 /*val code = selected ?: return@CustomField
 
@@ -176,8 +180,6 @@ fun WagonErrorForm(
                                 onCommentsChange("")
                                 focusManager.clearFocus()*/
                             },
-                            keyboardOptions = nextKeyboardOptions,
-                            keyboardActions = nextKeyboardActions,
                         )
                     }
                 }
