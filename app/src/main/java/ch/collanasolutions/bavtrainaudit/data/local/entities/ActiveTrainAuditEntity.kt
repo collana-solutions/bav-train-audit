@@ -90,6 +90,9 @@ data class ActiveTrainAuditEntity(
     @ColumnInfo(name = "email_to")
     val emailTo: String,
     
+    @ColumnInfo(name = "import_date")
+    val importDate: String? = null,
+    
     // Timestamps
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),

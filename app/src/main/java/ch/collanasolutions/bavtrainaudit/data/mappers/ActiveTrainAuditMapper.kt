@@ -47,7 +47,7 @@ fun ActiveTrainAuditEntity.toTrainInfoState(wagons: List<WagonDataState> = empty
         hasAlert = hasAlert,
         emailSent = emailSent,
         emailTo = emailTo,
-        importDate = null // Import date not stored in active_train_audit
+        importDate = importDate
     )
 }
 
@@ -124,6 +124,7 @@ fun TrainInfoState.toActiveTrainAuditEntity(id: Long = 0): ActiveTrainAuditEntit
         hasAlert = hasAlert,
         emailSent = emailSent,
         emailTo = emailTo,
+        importDate = importDate,
         createdAt = System.currentTimeMillis(),
         updatedAt = System.currentTimeMillis()
     )
