@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.ui.text.input.ImeAction
@@ -28,6 +29,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.state.data.ImportFileItem
@@ -126,6 +129,8 @@ fun ImportScreen(
     var currentImportItem by remember { mutableStateOf<ImportFileItem?>(null) }
     var emailBCCvalue by remember { mutableStateOf(preferencesManager.getEmailBCC()) }
     var isEditingEmailBCC by remember { mutableStateOf(false) }
+    var isEmailBCCHidden by remember { mutableStateOf(preferencesManager.isEmailBCCHidden()) }
+    var showHideEmailConfirmDialog by remember { mutableStateOf(false) }
     
     // Show loading/success/error dialog based on import state
     LaunchedEffect(uiStateImport) {
@@ -319,55 +324,93 @@ fun ImportScreen(
             }
         }
 
-        // Custom text field with edit icon
-        Row(
-            modifier = Modifier
-                .width(600.dp)
-                .padding(horizontal = 10.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CustomField(
-                field = FormField.Text(
-                    key = "emailBCC",
-                    label = "EMAIL BAV BCC",
-                    value = emailBCCvalue,
-                    enabled = isEditingEmailBCC,
-                    required = false,
-                    showError = false,
-                    maxWidth = 600.dp,
-                    outsideLabel = true
-                ),
-                onValueChange = { emailBCCvalue = it },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        isEditingEmailBCC = false
-                        preferencesManager.saveEmailBCC(emailBCCvalue)
-                    }
-                ),
-                modifier = Modifier.weight(1f)
-            )
-            
-            // Edit icon button
-            IconButton(
-                onClick = {
-                    if (isEditingEmailBCC) {
-                        // Save when toggling from edit mode to view mode
-                        preferencesManager.saveEmailBCC(emailBCCvalue)
-                    }
-                    isEditingEmailBCC = !isEditingEmailBCC
-                },
-                modifier = Modifier.size(48.dp)
+        // Custom text field with edit icon - only show if not hidden
+        if (!isEmailBCCHidden) {
+            Row(
+                modifier = Modifier
+                    .width(700.dp)
+                    .padding(horizontal = 10.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = if (isEditingEmailBCC) "Save" else "Edit",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
+                CustomField(
+                    field = FormField.Text(
+                        key = "emailBCC",
+                        label = "EMAIL BAV BCC",
+                        value = emailBCCvalue,
+                        enabled = isEditingEmailBCC,
+                        required = false,
+                        showError = false,
+                        maxWidth = 600.dp,
+                        outsideLabel = true
+                    ),
+                    onValueChange = { emailBCCvalue = it },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            isEditingEmailBCC = false
+                            preferencesManager.saveEmailBCC(emailBCCvalue)
+                        }
+                    ),
+                    modifier = Modifier.weight(1f)
                 )
+                
+                // Edit icon button
+                IconButton(
+                    onClick = {
+                        if (isEditingEmailBCC) {
+                            // Save when toggling from edit mode to view mode
+                            preferencesManager.saveEmailBCC(emailBCCvalue)
+                        }
+                        isEditingEmailBCC = !isEditingEmailBCC
+                    },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = if (isEditingEmailBCC) "Save" else "Edit",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                
+                // SAVE button to permanently hide the email field
+                OutlinedButton(
+                    onClick = { showHideEmailConfirmDialog = true },
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.White,
+                        contentColor = Color(0xFFDC0018)
+                    ),
+                    border = ButtonDefaults.outlinedButtonBorder.copy(
+                        width = 1.dp,
+                        brush = SolidColor(Color(0xFFDC0018))
+                    ),
+                    shape = RectangleShape,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "SAVE",
+                        fontSize = 14.sp
+                    )
+                }
             }
         }
+        
+        // Confirmation dialog for hiding email field
+        BasicDialog(
+            visible = showHideEmailConfirmDialog,
+            onDismiss = { showHideEmailConfirmDialog = false },
+            title = "Feld ausblenden",
+            text = "Sind Sie sicher, dass Sie das E-Mail-Feld dauerhaft ausblenden möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.",
+            icon = Icons.Default.Save,
+            confirmText = "Ausblenden",
+            cancelText = "Abbrechen",
+            onConfirm = {
+                preferencesManager.setEmailBCCHidden(true)
+                isEmailBCCHidden = true
+            },
+            onCancel = { showHideEmailConfirmDialog = false }
+        )
 
         // Status messages at bottom
         when (val state = uiStateImport) {
