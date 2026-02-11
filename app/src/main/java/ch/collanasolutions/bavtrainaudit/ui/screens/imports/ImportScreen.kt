@@ -166,6 +166,7 @@ fun ImportScreen(
             items(importItems) { item ->
                 ImportFileCard(
                     item = item,
+                    buttonColor = if (item.id == "trainlist") Color(0xFF4CAF50) else Color.Unspecified,
                     onFileSelected = { uri ->
                         // Handle file selection based on item type
                         when (item.id) {
@@ -404,8 +405,14 @@ fun ImportFileCard(
     onFileSelected: (Uri) -> Unit,
     onError: (String) -> Unit,
     isLoading: Boolean = false,
+    buttonColor: Color = Color.Unspecified,
     modifier: Modifier = Modifier
 ) {
+    val effectiveButtonColor = if (buttonColor == Color.Unspecified) {
+        MaterialTheme.colorScheme.error
+    } else {
+        buttonColor
+    }
     val context = LocalContext.current
     
     val launcher = rememberLauncherForActivityResult(
@@ -459,11 +466,11 @@ fun ImportFileCard(
             modifier = Modifier.weight(0.7f),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.background,
-                contentColor = MaterialTheme.colorScheme.error
+                contentColor = effectiveButtonColor
             ),
             border = ButtonDefaults.outlinedButtonBorder.copy(
                 width = 1.dp,
-                brush = SolidColor(MaterialTheme.colorScheme.error)
+                brush = SolidColor(effectiveButtonColor)
             ),
             shape = RectangleShape
         ) {
