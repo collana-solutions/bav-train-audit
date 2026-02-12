@@ -483,6 +483,21 @@ class MainViewModel(
         updateSelectedWagonAndTrain(updatedWagon)
     }
 
+    fun updateWagonError(index: Int, newEntry: WagonErrorEntryState) {
+        val current = _selectedWagon.value ?: return
+        if (index !in current.errors.indices) return
+
+        val updatedErrors = current.errors.toMutableList().apply {
+            this[index] = newEntry
+        }
+        val updatedWagon = current.copy(
+            vkm = newEntry.carOwner,
+            errors = updatedErrors,
+            // statusColor stays the same since count doesn't change
+        )
+        updateSelectedWagonAndTrain(updatedWagon)
+    }
+
     fun deleteAllWagonErrors() {
         val current = _selectedWagon.value ?: return
         

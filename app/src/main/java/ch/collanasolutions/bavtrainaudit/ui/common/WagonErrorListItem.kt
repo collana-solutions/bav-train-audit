@@ -2,6 +2,7 @@ package ch.collanasolutions.bavtrainaudit.ui.common
 
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 fun WagonErrorListItem(
     entry: WagonErrorEntryState,
     showEditInsteadOfComments: Boolean = false,
+    isEditing: Boolean = false,
     horizontalSpacing: Dp,
     codeWeight: Float,
     //chapterWeight: Float,
@@ -50,10 +52,12 @@ fun WagonErrorListItem(
 ) {
     val context = LocalContext.current
     val textStyle = MaterialTheme.typography.bodyLarge
+    val editingBackgroundColor = Color(0xFFFFF3CD) // Light yellow highlight
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(if (isEditing) editingBackgroundColor else Color.Transparent)
             .combinedClickable(
                 onClick = {
                     // TODO: Configure Toast at project level

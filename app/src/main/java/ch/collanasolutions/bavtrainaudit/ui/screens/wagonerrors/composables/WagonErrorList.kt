@@ -22,6 +22,7 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 fun WagonErrorList(
     entries: List<WagonErrorEntryState>,
     modifier: Modifier = Modifier,
+    editingIndex: Int? = null,
     onEditEntryAtIndex: (Int) -> Unit,
     onDeleteEntryAtIndex: (Int) -> Unit,
 ) {
@@ -55,6 +56,7 @@ fun WagonErrorList(
             itemsIndexed(entries) { index: Int, entry : WagonErrorEntryState ->
                 WagonErrorListItem(
                     entry = entry,
+                    isEditing = editingIndex == index,
                     horizontalSpacing = horizontalSpacing,
                     codeWeight = codeWeight,
                     //chapterWeight = chapterWeight,

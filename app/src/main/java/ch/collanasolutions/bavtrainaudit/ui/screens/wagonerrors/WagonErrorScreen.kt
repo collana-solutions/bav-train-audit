@@ -53,6 +53,9 @@ fun WagonErrorScreen(
 
     var workingEntry by remember { mutableStateOf<WagonErrorEntryState?>(null) }
 
+    // Editing state - tracks which entry is being edited (null = adding new)
+    var editingIndex by remember { mutableStateOf<Int?>(null) }
+
     // Validation state
     var showErrors by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf<String?>(null) }
@@ -83,13 +86,34 @@ fun WagonErrorScreen(
     }
 */
 
-    fun onAddError(entry: WagonErrorEntryState) {
+    fun resetForm() {
+        carOwner = currentWagon!!.vkm
+        wagonUn = currentWagon!!.unoGs
+        comments = ""
+        selectedErrorCode = null
+        editingIndex = null
+        showErrors = false
+        validationError = null
+    }
+
+    fun onSaveError(entry: WagonErrorEntryState) {
         val errorMsg = onValidate()
         validationError = errorMsg
         showErrors = errorMsg != null
         if (errorMsg == null) {
-            viewModel.addWagonError(entry)
+            if (editingIndex != null) {
+                // Update existing entry
+                viewModel.updateWagonError(editingIndex!!, entry)
+            } else {
+                // Add new entry
+                viewModel.addWagonError(entry)
+            }
+            resetForm()
         }
+    }
+
+    fun onCancelEdit() {
+        resetForm()
     }
 
     fun onDeleteError(index: Int) {
@@ -105,14 +129,13 @@ fun WagonErrorScreen(
     fun onEditEntry(index: Int) {
         if (index in currentWagon!!.errors.indices) {
             val entry = currentWagon!!.errors[index]
-            //fill the fields of forms with actual data
+            // Fill the fields of forms with actual data
             comments = entry.comments
             wagonUn = entry.wagonUn
             selectedErrorCode = entry.errorCode
             carOwner = entry.carOwner
-
-            //delete the editing entry to avoid duplicity
-            viewModel.removeWagonError(entry)
+            // Track which entry we're editing (do NOT delete)
+            editingIndex = index
         }
     }
 
@@ -150,13 +173,15 @@ fun WagonErrorScreen(
             showErrors = showErrors,
             validationError = validationError,
             errorCodeOptions = errorCodeOptions,
-            onAddEntry = ::onAddError,
-
+            isEditing = editingIndex != null,
+            onAddEntry = ::onSaveError,
+            onCancel = ::onCancelEdit,
         )
         Spacer(modifier = Modifier.height(16.dp))
 
         WagonErrorList(
             entries = currentWagon!!.errors,
+            editingIndex = editingIndex,
             onEditEntryAtIndex = ::onEditEntry,
             onDeleteEntryAtIndex = ::onDeleteError,
             modifier = Modifier

@@ -63,7 +63,9 @@ fun WagonErrorForm(
     showErrors: Boolean,
     validationError: String?,
     errorCodeOptions: List<WagonErrorCodeState>,
+    isEditing: Boolean = false,
     onAddEntry: (WagonErrorEntryState) -> Unit,
+    onCancel: () -> Unit = {},
     onSave: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
@@ -213,11 +215,36 @@ fun WagonErrorForm(
                         ),
                     )
                     
-                    // SAVE button aligned to bottom of comments field
+                    // CANCEL and SAVE buttons aligned to bottom of comments field
                     Column(
                         modifier = Modifier.height(200.dp),
-                        verticalArrangement = Arrangement.Bottom
+                        verticalArrangement = Arrangement.Bottom,
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        // Cancel button - only visible when editing
+                        if (isEditing) {
+                            OutlinedButton(
+                                onClick = { onCancel() },
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color(0xFFDC0018)
+                                ),
+                                border = ButtonDefaults.outlinedButtonBorder.copy(
+                                    width = 1.dp,
+                                    brush = androidx.compose.ui.graphics.SolidColor(Color(0xFFDC0018))
+                                ),
+                                shape = androidx.compose.ui.graphics.RectangleShape,
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = "ABBRECHEN",
+                                    fontSize = 14.sp
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                        
+                        // Save/Update button
                         OutlinedButton(
                             onClick = {
                                 val newEntry = WagonErrorEntryState(
@@ -245,10 +272,11 @@ fun WagonErrorForm(
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = "SPEICHERN",
+                                text = if (isEditing) "AKTUALISIEREN" else "SPEICHERN",
                                 fontSize = 14.sp
                             )
-                        }                    }
+                        }
+                    }
                 }
             }
 
