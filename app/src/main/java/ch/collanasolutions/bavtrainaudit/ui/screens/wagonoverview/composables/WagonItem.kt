@@ -319,10 +319,11 @@ fun WagonItem(
                 // Error list layout constants
                 val horizontalSpacing: Dp = 18.dp
                 val codeWeight = 0.12f
-                val chapterWeight = 0.28f
+                //val chapterWeight = 0.28f
                 val departmentWeight = 0.25f
                 val subgroupWeight = 0.25f
                 val deficitWeight = 0.12f
+                val measureWeight = 0.28f
                 val editWeight = 0.10f
 
                 // Expanded error list
@@ -341,10 +342,11 @@ fun WagonItem(
                                 showEditInsteadOfComments = true,
                                 horizontalSpacing = horizontalSpacing,
                                 codeWeight = codeWeight,
-                                chapterWeight = chapterWeight,
+                                //chapterWeight = chapterWeight,
                                 departmentWeight = departmentWeight,
                                 subgroupWeight = subgroupWeight,
                                 deficitWeight = deficitWeight,
+                                measureWeight = measureWeight,
                                 commentsOrEditWeight = editWeight,
                                 onLongPress = onAddErrorClick,
                                 onDelete = {},

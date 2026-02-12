@@ -49,13 +49,21 @@ fun ErrorCatalogueEntity.toWagonErrorCodeState(language: String = "DE"): WagonEr
         else -> l1MangelDe // Default to German
     }
 
+    val measure = when (language.uppercase()) {
+        "DE" -> massnahmeNsaDe
+        "FR" -> massnahmeNsaFr
+        "IT" -> massnahmeNsaIt
+        "EN" -> massnahmeNsaEn
+        else -> massnahmeNsaDe // Default to German
+    }
 
     return WagonErrorCodeState(
         code = code,
         chapter = chapter,
         department = department,
         subrgoup = subgroup,
-        deficit = deficit
+        deficit = deficit,
+        measure = measure,
     )
 }
 

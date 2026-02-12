@@ -21,10 +21,11 @@ import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 fun WagonErrorListHeader(
     horizontalSpacing: Dp,
     codeWeight: Float,
-    chapterWeight: Float,
+    //chapterWeight: Float,
     departmentWeight: Float,
     subgroupWeight: Float,
     deficitWeight: Float,
+    measureWeight: Float,
     commentsWeight: Float,
 ) {
     val textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
@@ -40,11 +41,13 @@ fun WagonErrorListHeader(
             style = textStyle,
             modifier = Modifier.weight(codeWeight),
         )
+/*
         Text(
             text = stringResource(R.string.wagon_error_header_chapter),
             style = textStyle,
             modifier = Modifier.weight(chapterWeight),
         )
+*/
         Text(
             text = stringResource(R.string.wagon_error_header_department),
             style = textStyle,
@@ -59,6 +62,11 @@ fun WagonErrorListHeader(
             text = stringResource(R.string.wagon_error_header_deficit),
             style = textStyle,
             modifier = Modifier.weight(deficitWeight),
+        )
+        Text(
+            text = stringResource(R.string.wagon_error_header_measure),
+            style = textStyle,
+            modifier = Modifier.weight(measureWeight),
         )
         Text(
             text = stringResource(R.string.wagon_error_header_comment),
@@ -81,10 +89,11 @@ private fun WagonErrorListHeaderPreview() {
         WagonErrorListHeader(
             horizontalSpacing = 18.dp,
             codeWeight = 0.12f,
-            chapterWeight = 0.25f,
+            //chapterWeight = 0.25f,
             departmentWeight = 0.25f,
             subgroupWeight = 0.25f,
             deficitWeight = 0.25f,
+            measureWeight = 0.25f,
             commentsWeight = 0.20f
         )
     }

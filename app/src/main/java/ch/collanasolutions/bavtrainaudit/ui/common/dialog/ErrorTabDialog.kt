@@ -48,6 +48,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 import ch.collanasolutions.bavtrainaudit.ui.common.WagonErrorListItem
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
+import kotlin.time.measureTime
 
 /**
  * Dialog that displays wagon errors grouped in tabs.
@@ -185,20 +186,22 @@ fun ErrorTabDialog(
                             } else {
                                 val horizontalSpacing: Dp = 18.dp
                                 val codeWeight = 0.12f
-                                val chapterWeight = 0.18f
+                                //val chapterWeight = 0.18f
                                 val departmentWeight = 0.25f
                                 val subgroupWeight = 0.25f
                                 val deficitWeight = 0.25f
+                                val measureWeight = 0.18f
                                 val commentsWeight = 0.35f
                                 currentWagon.errors.forEachIndexed { index, error ->
                                     WagonErrorListItem(
                                         entry = error,
                                         horizontalSpacing = horizontalSpacing,
                                         codeWeight = codeWeight,
-                                        chapterWeight = chapterWeight,
+                                        //chapterWeight = chapterWeight,
                                         departmentWeight = departmentWeight,
                                         subgroupWeight = subgroupWeight,
                                         deficitWeight = deficitWeight,
+                                        measureWeight = measureWeight,
                                         commentsOrEditWeight = commentsWeight,
                                         onLongPress = { /* Do Nothing */ },
                                         onDelete = {},

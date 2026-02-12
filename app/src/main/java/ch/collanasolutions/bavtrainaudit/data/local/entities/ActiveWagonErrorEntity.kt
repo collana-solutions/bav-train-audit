@@ -55,6 +55,9 @@ data class ActiveWagonErrorEntity(
     @ColumnInfo(name = "error_deficit")
     val errorDeficit: String,
 
+    @ColumnInfo(name = "error_measure")
+    val errorMeasure: String,
+
 
     @ColumnInfo(name = "comments")
     val comments: String,

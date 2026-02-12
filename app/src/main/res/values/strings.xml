@@ -123,6 +123,7 @@
     <string name="wagon_error_header_department">Department</string>
     <string name="wagon_error_header_subgroup">Subgroup</string>
     <string name="wagon_error_header_deficit">Deficit</string>
+    <string name="wagon_error_header_measure">Measure</string>
     <string name="wagon_error_header_comment">Comments</string>
 
     <string name="wagon_error_toast_long_press_to_delete">Long press to edit</string>

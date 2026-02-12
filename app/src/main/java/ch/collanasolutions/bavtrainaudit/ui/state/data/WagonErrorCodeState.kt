@@ -9,7 +9,9 @@ data class WagonErrorCodeState(
     val department: String,//DE Abteilung
     val subrgoup: String = "",//DE Untergruppe
     val deficit: String = "",//DE Mangel
+    val measure: String = "",//DE Massnahme_NSA
 ) {
     val completeName: String
-        get() = "$code - $chapter - $department - $subrgoup - $deficit"
+        //get() = "$code - $chapter - $department - $subrgoup - $deficit"
+        get() = "$code - $department - $subrgoup - $deficit - $measure"
 }

@@ -88,7 +88,8 @@ fun ActiveWagonErrorEntity.toWagonErrorEntryState(): WagonErrorEntryState {
             chapter = errorChapter,
             department = errorDepartment,
             subrgoup = errorSubgroup,
-            deficit = errorDeficit
+            deficit = errorDeficit,
+            measure = errorMeasure,
         ),
         comments = comments
     )
@@ -162,6 +163,7 @@ fun WagonErrorEntryState.toActiveWagonErrorEntity(wagonId: Long, id: Long = 0): 
         errorDepartment = errorCode.department,
         errorSubgroup = errorCode.subrgoup,
         errorDeficit = errorCode.deficit,
+        errorMeasure = errorCode.measure,
         comments = comments,
         createdAt = System.currentTimeMillis()
     )

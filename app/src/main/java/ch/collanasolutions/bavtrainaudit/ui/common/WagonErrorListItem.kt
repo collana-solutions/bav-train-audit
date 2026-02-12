@@ -38,10 +38,11 @@ fun WagonErrorListItem(
     showEditInsteadOfComments: Boolean = false,
     horizontalSpacing: Dp,
     codeWeight: Float,
-    chapterWeight: Float,
+    //chapterWeight: Float,
     departmentWeight: Float,
     subgroupWeight: Float,
     deficitWeight: Float,
+    measureWeight: Float,
     commentsOrEditWeight: Float,
     onLongPress: () -> Unit,
     onDelete: () -> Unit,
@@ -71,11 +72,13 @@ fun WagonErrorListItem(
             style = textStyle,
             modifier = Modifier.weight(codeWeight),
         )
+/*
         Text(
             text = entry.errorCode.chapter,
             style = textStyle,
             modifier = Modifier.weight(chapterWeight),
         )
+*/
         Text(
             text = entry.errorCode.department,
             style = textStyle,
@@ -87,19 +90,31 @@ fun WagonErrorListItem(
             modifier = Modifier.weight(subgroupWeight),
         )
 
-        if (showEditInsteadOfComments)
+        if (showEditInsteadOfComments) {
+            Text(
+                text = entry.errorCode.measure,
+                style = textStyle,
+                modifier = Modifier.weight(measureWeight),
+            )
+
             Icon(
                 imageVector = Icons.Default.Edit,
                 contentDescription = "Edit",
                 modifier = Modifier.weight(commentsOrEditWeight),
                 tint = Color.Black
             )
-        else {
+        } else {
             Text(
                 text = entry.errorCode.deficit,
                 style = textStyle,
                 modifier = Modifier.weight(deficitWeight),
             )
+            Text(
+                text = entry.errorCode.measure,
+                style = textStyle,
+                modifier = Modifier.weight(measureWeight),
+            )
+
             Text(
                 text = entry.comments,
                 style = textStyle,
@@ -149,10 +164,11 @@ private fun WagonErrorListItemPreview() {
             entry = sampleEntry,
             horizontalSpacing = 18.dp,
             codeWeight = 0.12f,
-            chapterWeight = 0.18f,
+            //chapterWeight = 0.18f,
             departmentWeight = 0.35f,
             subgroupWeight = 0.35f,
             deficitWeight = 0.35f,
+            measureWeight = 0.18f,
             commentsOrEditWeight = 0.35f,
             onLongPress = {},
             onDelete = {},

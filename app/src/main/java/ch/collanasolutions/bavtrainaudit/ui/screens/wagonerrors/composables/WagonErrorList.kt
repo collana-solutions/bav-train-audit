@@ -27,10 +27,11 @@ fun WagonErrorList(
 ) {
     val horizontalSpacing: Dp = 18.dp
     val codeWeight = 0.12f
-    val chapterWeight = 0.18f
+    //val chapterWeight = 0.18f
     val departmentWeight = 0.25f
     val subgroupWeight = 0.25f
     val deficitWeight = 0.25f
+    val measureWeight = 0.18f
     val commentsWeight = 0.15f
 
     Column(
@@ -39,10 +40,11 @@ fun WagonErrorList(
         WagonErrorListHeader(
             horizontalSpacing = horizontalSpacing,
             codeWeight = codeWeight,
-            chapterWeight = chapterWeight,
+            //chapterWeight = chapterWeight,
             departmentWeight = departmentWeight,
             subgroupWeight = subgroupWeight,
             deficitWeight = deficitWeight,
+            measureWeight = measureWeight,
             commentsWeight = commentsWeight,
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
@@ -55,10 +57,11 @@ fun WagonErrorList(
                     entry = entry,
                     horizontalSpacing = horizontalSpacing,
                     codeWeight = codeWeight,
-                    chapterWeight = chapterWeight,
+                    //chapterWeight = chapterWeight,
                     departmentWeight = departmentWeight,
                     subgroupWeight = subgroupWeight,
                     deficitWeight = deficitWeight,
+                    measureWeight = measureWeight,
                     commentsOrEditWeight = commentsWeight,
                     onLongPress = { onEditEntryAtIndex(index) },
                     onDelete = { onDeleteEntryAtIndex(index)},
