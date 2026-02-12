@@ -69,6 +69,12 @@ fun WagonErrorForm(
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
 
+    // VKM validation: each part must have at least one letter
+    val vkmParts = carOwner.split("-")
+    val isVkmValid = vkmParts.size == 2 &&
+            vkmParts[0].any { it.isLetter() } &&
+            vkmParts[1].any { it.isLetter() }
+
     val horizontalSpacing = 50.dp
     val verticalSpacing = 23.dp
 
@@ -151,7 +157,7 @@ fun WagonErrorForm(
                                 label = stringResource(R.string.wagon_error_error_code_label),
                                 value = selectedErrorCode,
                                 showError = showErrors,
-                                enabled = true,
+                                enabled = isVkmValid,
                                 clearOnSelect = true,
                                 useNumericKeyboard = true,
                                 maxWidth = 605.dp,
@@ -195,7 +201,7 @@ fun WagonErrorForm(
                             label = stringResource(R.string.wagon_error_comments_label),
                             value = comments,
                             showError = showErrors,
-                            enabled = true,
+                            enabled = isVkmValid,
                             maxWidth = 400.dp,
                             singleLine = false,
                             required = false,
