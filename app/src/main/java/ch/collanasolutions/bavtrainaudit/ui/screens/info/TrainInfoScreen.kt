@@ -151,7 +151,9 @@ fun TrainInfoScreen(
             }
             
             // Check if form has changed from initial state (for COMPLETED status)
-            if (initialFormState != null && state.status == TrainStatusType.COMPLETED) {
+            if (initialFormState != null &&
+                (state.status == TrainStatusType.COMPLETED || state.status == TrainStatusType.SENT)) {
+
                 hasFormChanged = state != initialFormState
             }
         }
@@ -767,7 +769,7 @@ fun TrainInfoScreen(
                             }
                         }
                     }
-                    TrainStatusType.COMPLETED -> {
+                    TrainStatusType.COMPLETED, TrainStatusType.SENT -> {
                         // Show CLOSE button if form has been changed (post-processing)
                         if (hasFormChanged) {
                             Row(
