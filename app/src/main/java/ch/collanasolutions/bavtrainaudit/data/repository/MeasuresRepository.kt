@@ -17,10 +17,6 @@ class MeasuresRepository(
         return measuresDao.getById(id)
     }
     
-    suspend fun getMeasureByCode(code: String): MeasuresEntity? {
-        return measuresDao.getByCode(code)
-    }
-    
     suspend fun insertMeasures(measures: List<MeasuresEntity>) {
         measuresDao.insertAll(measures)
         Timber.d("Inserted ${measures.size} Measures entries")

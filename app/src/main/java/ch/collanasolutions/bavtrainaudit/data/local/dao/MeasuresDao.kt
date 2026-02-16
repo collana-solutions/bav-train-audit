@@ -25,17 +25,14 @@ interface MeasuresDao {
     @Query("DELETE FROM measures")
     suspend fun deleteAll()
     
-    @Query("SELECT * FROM measures ORDER BY id ASC")
+    @Query("SELECT * FROM measures ORDER BY id_massnahme_zug ASC")
     fun getAllFlow(): Flow<List<MeasuresEntity>>
     
-    @Query("SELECT * FROM measures ORDER BY id ASC")
+    @Query("SELECT * FROM measures ORDER BY id_massnahme_zug ASC")
     suspend fun getAll(): List<MeasuresEntity>
     
-    @Query("SELECT * FROM measures WHERE id = :id")
+    @Query("SELECT * FROM measures WHERE id_massnahme_zug = :id")
     suspend fun getById(id: Int): MeasuresEntity?
-    
-    @Query("SELECT * FROM measures WHERE fk_nsa_massnahme_bst = :code")
-    suspend fun getByCode(code: String): MeasuresEntity?
     
     @Query("SELECT COUNT(*) FROM measures")
     suspend fun getCount(): Int

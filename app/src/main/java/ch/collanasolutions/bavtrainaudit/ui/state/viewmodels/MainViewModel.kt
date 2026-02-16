@@ -573,7 +573,7 @@ class MainViewModel(
     private suspend fun loadMeasuresOptions() {
         val measuresOption = databaseService.getMeasuresOptions().first()
         Timber.d("Loaded ${measuresOption.size} measures options")
-        _measuresOptions.value = measuresOption.map { it.fkNsaMassnahmeDe }
+        _measuresOptions.value = measuresOption.map { it.massnahmeKurzDe }
     }
 
     //load error codes options

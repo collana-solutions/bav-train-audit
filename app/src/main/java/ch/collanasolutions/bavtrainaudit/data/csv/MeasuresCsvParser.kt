@@ -46,14 +46,17 @@ class MeasuresCsvParser {
                     for (record in parser) {
                         try {
                             // Use column indices to avoid encoding issues with header names
-                            // CSV structure: ID;FK_NSA_Massnahme_BST;FK_NSA_Massnahme_DE;FK_NSA_Massnahme_FR;FK_NSA_Massnahme_IT;FK_NSA_Massnahme_EN
+                            // CSV structure: ID_Massnahme_Zug;Massnahme_Text_DE;Massnahme_Kurz_DE;Massnahme_Text_FR;Massnahme_Kurz_FR;Massnahme_Text_IT;Massnahme_Kurz_IT;Massnahme_Text_EN;Massnahme_Kurz_EN
                             val entity = MeasuresEntity(
-                                id = record.get(0).toIntOrNull() ?: 0,
-                                fkNsaMassnahmeBst = record.get(1),
-                                fkNsaMassnahmeDe = record.get(2),
-                                fkNsaMassnahmeFr = record.get(3),
-                                fkNsaMassnahmeIt = record.get(4),
-                                fkNsaMassnahmeEn = record.get(5)
+                                idMassnahmeZug = record.get(0).toIntOrNull() ?: 0,
+                                massnahmeTextDe = record.get(1),
+                                massnahmeKurzDe = record.get(2),
+                                massnahmeTextFr = record.get(3),
+                                massnahmeKurzFr = record.get(4),
+                                massnahmeTextIt = record.get(5),
+                                massnahmeKurzIt = record.get(6),
+                                massnahmeTextEn = record.get(7).ifEmpty { "" },
+                                massnahmeKurzEn = record.get(8).ifEmpty { "" }
                             )
                             
                             measures.add(entity)
