@@ -237,7 +237,7 @@ fun WagonErrorForm(
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                             ) {
                                 Text(
-                                    text = "ABBRECHEN",
+                                    text = stringResource(R.string.wagon_error_form_cancel),
                                     fontSize = 14.sp
                                 )
                             }
@@ -272,7 +272,7 @@ fun WagonErrorForm(
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = if (isEditing) "AKTUALISIEREN" else "SPEICHERN",
+                                text = if (isEditing) stringResource(R.string.wagon_error_form_update) else stringResource(R.string.wagon_error_form_save),
                                 fontSize = 14.sp
                             )
                         }

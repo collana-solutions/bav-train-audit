@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BAV Zugkontrolle</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">BAV Zugkontrolle</string>
+    <string name="home_subtitle">Betriebliche Kontrollen von Güterzügen</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="save">Speichern</string>
+    <string name="delete">Löschen</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="back">Zurück</string>
+    <string name="start">Start</string>
+    <string name="close">Schliessen</string>
+    <string name="next">Weiter</string>
+    <string name="send">Senden</string>
+
+    <!-- Errors -->
+    <string name="error_generic">Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.</string>
+    <string name="form_error_required">Erforderlich</string>
+    <string name="form_error_invalid_number_format">Ungültiges Zahlenformat</string>
+    <string name="login_error_invalid_credentials">Ungültiger Benutzername oder Passwort</string>
+    <string name="form_error_missing_import_data">Fehlende Importdaten für dieses Feld</string>
+    <string name="train_info_validation_error">Bitte überprüfen Sie die markierten Felder</string>
+    <string name="wagon_error_car_owner_required">Wagenhalter ist erforderlich</string>
+    <string name="detected_wagon_errors">Erkannte Wagenfehler</string>
+
+    <!-- Tabs -->
+    <string name="tabs_trains">Züge</string>
+    <string name="tabs_import">Import</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Anmeldung</string>
+    <string name="login_username_label">Benutzername</string>
+    <string name="login_password_label">Passwort</string>
+    <string name="login_button">Anmelden</string>
+
+    <!-- Train Table / Overview -->
+    <string name="train_status_in_progress">In Bearbeitung</string>
+    <string name="train_status_completed">Abgeschlossen</string>
+    <string name="train_status_sent">Gesendet</string>
+    <string name="train_table_open_button">Öffnen</string>
+    <string name="email_sent_content_description">E-Mail gesendet</string>
+
+    <!-- Train Table Header -->
+    <string name="train_table_header_train_number">Zug Nr.</string>
+    <string name="train_table_header_train_id">ID</string>
+    <string name="train_table_header_from_station">Von</string>
+    <string name="train_table_header_to_station">Nach</string>
+    <string name="train_table_header_import_date">Importdatum</string>
+
+    <!-- Delete train dialog -->
+    <string name="dialog_delete_train_title">Zug löschen</string>
+    <string name="no_action_toast">Gehen Sie zur Wagenübersicht, um Wagenfehler zu bearbeiten</string>
+    <string name="wagon_item_navigate">Lange drücken, um zum Wagenfehler-Bildschirm zu navigieren</string>
+    <string name="dialog_delete_train_message">
+        Sind Sie sicher, dass Sie den Zug Nr.***%1$s*** mit ID ***%2$s*** löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.
+    </string>
+
+    <!-- Delete wagon errors dialog -->
+    <string name="dialog_delete_wagon_error_title">Alle Fehler vom Wagen löschen</string>
+    <string name="dialog_delete_wagon_error_message">
+        Sind Sie sicher, dass Sie alle Wagenfehler von diesem Wagen löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.
+    </string>
+    <string name="dialog_delete_wagon_error_entry">Ausgewählten Fehlereintrag löschen</string>
+    <string name="dialog_delete_wagon_error_entry_message">
+        Sind Sie sicher, dass Sie den Fehlereintrag mit Code ***%1$s*** löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.
+    </string>
+
+    <!-- Exit app dialog -->
+    <string name="dialog_exit_app_title">Anwendung beenden</string>
+    <string name="dialog_exit_app_message">Sind Sie sicher, dass Sie die Anwendung beenden möchten?</string>
+    <string name="exit">Beenden</string>
+
+    <!-- Email send dialog -->
+    <string name="dialog_email_send_title">E-Mail senden</string>
+    <string name="dialog_email_send_message">
+        Dies sendet einen E-Mail-Bericht mit PDF- und CSV-Datei.
+    </string>
+
+    <!-- Creating PDF, CSV Report dialog -->
+    <string name="dialog_create_pdf_title">PDF-Bericht wird erstellt</string>
+    <string name="dialog_create_pdf_message">
+        PDF- und CSV-Dateien werden zum Versand erstellt.
+    </string>
+
+    <!-- Train Info Screen -->
+    <string name="train_info_edit_content_description">Zuginfo bearbeiten</string>
+    <string name="train_info_train_number_label">Zugnummer</string>
+    <string name="train_info_train_date_label">Kontrolldatum</string>
+    <string name="train_info_start_time_label">Startzeit</string>
+    <string name="train_info_end_time_label">Endzeit</string>
+    <string name="train_info_train_id_label">Kontroll-ID</string>
+    <string name="train_info_control_station_label">Kontrollbahnhof</string>
+    <string name="train_info_total_wagons_label">Gesamtwagen</string>
+    <string name="train_info_wagon_rid_label">Wagen RID</string>
+    <string name="train_info_train_id_evu_label">SMS EVU</string>
+    <string name="train_info_debi_code_label">Debi-Code</string>
+    <string name="train_info_start_station_label">Startbahnhof</string>
+    <string name="train_info_border_one_label">Grenzbahnhof</string>
+    <string name="train_info_end_station_label">Endbahnhof</string>
+    <string name="train_info_language_label">Sprache</string>
+    <string name="train_info_auditor_label">Prüfer</string>
+    <string name="train_info_measure_label">Massnahme</string>
+    <string name="train_info_comments_label">Bemerkungen</string>
+    <string name="train_info_emailto_label">E-Mail an</string>
+
+    <!-- Wagon Error Form -->
+    <string name="wagon_error_car_owner_label">VKM</string>
+    <string name="wagon_error_wagon_un_label">UN G/S</string>
+    <string name="wagon_error_error_code_label">Fehlercode</string>
+    <string name="wagon_error_comments_label">Bemerkungen</string>
+
+    <!-- Wagon Error List -->
+    <string name="wagon_error_header_code">Code</string>
+    <string name="wagon_error_header_chapter">Kapitel</string>
+    <string name="wagon_error_header_department">Abteilung</string>
+    <string name="wagon_error_header_subgroup">Untergruppe</string>
+    <string name="wagon_error_header_deficit">Mangel</string>
+    <string name="wagon_error_header_measure">Massnahme</string>
+    <string name="wagon_error_header_comment">Bemerkungen</string>
+
+    <string name="wagon_error_toast_long_press_to_delete">Lange drücken zum Bearbeiten</string>
+
+    <!-- Wagon Filters -->
+    <string name="wagon_filter_all">ALLE</string>
+    <string name="wagon_filter_with_errors">MIT FEHLERN</string>
+    <string name="wagon_filter_no_errors">OHNE FEHLER</string>
+
+    <!-- Wagon overview headers / labels -->
+    <string name="wagon_header_icon_content_description">Wagen</string>
+    <string name="wagon_header_tara">Tara</string>
+    <string name="wagon_header_net">Netto</string>
+    <string name="wagon_header_brute">Brutto</string>
+    <string name="wagon_header_uno_gs">UNO G/S</string>
+    <string name="wagon_header_registered_errors">Anzahl erkannter Fehler</string>
+
+    <!-- Wagon overview screen -->
+    <string name="wagon_overview_search_label">Wagen Nr.</string>
+    <string name="wagon_overview_status_label">Status</string>
+    <string name="wagon_overview_stats_total_errors">Gesamtfehler %1$d</string>
+    <string name="wagon_overview_no_matches">Keine Übereinstimmungen</string>
+    <string name="wagon_overview_stats_wagons_with_errors">
+        Anzahl Wagen mit Fehlern %1$d / %2$d
+    </string>
+
+    <!-- Wagon overview actions -->
+    <string name="wagon_button_errors">Fehler</string>
+    <string name="wagon_add_error_content_description">Fehler hinzufügen</string>
+    <string name="wagon_expand_errors_content_description">Erweitern</string>
+    <string name="wagon_collapse_errors_content_description">Reduzieren</string>
+
+    <!-- Wagon failure string -->
+    <string name="wagon_failure_yes">Ja</string>
+    <string name="wagon_failure_no">Nein</string>
+
+    <!-- Import Screen -->
+    <string name="import_trainlist">Zugliste</string>
+    <string name="import_fehlercodes">Fehlercodes</string>
+    <string name="import_evu">EVU</string>
+    <string name="import_auditoren">Auditoren</string>
+    <string name="import_grenzbahnhoefe">Grenzbahnhöfe</string>
+    <string name="import_bahnhoefe">Bahnhöfe</string>
+    <string name="import_massnahmen">Massnahmen</string>
+    <string name="import_last_successful">Letzter erfolgreicher Import</string>
+    <string name="import_error_loading_file">Fehler beim Laden der Datei: %1$s</string>
+    <string name="import_error_not_implemented">Import für %1$s noch nicht implementiert</string>
+    <string name="import_error_invalid_format">Ungültiges Dateiformat. Bitte laden Sie eine %1$s-Datei hoch.</string>
+    <string name="import_email_bcc_label">EMAIL BAV BCC</string>
+    <string name="import_hide_field_title">Feld ausblenden</string>
+    <string name="import_hide_field_message">Sind Sie sicher, dass Sie das E-Mail-Feld dauerhaft ausblenden möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.</string>
+    <string name="import_hide_field_confirm">Ausblenden</string>
+
+    <!-- Content Descriptions -->
+    <string name="content_description_upload">Hochladen</string>
+    <string name="content_description_success">Erfolg</string>
+    <string name="content_description_dismiss">Schliessen</string>
+
+    <!-- Wagon Error Form -->
+    <string name="wagon_error_form_cancel">ABBRECHEN</string>
+    <string name="wagon_error_form_update">AKTUALISIEREN</string>
+    <string name="wagon_error_form_save">SPEICHERN</string>
+
+    <!-- Email Dialog -->
+    <string name="email_dialog_with_confirmation">Mit Bestätigung</string>
+
+    <!-- Dialog defaults -->
+    <string name="dialog_confirm">Bestätigen</string>
+
+</resources>

@@ -160,4 +160,37 @@
     <string name="wagon_failure_yes">Yes</string>
     <string name="wagon_failure_no">No</string>
 
+    <!-- Import Screen -->
+    <string name="import_trainlist">Trainlist</string>
+    <string name="import_fehlercodes">Fehlercodes</string>
+    <string name="import_evu">EVU</string>
+    <string name="import_auditoren">Auditoren</string>
+    <string name="import_grenzbahnhoefe">Grenzbahnhöfe</string>
+    <string name="import_bahnhoefe">Bahnhöfe</string>
+    <string name="import_massnahmen">Massnahmen</string>
+    <string name="import_last_successful">Letzter erfolgreicher Import</string>
+    <string name="import_error_loading_file">Fehler beim Laden der Datei: %1$s</string>
+    <string name="import_error_not_implemented">Import für %1$s noch nicht implementiert</string>
+    <string name="import_error_invalid_format">Ungültiges Dateiformat. Bitte laden Sie eine %1$s-Datei hoch.</string>
+    <string name="import_email_bcc_label">EMAIL BAV BCC</string>
+    <string name="import_hide_field_title">Feld ausblenden</string>
+    <string name="import_hide_field_message">Sind Sie sicher, dass Sie das E-Mail-Feld dauerhaft ausblenden möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.</string>
+    <string name="import_hide_field_confirm">Ausblenden</string>
+
+    <!-- Content Descriptions -->
+    <string name="content_description_upload">Upload</string>
+    <string name="content_description_success">Success</string>
+    <string name="content_description_dismiss">Dismiss</string>
+
+    <!-- Wagon Error Form -->
+    <string name="wagon_error_form_cancel">ABBRECHEN</string>
+    <string name="wagon_error_form_update">AKTUALISIEREN</string>
+    <string name="wagon_error_form_save">SPEICHERN</string>
+
+    <!-- Email Dialog -->
+    <string name="email_dialog_with_confirmation">With confirmation</string>
+
+    <!-- Dialog defaults -->
+    <string name="dialog_confirm">Confirm</string>
+
 </resources>

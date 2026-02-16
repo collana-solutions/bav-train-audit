@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -73,8 +74,8 @@ fun EmailDialog(
     title: String,
     text: String,
     icon: ImageVector = Icons.Default.Delete,
-    confirmText: String = "Confirm",
-    cancelText: String = "Cancel",
+    confirmText: String = stringResource(ch.collanasolutions.bavtrainaudit.R.string.dialog_confirm),
+    cancelText: String = stringResource(ch.collanasolutions.bavtrainaudit.R.string.cancel),
     withConfirmation: Boolean = true,
     onWithConfirmationChange: (Boolean) -> Unit = {},
     onConfirm: () -> Unit,
@@ -140,7 +141,7 @@ fun EmailDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "With confirmation",
+                        text = stringResource(ch.collanasolutions.bavtrainaudit.R.string.email_dialog_with_confirmation),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.Black
                     )

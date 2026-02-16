@@ -27,9 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
@@ -76,49 +78,49 @@ fun ImportScreen(
     val importItems = listOf(
         ImportFileItem(
             id = "trainlist",
-            displayName = "Trainlist",
+            displayName = stringResource(R.string.import_trainlist),
             fileExtension = ".CSV",
             lastImportDate = lastImportTrainlist?.lastImportTimestamp?.let { Date(it) },
             hasError = false
         ),
         ImportFileItem(
             id = "fehlercodes",
-            displayName = "Fehlercodes",
+            displayName = stringResource(R.string.import_fehlercodes),
             fileExtension = ".CSV",
             lastImportDate = lastImportErrorCatalogue?.lastImportTimestamp?.let { Date(it) },
             hasError = false
         ),
         ImportFileItem(
             id = "evu",
-            displayName = "EVU",
+            displayName = stringResource(R.string.import_evu),
             fileExtension = ".CSV",
             lastImportDate = lastImportEvu?.lastImportTimestamp?.let { Date(it) },
             hasError = false
         ),
         ImportFileItem(
             id = "auditoren",
-            displayName = "Auditoren",
+            displayName = stringResource(R.string.import_auditoren),
             fileExtension = ".CSV",
             lastImportDate = lastImportAuditor?.lastImportTimestamp?.let { Date(it) },
             hasError = false
         ),
         ImportFileItem(
             id = "train_border_station",
-            displayName = "Grenzbahnhöfe",
+            displayName = stringResource(R.string.import_grenzbahnhoefe),
             fileExtension = ".CSV",
             lastImportDate = lastImportTrainBorderStation?.lastImportTimestamp?.let { Date(it) },
             hasError = false
         ),
         ImportFileItem(
             id = "train_station",
-            displayName = "Bahnhöfe",
+            displayName = stringResource(R.string.import_bahnhoefe),
             fileExtension = ".CSV",
             lastImportDate = lastImportTrainStation?.lastImportTimestamp?.let { Date(it) },
             hasError = false
         ),
         ImportFileItem(
             id = "massnahmen",
-            displayName = "Massnahmen",
+            displayName = stringResource(R.string.import_massnahmen),
             fileExtension = ".CSV",
             lastImportDate = lastImportMeasures?.lastImportTimestamp?.let { Date(it) },
             hasError = false
@@ -193,7 +195,7 @@ fun ImportScreen(
                                         /// TODO UPDATE MAIN VIEW MODEL TO NOTIFY ERROR CATALOGUE NEEDS TO BE RELOADED
                                     }
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             "trainlist" -> {
@@ -212,7 +214,7 @@ fun ImportScreen(
                                     currentImportItem = item
                                     viewModel.importTrainlist(tempFile)
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             "train_station" -> {
@@ -231,7 +233,7 @@ fun ImportScreen(
                                     currentImportItem = item
                                     viewModel.importTrainStation(tempFile)
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             "auditoren" -> {
@@ -250,7 +252,7 @@ fun ImportScreen(
                                     currentImportItem = item
                                     viewModel.importAuditor(tempFile)
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             "train_border_station" -> {
@@ -269,7 +271,7 @@ fun ImportScreen(
                                     currentImportItem = item
                                     viewModel.importTrainBorderStation(tempFile)
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             "evu" -> {
@@ -288,7 +290,7 @@ fun ImportScreen(
                                     currentImportItem = item
                                     viewModel.importEvu(tempFile)
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             "massnahmen" -> {
@@ -307,12 +309,12 @@ fun ImportScreen(
                                     currentImportItem = item
                                     viewModel.importMeasures(tempFile)
                                 } catch (e: Exception) {
-                                    errorMessage = "Fehler beim Laden der Datei: ${e.message}"
+                                    errorMessage = context.getString(R.string.import_error_loading_file, e.message)
                                 }
                             }
                             else -> {
                                 // Handle other import types here
-                                errorMessage = "Import für ${item.displayName} noch nicht implementiert"
+                                errorMessage = context.getString(R.string.import_error_not_implemented, item.displayName)
                             }
                         }
                     },
@@ -336,7 +338,7 @@ fun ImportScreen(
                 CustomField(
                     field = FormField.Text(
                         key = "emailBCC",
-                        label = "EMAIL BAV BCC",
+                        label = stringResource(R.string.import_email_bcc_label),
                         value = emailBCCvalue,
                         enabled = isEditingEmailBCC,
                         required = false,
@@ -389,7 +391,7 @@ fun ImportScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = "SAVE",
+                        text = stringResource(R.string.save).uppercase(),
                         fontSize = 14.sp
                     )
                 }
@@ -400,11 +402,11 @@ fun ImportScreen(
         BasicDialog(
             visible = showHideEmailConfirmDialog,
             onDismiss = { showHideEmailConfirmDialog = false },
-            title = "Feld ausblenden",
-            text = "Sind Sie sicher, dass Sie das E-Mail-Feld dauerhaft ausblenden möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.",
+            title = stringResource(R.string.import_hide_field_title),
+            text = stringResource(R.string.import_hide_field_message),
             icon = Icons.Default.Save,
-            confirmText = "Ausblenden",
-            cancelText = "Abbrechen",
+            confirmText = stringResource(R.string.import_hide_field_confirm),
+            cancelText = stringResource(R.string.cancel),
             onConfirm = {
                 preferencesManager.setEmailBCCHidden(true)
                 isEmailBCCHidden = true
@@ -476,7 +478,7 @@ fun ImportFileCard(
             val expectedExtension = item.fileExtension.trim('.').lowercase()
             
             if (fileExtension.lowercase() != expectedExtension) {
-                onError("Ungültiges Dateiformat. Bitte laden Sie eine $expectedExtension-Datei hoch.")
+                onError(context.getString(R.string.import_error_invalid_format, expectedExtension))
             } else {
                 onFileSelected(selectedUri)
             }
@@ -530,7 +532,7 @@ fun ImportFileCard(
                 } else {
                     Icon(
                         imageVector = Icons.Default.Upload,
-                        contentDescription = "Upload",
+                        contentDescription = stringResource(R.string.content_description_upload),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -566,7 +568,7 @@ fun ImportFileCard(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Letzter erfolgreicher Import",
+                    text = stringResource(R.string.import_last_successful),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -654,7 +656,7 @@ fun SuccessSnackbar(
             ) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
-                    contentDescription = "Success",
+                    contentDescription = stringResource(R.string.content_description_success),
                     tint = Color.White
                 )
                 Text(
@@ -666,7 +668,7 @@ fun SuccessSnackbar(
             IconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = stringResource(R.string.content_description_dismiss),
                     tint = Color.White
                 )
             }
@@ -716,7 +718,7 @@ fun ErrorSnackbar(
             IconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = stringResource(R.string.content_description_dismiss),
                     tint = MaterialTheme.colorScheme.onErrorContainer
                 )
             }

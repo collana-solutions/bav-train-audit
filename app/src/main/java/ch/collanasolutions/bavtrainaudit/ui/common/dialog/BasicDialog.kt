@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -66,8 +67,8 @@ fun BasicDialog(
     title: String,
     text: String,
     icon: ImageVector = Icons.Default.Delete,
-    confirmText: String = "Confirm",
-    cancelText: String = "Cancel",
+    confirmText: String = stringResource(ch.collanasolutions.bavtrainaudit.R.string.dialog_confirm),
+    cancelText: String = stringResource(ch.collanasolutions.bavtrainaudit.R.string.cancel),
     onConfirm: () -> Unit,
     onCancel: () -> Unit = onDismiss,
 ) {
