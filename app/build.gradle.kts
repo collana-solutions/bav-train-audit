@@ -12,8 +12,8 @@ android {
         applicationId = "ch.collanasolutions.bavtrainaudit"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -58,6 +58,17 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    // Custom APK naming: BAV_[buildType]_[flavor]_[version].apk
+    applicationVariants.all {
+        outputs.all {
+            val variantOutputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val buildType = buildType.name
+            val flavor = flavorName
+            val version = versionName
+            variantOutputImpl.outputFileName = "BAV_${buildType}_${flavor}_${version}.apk"
         }
     }
 
