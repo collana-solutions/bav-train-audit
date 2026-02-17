@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BAV Zugkontrolle</string>
+    <string name="app_name">BAV Betriebskontrollen von Güterzügen</string>
 
     <!-- Home Screen -->
-    <string name="home_title">BAV Zugkontrolle</string>
+    <string name="home_title">BAV Betriebskontrollen von Güterzügen</string>
     <string name="home_subtitle">Betriebliche Kontrollen von Güterzügen</string>
 
     <!-- Common -->
@@ -14,18 +14,18 @@
     <string name="edit">Bearbeiten</string>
     <string name="back">Zurück</string>
     <string name="start">Start</string>
-    <string name="close">Schliessen</string>
+    <string name="close">Kontrolle abschliessen</string>
     <string name="next">Weiter</string>
     <string name="send">Senden</string>
 
     <!-- Errors -->
     <string name="error_generic">Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.</string>
-    <string name="form_error_required">Erforderlich</string>
+    <string name="form_error_required">Pflicht</string>
     <string name="form_error_invalid_number_format">Ungültiges Zahlenformat</string>
     <string name="login_error_invalid_credentials">Ungültiger Benutzername oder Passwort</string>
     <string name="form_error_missing_import_data">Fehlende Importdaten für dieses Feld</string>
     <string name="train_info_validation_error">Bitte überprüfen Sie die markierten Felder</string>
-    <string name="wagon_error_car_owner_required">Wagenhalter ist erforderlich</string>
+    <string name="wagon_error_car_owner_required">VKM ist erforderlich</string>
     <string name="detected_wagon_errors">Erkannte Wagenfehler</string>
 
     <!-- Tabs -->
@@ -55,7 +55,7 @@
     <!-- Delete train dialog -->
     <string name="dialog_delete_train_title">Zug löschen</string>
     <string name="no_action_toast">Gehen Sie zur Wagenübersicht, um Wagenfehler zu bearbeiten</string>
-    <string name="wagon_item_navigate">Lange drücken, um zum Wagenfehler-Bildschirm zu navigieren</string>
+    <string name="wagon_item_navigate">Lange drücken, um zum Wagenfehler-Ansicht zu navigieren</string>
     <string name="dialog_delete_train_message">
         Sind Sie sicher, dass Sie den Zug Nr.***%1$s*** mit ID ***%2$s*** löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.
     </string>
@@ -78,7 +78,7 @@
     <!-- Email send dialog -->
     <string name="dialog_email_send_title">E-Mail senden</string>
     <string name="dialog_email_send_message">
-        Dies sendet einen E-Mail-Bericht mit PDF- und CSV-Datei.
+        Es wird eine E-Mail mit PDF- und CSV-Datei versendet.
     </string>
 
     <!-- Creating PDF, CSV Report dialog -->
@@ -95,9 +95,9 @@
     <string name="train_info_end_time_label">Endzeit</string>
     <string name="train_info_train_id_label">Kontroll-ID</string>
     <string name="train_info_control_station_label">Kontrollbahnhof</string>
-    <string name="train_info_total_wagons_label">Gesamtwagen</string>
+    <string name="train_info_total_wagons_label">Wagen Total</string>
     <string name="train_info_wagon_rid_label">Wagen RID</string>
-    <string name="train_info_train_id_evu_label">SMS EVU</string>
+    <string name="train_info_train_id_evu_label">EVU</string>
     <string name="train_info_debi_code_label">Debi-Code</string>
     <string name="train_info_start_station_label">Startbahnhof</string>
     <string name="train_info_border_one_label">Grenzbahnhof</string>
@@ -171,7 +171,7 @@
     <string name="import_error_invalid_format">Ungültiges Dateiformat. Bitte laden Sie eine %1$s-Datei hoch.</string>
     <string name="import_email_bcc_label">EMAIL BAV BCC</string>
     <string name="import_hide_field_title">Feld ausblenden</string>
-    <string name="import_hide_field_message">Sind Sie sicher, dass Sie das E-Mail-Feld dauerhaft ausblenden möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.</string>
+    <string name="import_hide_field_message">Sind Sie sicher, dass Sie die E-Mail speichern möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.</string>
     <string name="import_hide_field_confirm">Ausblenden</string>
 
     <!-- Content Descriptions -->
