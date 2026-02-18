@@ -193,4 +193,12 @@
     <!-- Dialog defaults -->
     <string name="dialog_confirm">Confirm</string>
 
+    <!-- Navigation Routes -->
+    <string name="route_import">Import</string>
+    <string name="route_trains_overview">Übersicht Züge</string>
+    <string name="route_train_detail">Train detail</string>
+    <string name="route_train_information">Train Information</string>
+    <string name="route_wagon_errors">Wagon Errors</string>
+    <string name="route_wagon_overview">Wagenübersicht</string>
+
 </resources>

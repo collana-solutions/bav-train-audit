@@ -190,4 +190,12 @@
     <!-- Dialog defaults -->
     <string name="dialog_confirm">Bestätigen</string>
 
+    <!-- Navigation Routes -->
+    <string name="route_import">Import</string>
+    <string name="route_trains_overview">Übersicht Züge</string>
+    <string name="route_train_detail">Zugdetails</string>
+    <string name="route_train_information">Zug Info</string>
+    <string name="route_wagon_errors">Fehler erfassen</string>
+    <string name="route_wagon_overview">Wagenübersicht</string>
+
 </resources>

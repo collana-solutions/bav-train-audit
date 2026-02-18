@@ -56,7 +56,7 @@ fun CustomAppBar(
             ) {
                 // Left side - Title
                 Text(
-                    text = currentScreen.title +
+                    text = stringResource(currentScreen.titleRes) +
                             when (uiState.status) {
                                 AppStatusType.NOT_OPEN -> ""//" NOT STARTED YET"
                                 AppStatusType.OPEN ->  ""//"" STARTED"
