@@ -26,6 +26,7 @@
     <string name="form_error_missing_import_data">Missing import data for this field</string>
     <string name="train_info_validation_error">Please check the highlighted fields</string>
     <string name="wagon_error_car_owner_required">Car owner is required</string>
+    <string name="wagon_error_error_code_required">Error code is required</string>
     <string name="detected_wagon_errors">Detected wagon errors</string>
 
     <!-- Tabs -->

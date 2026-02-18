@@ -26,6 +26,7 @@
     <string name="form_error_missing_import_data">Fehlende Importdaten für dieses Feld</string>
     <string name="train_info_validation_error">Bitte überprüfen Sie die markierten Felder</string>
     <string name="wagon_error_car_owner_required">VKM ist erforderlich</string>
+    <string name="wagon_error_error_code_required">Fehlercode ist erforderlich</string>
     <string name="detected_wagon_errors">Erkannte Wagenfehler</string>
 
     <!-- Tabs -->

@@ -71,11 +71,14 @@ fun WagonErrorForm(
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
 
-    // VKM validation: each part must have at least one letter
-    val vkmParts = carOwner.split("-")
-    val isVkmValid = vkmParts.size == 2 &&
-            vkmParts[0].any { it.isLetter() } &&
-            vkmParts[1].any { it.isLetter() }
+    // VKM validation: must have non-empty parts before and after hyphen
+    val trimmedOwner = carOwner.trim()
+    val isVkmValid = trimmedOwner.contains("-") &&
+            trimmedOwner.substringBefore("-").isNotEmpty() &&
+            trimmedOwner.substringAfter("-").isNotEmpty()
+    
+    // Debug logging
+    timber.log.Timber.d("DEBUG WagonErrorForm - carOwner: '$carOwner', trimmedOwner: '$trimmedOwner', isVkmValid: $isVkmValid, showErrors: $showErrors")
 
     val horizontalSpacing = 50.dp
     val verticalSpacing = 23.dp
@@ -165,6 +168,7 @@ fun WagonErrorForm(
                                 maxWidth = 605.dp,
                                 options = errorCodeOptions,
                                 optionLabel = { it.completeName },
+                                required = true,
                             ),
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
@@ -247,18 +251,24 @@ fun WagonErrorForm(
                         // Save/Update button
                         OutlinedButton(
                             onClick = {
+                                timber.log.Timber.d("DEBUG SAVE button clicked - carOwner: '$carOwner', isVkmValid: $isVkmValid, selectedErrorCode: $selectedErrorCode")
+                                
+                                // Trigger validation first
+                                if (selectedErrorCode == null) {
+                                    timber.log.Timber.d("DEBUG SAVE - selectedErrorCode is null, calling onSave()")
+                                    onSave() // Triggers validation display in parent
+                                    return@OutlinedButton
+                                }
+
                                 val newEntry = WagonErrorEntryState(
                                     carOwner = carOwner,
                                     wagonUn = wagonUn,
-                                    errorCode = selectedErrorCode ?: return@OutlinedButton,
+                                    errorCode = selectedErrorCode,
                                     comments = comments,
                                 )
 
                                 onAddEntry(newEntry)
-
-                                onSelectedErrorCodeChange(null)
-                                onCommentsChange("")
-
+                                // Field clearing is handled by parent's resetForm() after successful validation
                             },
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = Color.White,

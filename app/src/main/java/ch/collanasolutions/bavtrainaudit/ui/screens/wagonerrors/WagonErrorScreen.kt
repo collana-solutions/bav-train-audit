@@ -63,14 +63,34 @@ fun WagonErrorScreen(
     // ---------- ACTIONS ----------
 
     fun onValidate(): String? {
+        timber.log.Timber.d("DEBUG onValidate - carOwner: '$carOwner'")
         val trimmedOwner = carOwner.trim()
+        timber.log.Timber.d("DEBUG onValidate - trimmedOwner: '$trimmedOwner'")
+        timber.log.Timber.d("DEBUG onValidate - substringBefore('-'): '${trimmedOwner.substringBefore("-")}', length: ${trimmedOwner.substringBefore("-").length}")
+        timber.log.Timber.d("DEBUG onValidate - substringAfter('-'): '${trimmedOwner.substringAfter("-")}', length: ${trimmedOwner.substringAfter("-").length}")
         if (trimmedOwner.substringAfter("-").length < 1) {
+            timber.log.Timber.d("DEBUG onValidate - FAILED: substringAfter is empty")
             return context.getString(R.string.wagon_error_car_owner_required)
         }
         if (trimmedOwner.substringBefore("-").length < 1) {
+            timber.log.Timber.d("DEBUG onValidate - FAILED: substringBefore is empty")
             return context.getString(R.string.wagon_error_car_owner_required)
         }
+        if (selectedErrorCode == null) {
+            timber.log.Timber.d("DEBUG onValidate - FAILED: selectedErrorCode is null")
+            return context.getString(R.string.wagon_error_error_code_required)
+        }
+        timber.log.Timber.d("DEBUG onValidate - PASSED")
         return null
+    }
+
+    fun onTriggerValidation() {
+        timber.log.Timber.d("DEBUG onTriggerValidation - carOwner: '$carOwner', selectedErrorCode: $selectedErrorCode")
+        val errorMsg = onValidate()
+        timber.log.Timber.d("DEBUG onTriggerValidation - errorMsg: $errorMsg")
+        validationError = errorMsg
+        showErrors = errorMsg != null
+        timber.log.Timber.d("DEBUG onTriggerValidation - showErrors set to: $showErrors")
     }
     //possible better solution:
 /*
@@ -87,7 +107,8 @@ fun WagonErrorScreen(
 */
 
     fun resetForm() {
-        carOwner = currentWagon!!.vkm
+        // Keep carOwner value - don't reset to currentWagon.vkm (which might be empty)
+        // This allows user to continue adding more errors with the same VKM
         wagonUn = currentWagon!!.unoGs
         comments = ""
         selectedErrorCode = null
@@ -162,9 +183,15 @@ fun WagonErrorScreen(
             .fillMaxSize()
             .padding(16.dp),
     ) {
+        // Debug: log carOwner value being passed to form
+        timber.log.Timber.d("DEBUG WagonErrorForm render - carOwner: '$carOwner', showErrors: $showErrors")
+        
         WagonErrorForm(
             carOwner = carOwner,
-            onCarOwnerChange = { carOwner = it },
+            onCarOwnerChange = { 
+                timber.log.Timber.d("DEBUG onCarOwnerChange called with: '$it'")
+                carOwner = it 
+            },
             wagonUn = wagonUn,//currentWagon!!.unoGs,
             selectedErrorCode = selectedErrorCode,
             onSelectedErrorCodeChange = { selectedErrorCode = it },
@@ -176,6 +203,7 @@ fun WagonErrorScreen(
             isEditing = editingIndex != null,
             onAddEntry = ::onSaveError,
             onCancel = ::onCancelEdit,
+            onSave = ::onTriggerValidation,
         )
         Spacer(modifier = Modifier.height(16.dp))
 
