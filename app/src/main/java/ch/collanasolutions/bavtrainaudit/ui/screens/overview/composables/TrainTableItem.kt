@@ -84,17 +84,17 @@ fun TrainTableItem(
             )
 
             // From station
-            train.trainStartStation?.let {
-                Text(
-                    text = it, fontSize = 14.sp, modifier = Modifier.weight(1f),
-                )
+            Box(modifier = Modifier.weight(1f)) {
+                train.trainStartStation?.let {
+                    Text(text = it, fontSize = 14.sp)
+                }
             }
 
             // To station
-            train.trainEndStation?.let {
-                Text(
-                    text = it, fontSize = 14.sp, modifier = Modifier.weight(1f),
-                )
+            Box(modifier = Modifier.weight(1f)) {
+                train.trainEndStation?.let {
+                    Text(text = it, fontSize = 14.sp)
+                }
             }
 
             // Import date (already formatted String in TrainInfoState)

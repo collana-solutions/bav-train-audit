@@ -50,7 +50,7 @@ fun TrainTableHeader(
             field = TrainSortFieldType.TO_STATION,
             sortState = sortState,
             onSort = onSort,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(0.6f)
         )
         SortableHeaderCell(
             text = stringResource(R.string.train_table_header_import_date),
