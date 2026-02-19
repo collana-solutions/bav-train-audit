@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.ui.common.AutoSizingText
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
 import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
@@ -751,7 +752,7 @@ fun TrainInfoScreen(
                                 enabled = true,
                                 onClick = ::onCloseButtonClick,
                             ) {
-                                Text(
+                                AutoSizingText(
                                     text = stringResource(R.string.close).uppercase(),
                                     style = MaterialTheme.typography.titleMedium
                                 )
@@ -782,7 +783,7 @@ fun TrainInfoScreen(
                                     onClick = :: onCloseButtonClick,
 
                                 ) {
-                                    Text(
+                                    AutoSizingText(
                                         text = stringResource(R.string.close).uppercase(),
                                         style = MaterialTheme.typography.titleMedium
                                     )
