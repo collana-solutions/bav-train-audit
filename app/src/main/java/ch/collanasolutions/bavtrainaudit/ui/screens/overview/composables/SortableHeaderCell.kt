@@ -30,7 +30,7 @@ fun SortableHeaderCell(
 ) {
     Row(
         modifier = modifier.clickable { onSort(field) },
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -40,9 +40,9 @@ fun SortableHeaderCell(
         )
         Icon(
             imageVector = if (sortState?.field == field && !sortState.ascending)
-                Icons.Default.KeyboardArrowUp
+                Icons.Default.KeyboardArrowDown
             else
-                Icons.Default.KeyboardArrowDown,
+                Icons.Default.KeyboardArrowUp,
             contentDescription = "Sort",
             modifier = Modifier.size(20.dp),
             tint = if (sortState?.field == field)
