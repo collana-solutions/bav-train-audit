@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
@@ -726,8 +728,9 @@ fun TrainInfoScreen(
                 )
             Box(
                 modifier = Modifier
-                    .widthIn(max = 400.dp)
-                    .padding(horizontal = 65.dp, vertical = 12.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 65.dp, vertical = 12.dp),
+                contentAlignment = Alignment.CenterEnd
             ) {
                 when(formState!!.status) {
                     TrainStatusType.NOT_OPEN -> {
@@ -744,8 +747,7 @@ fun TrainInfoScreen(
                     }
                     TrainStatusType.IN_PROGRESS -> {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             CustomButton(
                                 fillMaxWidth = false,
@@ -774,8 +776,7 @@ fun TrainInfoScreen(
                         // Show CLOSE button if form has been changed (post-processing)
                         if (hasFormChanged) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 CustomButton(
                                     fillMaxWidth = false,
@@ -804,6 +805,7 @@ fun TrainInfoScreen(
                         } else {
                             // Show only NEXT button if no changes made
                             CustomButton(
+                                fillMaxWidth = false,
                                 enabled = true,
                                 onClick = :: onNextButtonClick,
                             ) {
