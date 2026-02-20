@@ -240,6 +240,9 @@ class MainViewModel(
                 // Get wagons with errors for the report
                 val wagonsWithErrors = train.toActiveWagonsWithErrors()
                 
+                // Count controlled wagons (those with status_color != NONE)
+                val controlledWagons = train.wagons.count { it.statusColor != WagonStatusColorType.NONE }
+                
                 // Create report data
                 val reportData = PdfReportData(
                     trainAudit = train.toActiveTrainAuditEntity(),
@@ -247,7 +250,8 @@ class MainViewModel(
                     controlNumber = train.trainNumber ?: 0,
                     wagonsWithErrors = wagonsWithErrors,
                     measureText = train.measure ?: "",
-                    protocolCreatedAt = System.currentTimeMillis()
+                    protocolCreatedAt = System.currentTimeMillis(),
+                    controlledWagons = controlledWagons
                 )
                 
                 pdfGenerator.createInspectionReport(pdfPath, reportData)

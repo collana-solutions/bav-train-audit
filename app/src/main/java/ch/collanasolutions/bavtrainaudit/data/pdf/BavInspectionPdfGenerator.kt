@@ -48,7 +48,8 @@ data class PdfReportData(
     val controlNumber: Int,
     val wagonsWithErrors: List<ActiveWagonWithErrors> = emptyList(),
     val measureText: String = "",
-    val protocolCreatedAt: Long = System.currentTimeMillis()
+    val protocolCreatedAt: Long = System.currentTimeMillis(),
+    val controlledWagons: Int = 0
 )
 
 class BavInspectionPdfGenerator(private val context: Context) {
@@ -142,6 +143,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         val trainAudit = reportData.trainAudit
         val evu = reportData.evu
         val year = extractYear(trainAudit.trainDate)
+        val trainID = trainAudit.trainId
 
         // Main layout table: Logo on left, Recipient on right
         val mainTable = Table(UnitValue.createPercentArray(floatArrayOf(55f, 45f)))
@@ -183,11 +185,12 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setBold()
             .setMarginTop(5f))
 
-        // Add Control Number
+        // Add TrainID
         leftCell.add(Paragraph()
-            .add(Text("Kontrolle Nr. ").setFontSize(10f))
-            .add(Text("${reportData.controlNumber}").setFontSize(10f).setBold())
-            .add(Text("   / $year").setFontSize(10f))
+            .add(Text("ID: ").setFontSize(10f))
+            //.add(Text("${reportData.controlNumber}").setFontSize(10f).setBold())
+            //.add(Text("   / $year").setFontSize(10f))
+            .add(Text("$trainID").setFontSize(10f).setBold())
             .setMarginTop(15f))
 
         mainTable.addCell(leftCell)
@@ -233,7 +236,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setMarginBottom(10f))
 
         // Train details table
-        addTrainDetailsTable(document, trainAudit, year)
+        addTrainDetailsTable(document, trainAudit, year, reportData.controlledWagons)
         
         // Massnahmen section
         addMassnahmenSection(document, reportData.measureText)
@@ -248,7 +251,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds the train details table with all inspection information
      */
-    private fun addTrainDetailsTable(document: Document, trainAudit: ActiveTrainAuditEntity, year: String) {
+    private fun addTrainDetailsTable(document: Document, trainAudit: ActiveTrainAuditEntity, year: String, controlledWagons: Int) {
         // Row 1: Zug, am, in
         val row1Table = Table(UnitValue.createPercentArray(floatArrayOf(8f, 17f, 8f, 17f, 8f, 42f)))
             .useAllAvailableWidth()
@@ -297,7 +300,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setBorder(SolidBorder(0.5f))
 
         row4Table.addCell(createLabelCell("kontrollierte Wagen:"))
-        row4Table.addCell(createValueCell(trainAudit.totalWagons?.toString() ?: "0"))
+        row4Table.addCell(createValueCell(controlledWagons.toString()))
         row4Table.addCell(createLabelCell("davon RID:"))
         row4Table.addCell(createValueCell(trainAudit.wagonRid?.toString() ?: "0"))
         row4Table.addCell(Cell().setBorder(Border.NO_BORDER)) // Empty cell
