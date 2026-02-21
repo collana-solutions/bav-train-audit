@@ -51,9 +51,16 @@ class TrainAuditCsvExporter(private val context: Context) {
      * 
      * @param outputDir Directory where CSV file will be saved
      * @param train Train info state containing all audit data
+     * @param measureId The measure ID (from measures table) for the Massnahme ID column
+     * @param measureText The resolved measure short text for the Massnahme column
      * @return Result with file path or error
      */
-    suspend fun exportTrainAudit(outputDir: File, train: TrainInfoState): Result<String> {
+    suspend fun exportTrainAudit(
+        outputDir: File,
+        train: TrainInfoState,
+        measureId: Int? = null,
+        measureText: String = ""
+    ): Result<String> {
         _exportState.value = ExportState.InProgress
 
         return try {
@@ -79,16 +86,16 @@ class TrainAuditCsvExporter(private val context: Context) {
                     // Write data rows - one row per wagon (or one row if no wagons)
                     if (train.wagons.isEmpty()) {
                         // If no wagons, write one row with train info only
-                        writeDataRow(writer, train, null, null)
+                        writeDataRow(writer, train, null, null, measureId, measureText)
                     } else {
                         train.wagons.forEach { wagon ->
                             if (wagon.errors.isEmpty()) {
                                 // Wagon with no errors - write one row
-                                writeDataRow(writer, train, wagon, null)
+                                writeDataRow(writer, train, wagon, null, measureId, measureText)
                             } else {
                                 // Wagon with errors - write one row per error
                                 wagon.errors.forEach { error ->
-                                    writeDataRow(writer, train, wagon, error)
+                                    writeDataRow(writer, train, wagon, error, measureId, measureText)
                                 }
                             }
                         }
@@ -163,7 +170,9 @@ class TrainAuditCsvExporter(private val context: Context) {
         writer: OutputStreamWriter,
         train: TrainInfoState,
         wagon: WagonDataState?,
-        error: ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState?
+        error: ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState?,
+        measureId: Int?,
+        measureText: String
     ) {
         val row = buildList {
             // 1. ID
@@ -223,11 +232,11 @@ class TrainAuditCsvExporter(private val context: Context) {
             // 19. Auditor (second column - duplicate)
             add(train.trainIdAuditor ?: "")
             
-            // 20. Massnahme ID (not available)
-            add("")
+            // 20. Massnahme ID
+            add(measureId?.toString() ?: "")
             
             // 21. Massnahme
-            add(train.measure ?: "")
+            add(measureText)
             
             // 22. Bemerkung (train comments)
             add(train.comments)

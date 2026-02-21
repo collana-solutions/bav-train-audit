@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
+import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.ui.common.AutoSizingText
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
@@ -628,21 +629,21 @@ fun TrainInfoScreen(
                             keyboardActions = nextKeyboardActions,
                         )
 
-                        // Measure (Text)
+                        // Measure (Select from MeasuresEntity)
                         CustomField(
                             field = FormField.Select(
                                 key = "measure",
                                 label = stringResource(R.string.train_info_measure_label),
-                                value = formState!!.measure,
+                                value = measuresOptions.find { it.idMassnahmeZug == formState!!.measureId },
                                 required = measuresRequired, //mandatory only before trying to click CLOSE button, means if InProgress and trying to change to COMPLETED state
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 350.dp,
                                 options = measuresOptions,
-                                optionLabel = { it }
+                                optionLabel = { it.massnahmeKurzDe }
                             ),
                             onValueChange = { newValue ->
-                                onUpdateForm(formState!!.copy(measure = newValue))
+                                onUpdateForm(formState!!.copy(measureId = newValue?.idMassnahmeZug))
                             },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,
@@ -735,6 +736,7 @@ fun TrainInfoScreen(
                 when(formState!!.status) {
                     TrainStatusType.NOT_OPEN -> {
                         CustomButton(
+                            fillMaxWidth = false,
                             enabled = true,
                             onClick = :: onConfirmButtonClick,
                         ) {

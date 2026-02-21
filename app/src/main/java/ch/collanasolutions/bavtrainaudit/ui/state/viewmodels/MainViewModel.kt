@@ -10,6 +10,7 @@ import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
 import ch.collanasolutions.bavtrainaudit.data.email.EmailHelper
 import ch.collanasolutions.bavtrainaudit.data.email.EmailTemplates
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveWagonsWithErrors
 import ch.collanasolutions.bavtrainaudit.data.pdf.BavInspectionPdfGenerator
@@ -82,8 +83,8 @@ class MainViewModel(
     private val _auditorOptions = MutableStateFlow<List<String>>(emptyList())
     val auditorOptions: StateFlow<List<String>> = _auditorOptions.asStateFlow()
 
-    private val _measuresOptions = MutableStateFlow<List<String>>(emptyList())
-    val measuresOptions: StateFlow<List<String>> = _measuresOptions.asStateFlow()
+    private val _measuresOptions = MutableStateFlow<List<MeasuresEntity>>(emptyList())
+    val measuresOptions: StateFlow<List<MeasuresEntity>> = _measuresOptions.asStateFlow()
 
     private val _errorCodesOptions = MutableStateFlow<List<String>>(emptyList())
     val errorCodesOptions: StateFlow<List<String>> = _errorCodesOptions.asStateFlow()
@@ -243,13 +244,18 @@ class MainViewModel(
                 // Count controlled wagons (those with status_color != NONE)
                 val controlledWagons = train.wagons.count { it.statusColor != WagonStatusColorType.NONE }
                 
+                // Resolve measure text from measureId
+                val measureEntity = train.measureId?.let { databaseService.getMeasureById(it) }
+                val measureText = resolveMeasureText(measureEntity, train.trainLanguage)
+                val measureShortText = resolveMeasureShortText(measureEntity, train.trainLanguage)
+                
                 // Create report data
                 val reportData = PdfReportData(
                     trainAudit = train.toActiveTrainAuditEntity(),
                     evu = evuData,
                     controlNumber = train.trainNumber ?: 0,
                     wagonsWithErrors = wagonsWithErrors,
-                    measureText = train.measure ?: "",
+                    measureText = measureText,
                     protocolCreatedAt = System.currentTimeMillis(),
                     controlledWagons = controlledWagons
                 )
@@ -258,7 +264,12 @@ class MainViewModel(
                 Timber.d("PDF report created: $pdfPath")
                 
                 // Generate CSV export
-                val csvResult = csvExporter.exportTrainAudit(outputDir, train)
+                val csvResult = csvExporter.exportTrainAudit(
+                    outputDir = outputDir,
+                    train = train,
+                    measureId = train.measureId,
+                    measureText = measureShortText
+                )
                 var csvPath: String? = null
                 csvResult.onSuccess { path ->
                     csvPath = path
@@ -577,7 +588,7 @@ class MainViewModel(
     private suspend fun loadMeasuresOptions() {
         val measuresOption = databaseService.getMeasuresOptions().first()
         Timber.d("Loaded ${measuresOption.size} measures options")
-        _measuresOptions.value = measuresOption.map { it.massnahmeKurzDe }
+        _measuresOptions.value = measuresOption
     }
 
     //load error codes options
@@ -962,4 +973,33 @@ class MainViewModel(
     }
 
 
+    // ---------- MEASURE TEXT HELPERS ----------
+
+    /**
+     * Resolves the full (long) measure text from a MeasuresEntity based on the train language.
+     * Used for PDF generation.
+     */
+    private fun resolveMeasureText(entity: MeasuresEntity?, language: String?): String {
+        if (entity == null) return ""
+        return when (language) {
+            "FR" -> entity.massnahmeTextFr
+            "IT" -> entity.massnahmeTextIt
+            "EN" -> entity.massnahmeTextEn
+            else -> entity.massnahmeTextDe
+        }
+    }
+
+    /**
+     * Resolves the short measure text from a MeasuresEntity based on the train language.
+     * Used for CSV export and display.
+     */
+    private fun resolveMeasureShortText(entity: MeasuresEntity?, language: String?): String {
+        if (entity == null) return ""
+        return when (language) {
+            "FR" -> entity.massnahmeKurzFr
+            "IT" -> entity.massnahmeKurzIt
+            "EN" -> entity.massnahmeKurzEn
+            else -> entity.massnahmeKurzDe
+        }
+    }
 }

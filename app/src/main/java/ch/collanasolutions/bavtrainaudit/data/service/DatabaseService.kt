@@ -52,6 +52,8 @@ interface DatabaseService {
     // -------- MEASURES
     suspend fun getMeasuresOptions(): Flow<List<MeasuresEntity>>
 
+    suspend fun getMeasureById(id: Int): MeasuresEntity?
+
     // ---------- ERROR CODES  ----------
     suspend fun getAllErrorCodes(): Flow<List<WagonErrorCodeState>>
 

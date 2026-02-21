@@ -38,7 +38,7 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
         trainLanguage = null,
         comments = "",
         trainIdAuditor = null,
-        measure = null,
+        measureId = null,
         
         // Empty wagons list - will be populated separately
         wagons = emptyList(),

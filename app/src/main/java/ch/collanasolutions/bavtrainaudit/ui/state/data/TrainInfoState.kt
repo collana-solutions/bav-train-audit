@@ -46,7 +46,7 @@ data class TrainInfoState(
     val trainLanguage: String? = null,
     val comments: String = "",
     val trainIdAuditor: String? = null,
-    val measure: String? = null,
+    val measureId: Int? = null,
 
     // Extra for Wagons
     val wagons: List<WagonDataState>  = emptyList(),
@@ -82,7 +82,7 @@ data class TrainInfoState(
                 if (endTime.isBefore(startTime)) {
                     return "End time must be after start time."
                 }
-                if (measure.isNullOrBlank()) return "Measure is required."
+                if (measureId == null) return "Measure is required."
 
             }
             ValidationProcess.PROCESS_EDIT -> {
@@ -102,7 +102,7 @@ data class TrainInfoState(
         if (trainEndStation.isNullOrBlank()) return "Train end station is required."
         if (trainLanguage.isNullOrBlank()) return "Language is required."
         if (trainIdAuditor.isNullOrBlank()) return "Auditor ID is required."
-        //if (measure.isNullOrBlank()) return "Measure is required."
+        //if (measureId == null) return "Measure is required."
         //if (emailTo.isNullOrBlank()) return "Email To is required."
 
         // All checks passed

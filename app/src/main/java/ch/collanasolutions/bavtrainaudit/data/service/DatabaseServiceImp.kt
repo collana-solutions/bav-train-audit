@@ -134,6 +134,10 @@ class DatabaseServiceImpl(
         return measuresRepository.getAllMeasures()
     }
 
+    override suspend fun getMeasureById(id: Int): MeasuresEntity? {
+        return measuresRepository.getMeasureById(id)
+    }
+
 // --------------- ERROR CODES
 
     override suspend fun getAllErrorCodes(): Flow<List<WagonErrorCodeState>> {

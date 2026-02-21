@@ -74,8 +74,8 @@ data class ActiveTrainAuditEntity(
     @ColumnInfo(name = "train_id_auditor")
     val trainIdAuditor: String?,
     
-    @ColumnInfo(name = "measure")
-    val measure: String?,
+    @ColumnInfo(name = "measure_id")
+    val measureId: Int?,
     
     // Status and flags
     @ColumnInfo(name = "status")

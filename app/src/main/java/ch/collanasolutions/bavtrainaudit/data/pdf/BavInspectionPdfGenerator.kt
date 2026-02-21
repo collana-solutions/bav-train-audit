@@ -320,7 +320,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setMarginBottom(5f))
 
         // Yellow box with measure text
-        val defaultMeasureText = """Die Weiterfahrt des Zuges wird verboten. Die Mängel (L) müssen vor der Weiterfahrt behoben werden. Sobald die Mängel behoben sind, kann die Zugbereitschaft erstellt und der Infrastrukturbetreiberin gemeldet werden. Es erfolgt keine Freigabe durch das BAV."""
+        val defaultMeasureText = "Text is missing"
         
         val textToDisplay = measureText.ifBlank { defaultMeasureText }
         
