@@ -541,17 +541,19 @@ class BavInspectionPdfGenerator(private val context: Context) {
         document.add(avvTable)
         
         // Bemerkungen BAV
-        val remarksTable = Table(UnitValue.createPercentArray(floatArrayOf(25f, 75f)))
+        val remarksTable = Table(UnitValue.createPercentArray(floatArrayOf(18f, 82f)))
             .useAllAvailableWidth()
             .setMarginBottom(5f)
         
         remarksTable.addCell(Cell()
-            .add(Paragraph()
-                .add(Text("Bemerkungen BAV:").setFontSize(9f).setBold().setItalic())
-                .add(Text(error.comments)).setFontSize(9f))
+            .add(Paragraph("Bemerkungen BAV:").setFontSize(9f).setBold().setItalic())
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
-        
+
+        remarksTable.addCell(Cell()
+            .add(Paragraph(error.comments).setFontSize(9f))
+            .setBorder(Border.NO_BORDER)
+            .setPadding(2f))
 
         document.add(remarksTable)
     }
