@@ -248,6 +248,8 @@ class MainViewModel(
                 val measureEntity = train.measureId?.let { databaseService.getMeasureById(it) }
                 val measureText = resolveMeasureText(measureEntity, train.trainLanguage)
                 val measureShortText = resolveMeasureShortText(measureEntity, train.trainLanguage)
+
+                val trainAuditorForSignature = databaseService.getAuditorByCode(train.trainIdAuditor.toString().substringBefore(" "))
                 
                 // Create report data
                 val reportData = PdfReportData(
@@ -257,7 +259,8 @@ class MainViewModel(
                     wagonsWithErrors = wagonsWithErrors,
                     measureText = measureText,
                     protocolCreatedAt = System.currentTimeMillis(),
-                    controlledWagons = controlledWagons
+                    controlledWagons = controlledWagons,
+                    trainAuditorForSignature = trainAuditorForSignature,
                 )
                 
                 pdfGenerator.createInspectionReport(pdfPath, reportData)

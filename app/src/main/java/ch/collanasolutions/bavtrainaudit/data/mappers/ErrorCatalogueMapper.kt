@@ -57,6 +57,22 @@ fun ErrorCatalogueEntity.toWagonErrorCodeState(language: String = "DE"): WagonEr
         else -> massnahmeNsaDe // Default to German
     }
 
+    val kriterien = when (language.uppercase()) {
+        "DE" -> l1KriterienDe
+        "FR" -> l1KriterienFr
+        "IT" -> l1KriterienIt
+        "EN" -> l1KriterienEn
+        else -> l1KriterienDe // Default to German
+    }
+
+    val abhlifel = when (language.uppercase()) {
+        "DE" -> l1AbhlifeDe
+        "FR" -> l1AbhlifeFr
+        "IT" -> l1AbhlifeIt
+        "EN" -> l1AbhlifeEn
+        else -> l1AbhlifeDe // Default to German
+    }
+
     return WagonErrorCodeState(
         code = code,
         chapter = chapter,
@@ -64,6 +80,9 @@ fun ErrorCatalogueEntity.toWagonErrorCodeState(language: String = "DE"): WagonEr
         subrgoup = subgroup,
         deficit = deficit,
         measure = measure,
+        klasse = klasse.toString(),
+        kriterien = kriterien,
+        abhlifel = abhlifel,
     )
 }
 

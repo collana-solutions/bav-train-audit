@@ -4,6 +4,7 @@ import android.content.Context
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonWithErrors
+import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import com.itextpdf.kernel.colors.ColorConstants
 import com.itextpdf.io.image.ImageDataFactory
@@ -49,7 +50,8 @@ data class PdfReportData(
     val wagonsWithErrors: List<ActiveWagonWithErrors> = emptyList(),
     val measureText: String = "",
     val protocolCreatedAt: Long = System.currentTimeMillis(),
-    val controlledWagons: Int = 0
+    val controlledWagons: Int = 0,
+    val trainAuditorForSignature: AuditorEntity?
 )
 
 class BavInspectionPdfGenerator(private val context: Context) {
@@ -68,6 +70,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         private val LIGHT_GRAY_BACKGROUND = DeviceRgb(245, 245, 245)
         private val YELLOW_BACKGROUND = DeviceRgb(255, 255, 200)
         private val CYAN_COLOR = DeviceRgb(0, 159, 218)
+        private val RED_COLOR = DeviceRgb(255, 45, 48)
     }
 
     /**
@@ -246,6 +249,9 @@ class BavInspectionPdfGenerator(private val context: Context) {
         
         // Defects header and entries
         addDefectsSection(document, reportData.wagonsWithErrors)
+
+        // Signature section
+        addSignatureSection(document, reportData.trainAuditorForSignature)
     }
 
     /**
@@ -376,14 +382,42 @@ class BavInspectionPdfGenerator(private val context: Context) {
         // Add each wagon error entry
         for (wagonWithErrors in wagonsWithErrors) {
             for (error in wagonWithErrors.errors) {
-                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, error)
+                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, wagonWithErrors.wagon.unoGs, error)
                 // Add separator line after each entry
                 addFullWidthLine(document)
             }
         }
+
+
     }
 
     /**
+     * Adds the signature section footer
+     */
+    private fun addSignatureSection(document: Document, signature: AuditorEntity?) {
+        // Two-column table: empty left half, signature in right half
+        val signatureTable = Table(UnitValue.createPercentArray(floatArrayOf(50f, 50f)))
+            .useAllAvailableWidth()
+            .setMarginTop(10f)
+
+        // Empty left cell
+        signatureTable.addCell(Cell()
+            .setBorder(Border.NO_BORDER))
+
+        // Right cell with all signature content
+        signatureTable.addCell(Cell()
+            .add(Paragraph("BUNDESAMT FÜR VERKEHR\n").setFontSize(10f))
+            .add(Paragraph("Abteilung Sicherheit\n" +
+                    "Sektion Sicherheitsüberwachung").setFontSize(10f).setMarginBottom(5f))
+            .add(Paragraph("${signature!!.nameAuditor} ${signature!!.vornameAuditor}\n" +
+                    "${signature.mobiltelefonAuditor}").setFontSize(10f).setMarginBottom(5f))
+            .setBorder(Border.NO_BORDER))
+
+        document.add(signatureTable)
+    }
+
+
+        /**
      * Adds a full-width horizontal line
      */
     private fun addFullWidthLine(document: Document) {
@@ -403,7 +437,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds a single wagon error entry
      */
-    private fun addWagonErrorEntry(document: Document, wagonNr: String, error: ActiveWagonErrorEntity) {
+    private fun addWagonErrorEntry(document: Document, wagonNr: String, unoGS: String, error: ActiveWagonErrorEntity) {
         // Determine if it's a loading unit or wagon based on error chapter
         val isLoadingUnit = error.errorChapter.contains("ILU", ignoreCase = true) || 
                            error.errorChapter.contains("Ladeeinheit", ignoreCase = true)
@@ -428,12 +462,16 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setPadding(2f))
         
         mainTable.addCell(Cell()
-            .add(Paragraph("Wagenhalter:").setFontSize(8f))
+            .add(Paragraph()
+                .add(Text("Wagenhalter:\n").setFontSize(8f))
+                .add(Text(error.carOwner).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
         mainTable.addCell(Cell()
-            .add(Paragraph(error.carOwner).setFontSize(9f))
+            .add(Paragraph()
+                .add(Text("UNO G/S:\n").setFontSize(8f))
+                .add(Text(unoGS).setFontSize(9f).setFontColor(RED_COLOR).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
@@ -445,22 +483,24 @@ class BavInspectionPdfGenerator(private val context: Context) {
         mainTable.addCell(Cell()
             .add(Paragraph()
                 .add(Text("Fehlercode:\n").setFontSize(8f))
-                .add(Text(error.errorCode).setFontSize(9f).setBold())
-                .add(Text("     Kl.\n").setFontSize(8f))
-                .add(Text("5").setFontSize(9f).setBold())) // Classification - TODO: get from error data
+                .add(Text(error.errorCode).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
-        
+
         mainTable.addCell(Cell()
-            .add(Paragraph("Massnahme BAV:").setFontSize(8f))
+            .add(Paragraph()
+                .add(Text("Kl.\n").setFontSize(8f))
+                .add(Text(error.errorKlasse).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
-        
+
         mainTable.addCell(Cell()
-            .add(Paragraph("L) Beheben vor Weiterfahrt").setFontSize(9f).setBold()) // TODO: get from error data
+            .add(Paragraph()
+                .add(Text("Massnahme BAV:\n").setFontSize(8f))
+                .add(Text(error.errorMeasure).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
-        
+
         document.add(mainTable)
         
         // Description section
@@ -482,7 +522,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         
         document.add(descriptionTable)
         
-        // Massnahme nach AVV (in cyan/blue italic)
+        // Empfohlene Massnahme (in cyan/blue italic)
         val avvTable = Table(UnitValue.createPercentArray(floatArrayOf(18f, 82f)))
             .useAllAvailableWidth()
             .setMarginBottom(5f)
@@ -493,8 +533,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
         
         avvTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Massnahme nach AVV: ").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
-                .add(Text("Aussetzen").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))) // TODO: get from error data
+                .add(Text("Empfohlene Massnahme: ").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
+                .add(Text(error.errorMeasure + " " + error.errorAbhlifel).setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))) // TODO: get from error data
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
@@ -506,15 +546,13 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setMarginBottom(5f)
         
         remarksTable.addCell(Cell()
-            .add(Paragraph("Bemerkungen BAV:").setFontSize(9f).setBold().setItalic())
+            .add(Paragraph()
+                .add(Text("Bemerkungen BAV:").setFontSize(9f).setBold().setItalic())
+                .add(Text(error.comments)).setFontSize(9f))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
-        remarksTable.addCell(Cell()
-            .add(Paragraph(error.comments).setFontSize(9f))
-            .setBorder(Border.NO_BORDER)
-            .setPadding(2f))
-        
+
         document.add(remarksTable)
     }
 
@@ -524,9 +562,6 @@ class BavInspectionPdfGenerator(private val context: Context) {
     private fun buildDescriptionText(error: ActiveWagonErrorEntity): String {
         val parts = mutableListOf<String>()
         
-        if (error.errorChapter.isNotBlank()) {
-            parts.add(error.errorChapter)
-        }
         if (error.errorDepartment.isNotBlank()) {
             parts.add(error.errorDepartment)
         }
@@ -536,7 +571,10 @@ class BavInspectionPdfGenerator(private val context: Context) {
         if (error.errorDeficit.isNotBlank()) {
             parts.add(error.errorDeficit)
         }
-        
+        if (error.errorKriterien.isNotBlank()) {
+            parts.add(error.errorKriterien)
+        }
+
         return parts.joinToString("\n")
     }
 
