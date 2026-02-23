@@ -437,7 +437,7 @@ fun TrainInfoScreen(
                         label = stringResource(R.string.train_info_total_wagons_label),
                         value = formState!!.totalWagons,
                         showError = showErrors,
-                        enabled = isFormEnabled,
+                        enabled = false,//isFormEnabled,
                         maxWidth = 140.dp,
                     ),
                     onValueChange = { newValue ->
@@ -455,7 +455,7 @@ fun TrainInfoScreen(
                         value = formState!!.wagonRid,
                         required = true,
                         showError = showErrors,
-                        enabled = isFormEnabled,
+                        enabled = false,//isFormEnabled,
                         maxWidth = 140.dp,
                     ),
                     onValueChange = { newValue ->

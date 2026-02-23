@@ -161,7 +161,7 @@ fun ImportScreen(
     
     Column(
         modifier = Modifier
-            .padding(all = 10.dp)
+            .padding(all = 5.dp)
             .padding(24.dp)
             .background(MaterialTheme.colorScheme.primaryContainer)
     ) {
