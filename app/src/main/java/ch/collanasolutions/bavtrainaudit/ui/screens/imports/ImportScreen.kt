@@ -29,8 +29,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ch.collanasolutions.bavtrainaudit.BuildConfig
 import ch.collanasolutions.bavtrainaudit.R
 import ch.collanasolutions.bavtrainaudit.ui.common.dialog.BasicDialog
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
@@ -438,6 +440,17 @@ fun ImportScreen(
                 }
             }
         }
+
+        // Version info at bottom
+        Text(
+            text = "v${BuildConfig.VERSION_NAME}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 2.dp, end = 12.dp, bottom = 2.dp),
+            textAlign = TextAlign.End
+        )
     }
 }
 
