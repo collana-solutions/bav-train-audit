@@ -69,6 +69,7 @@ fun WagonOverviewScreen(
             WagonStatusFilterType.ALL -> true
             WagonStatusFilterType.WITH_ERRORS -> wagon.statusColor == WagonStatusColorType.ORANGE || wagon.statusColor == WagonStatusColorType.YELLOW
             WagonStatusFilterType.NO_ERRORS -> wagon.statusColor == WagonStatusColorType.GREEN
+            WagonStatusFilterType.OPEN -> wagon.statusColor == WagonStatusColorType.NONE
 
             //WagonStatusFilterType.WITH_ERRORS -> wagon.numberOfRegisteredErrors > 0
             //WagonStatusFilterType.NO_ERRORS -> wagon.numberOfRegisteredErrors == 0

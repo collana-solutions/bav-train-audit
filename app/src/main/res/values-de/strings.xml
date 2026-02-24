@@ -130,6 +130,7 @@
     <string name="wagon_filter_all">ALLE</string>
     <string name="wagon_filter_with_errors">MIT FEHLERN</string>
     <string name="wagon_filter_no_errors">OHNE FEHLER</string>
+    <string name="wagon_filter_open">OFFEN</string>
 
     <!-- Wagon overview headers / labels -->
     <string name="wagon_header_icon_content_description">Wagen</string>

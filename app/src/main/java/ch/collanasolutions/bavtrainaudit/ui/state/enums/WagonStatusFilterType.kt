@@ -8,5 +8,6 @@ enum class WagonStatusFilterType(
 ) {
     ALL(R.string.wagon_filter_all),
     WITH_ERRORS(R.string.wagon_filter_with_errors),
-    NO_ERRORS(R.string.wagon_filter_no_errors)
+    NO_ERRORS(R.string.wagon_filter_no_errors),
+    OPEN(R.string.wagon_filter_open)
 }
