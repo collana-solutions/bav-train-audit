@@ -112,9 +112,7 @@ fun TrainAuditNavigation(
         cancelText = stringResource(R.string.cancel),
         onConfirm = {
             viewModel.deleteAllWagonErrors()
-            navController.navigate(RoutesNav.WagonOverview.name) {
-                popUpTo(RoutesNav.WagonOverview.name) { inclusive = true }
-            }
+            navController.popBackStack()
         }
     )
 
