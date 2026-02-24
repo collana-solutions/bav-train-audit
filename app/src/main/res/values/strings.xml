@@ -22,6 +22,7 @@
     <string name="error_generic">An error occurred. Please try again.</string>
     <string name="form_error_required">Required</string>
     <string name="form_error_invalid_number_format">Invalid number format</string>
+    <string name="form_error_invalid_email">Invalid email address</string>
     <string name="login_error_invalid_credentials">Invalid username or password</string>
     <string name="form_error_missing_import_data">Missing import data for this field</string>
     <string name="train_info_validation_error">Please check the highlighted fields</string>
