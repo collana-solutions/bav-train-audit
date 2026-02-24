@@ -80,7 +80,7 @@ fun TrainTableItem(
 
             // Train ID
             Text(
-                text = train.trainId, fontSize = 14.sp, modifier = Modifier.weight(1.2f),
+                text = train.trainId, fontSize = 12.sp, modifier = Modifier.weight(1.2f),
             )
 
             // From station
