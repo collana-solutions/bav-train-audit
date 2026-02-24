@@ -77,11 +77,12 @@ fun WagonOverviewScreen(
         matchesSearch && matchesStatus
     }
 
-    // Stats
-    val totalWagons = trainInfo!!.wagons.size
+    // Stats (exclude wagons with wagonNr == "0" which is the train record)
+    val countableWagons = trainInfo!!.wagons.filter { it.wagonNr != "0" }
+    val totalWagons = countableWagons.size
     var wagonsWithErrors = 0
     var totalErrors = 0
-    trainInfo!!.wagons.forEach { wagon: WagonDataState ->
+    countableWagons.forEach { wagon: WagonDataState ->
         val errorCount = wagon.errors.size
         if (errorCount > 0) wagonsWithErrors++
         totalErrors += errorCount
