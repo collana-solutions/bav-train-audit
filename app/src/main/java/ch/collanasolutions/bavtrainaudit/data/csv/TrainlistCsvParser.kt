@@ -17,6 +17,17 @@ import java.time.format.DateTimeFormatter
  */
 class TrainlistCsvParser {
     
+    companion object {
+        const val EXPECTED_COLUMN_COUNT = 29
+        // Key headers validated by name (columns accessed by index are excluded: R at 6, LüP at 14, R at 19)
+        val REQUIRED_HEADERS = setOf(
+            "Trassen-ID", "Betriebstag", "Von", "VT von", "Bis", "VT bis",
+            "WG-Nr", "E-Bhf", "ES", "A", "Tara", "Netto", "Brutto",
+            "B", "BrS", "P", "G", "Vmax", "Hb", "Fhk", "aS",
+            "UNO G/S", "Bef-B", "GM", "Art", "MusterT"
+        )
+    }
+    
     /**
      * Parse Trainlist CSV file
      * Returns list of TrainlistEntity objects
@@ -60,6 +71,16 @@ class TrainlistCsvParser {
                     )
                     
                     csvParser.use { parser ->
+                        val actualHeaders = parser.headerNames
+                        if (actualHeaders.size != EXPECTED_COLUMN_COUNT ||
+                            !actualHeaders.containsAll(REQUIRED_HEADERS)) {
+                            val actual = actualHeaders.take(3).joinToString("; ")
+                            throw CsvHeaderMismatchException(
+                                "Wrong CSV file for Trainlist import. " +
+                                "Expected $EXPECTED_COLUMN_COUNT columns with headers like: Trassen-ID; Betriebstag; Von, " +
+                                "but found ${actualHeaders.size} columns starting with: $actual"
+                            )
+                        }
                         for (record in parser) {
                         try {
                             val trassenId = record.get("Trassen-ID") ?: ""

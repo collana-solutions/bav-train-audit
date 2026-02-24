@@ -15,6 +15,54 @@ import java.nio.charset.StandardCharsets
  */
 class ErrorCatalogueCsvParser {
     
+    companion object {
+        val EXPECTED_HEADERS = listOf(
+            // Basic fields
+            "ID", "Code1", "Code2", "Code3", "Code4", "Code",
+            // Title fields
+            "TitelID", "Titel_DE", "Titel_FR", "Titel_IT", "Titel_EN",
+            // Chapter fields
+            "Kapitel_ID", "Kapitel_DE", "Kapitel_FR", "Kapitel_IT", "Kapitel_EN",
+            // Department fields
+            "AbteilungID", "Abteilung_DE", "Abteilung_IT", "Abteilung_FR", "Abteilung_EN",
+            // Subgroup fields
+            "UntergruppeID", "Untergruppe_DE", "Untergruppe_IT", "Untergruppe_FR", "Untergruppe_EN",
+            // Class and validity
+            "Klasse", "Datum_G\u00fcltigkeit",
+            // Source fields
+            "QuelleID", "Quelle_DE", "Quelle_FR", "Quelle_IT", "Quelle_EN",
+            // L1 Control fields
+            "L1_KontrolleID", "L1_KontrolleTyp", "L1_Kontrolle_DE", "L1_Kontrolle_FR", "L1_Kontrolle_IT", "L1_Kontrolle_EN",
+            // L1 Measure fields
+            "L1_MassnahmeID", "L1_MassnahmeArt", "L1_Massnahme_DE", "L1_Massnahme_IT", "L1_Massnahme_FR", "L1_Massnahme_EN",
+            // L1 Remedy fields
+            "L1_AbhlifeID", "L1_AbhlifeI_DE", "L1_AbhlifeI_FR", "L1_AbhlifeI_IT", "L1_AbhlifeI_EN",
+            // L2 Provision IS fields
+            "L2_Prov_IS_ID", "L2_Prov_IS_DE", "L2_Prov_IS_FR", "L2_Prov_IS_IT", "L2_Prov_IS_EN",
+            // NSA Control fields
+            "Kontrolle_NSA_ID", "Kontrolle_NSA_Art", "Kontrolle_NSA_DE", "Kontrolle_NSA_FR", "Kontrolle_NSA_IT", "Kontrolle_NSA_EN",
+            // NSA Measure fields
+            "Massnahme_NSA_ID", "Massnahme_NSA_BST", "Massnahme_NSA_DE", "Massnahme_NSA_FR", "Massnahme_NSA_IT", "Massnahme_NSA_EN",
+            // L1 Defect descriptions (DE, IT, FR, EN)
+            "L1_Mangel_DE", "L1_Kriterien_DE", "L1_Hinweise_DE",
+            "L1_Mangel_IT", "L1_Kriterien_IT", "L1_Hinweise_IT",
+            "L1_Mangel_FR", "L1_Kriterien_FR", "L1_Hinweise_FR",
+            "L1_Mangel_EN", "L1_Kriterien_EN", "L1_Hinweise_EN",
+            // L2 Control period and descriptions
+            "L2_Periode_Kontrolle",
+            "L2_Art_Kontrolle_DE", "L2_Kriterien_DE", "L2_Massnahmen_DE",
+            "L2_Art_Kontrolle_IT", "L2_Kriterien_IT", "L2_Massnahmen_IT",
+            "L2_Art_Kontrolle_FR", "L2_Kriterien_FR", "L2_Massnahmen_FR",
+            "L2_Art_Kontrolle_EN", "L2_Kriterien_EN", "L2_Massnahmen_EN",
+            // L2 Maintenance fields
+            "L2_Periode_Instandhaltung",
+            "L2_Massnahme_Instandhaltung_DE", "L2_Massnahme_Instandhaltung_IT",
+            "L2_Massnahme_Instandhaltung_FR", "L2_Massnahme_Instandhaltung_EN",
+            // L3 Repair
+            "L3_Instandsetzung"
+        )
+    }
+    
     /**
      * Parse ErrorCatalogue CSV file
      * Returns list of ErrorCatalogueEntity objects
@@ -51,6 +99,16 @@ class ErrorCatalogueCsvParser {
                     )
                     
                     csvParser.use { parser ->
+                    val actualHeaders = parser.headerNames
+                    if (actualHeaders != EXPECTED_HEADERS) {
+                        val expected = EXPECTED_HEADERS.take(3).joinToString("; ")
+                        val actual = actualHeaders.take(3).joinToString("; ")
+                        throw CsvHeaderMismatchException(
+                            "Wrong CSV file for Error Catalogue import. " +
+                            "Expected headers starting with: $expected, " +
+                            "but found: $actual"
+                        )
+                    }
                     for (record in parser) {
                         try {
                             val entity = ErrorCatalogueEntity(

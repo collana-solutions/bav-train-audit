@@ -11,6 +11,16 @@ import java.nio.charset.StandardCharsets
 
 class EvuCsvParser {
     
+    companion object {
+        val EXPECTED_HEADERS = listOf(
+            "ID_Unternehmen", "Name_Unternehmen", "Abkürzung_Unternehmen",
+            "Hotline_Unternehmen", "E_Mail_Unternehmen", "Adresse_Strasse_Unternehmen",
+            "PLZ_Unternehmen", "Ort_Unternehmen", "Ansprechpartner_Unternehmen",
+            "E-Mail-Ansprech_Unternehmen", "Telefon_Ansprechpartner",
+            "AP-BAV-P21_Unternehmen", "Bemerkungen", "AP-su", "E_Mail_Planung"
+        )
+    }
+    
     fun parseFile(file: File): Result<List<EvuEntity>> {
         return try {
             val evus = mutableListOf<EvuEntity>()
@@ -43,6 +53,16 @@ class EvuCsvParser {
                     )
                     
                     csvParser.use { parser ->
+                    val actualHeaders = parser.headerNames
+                    if (actualHeaders != EXPECTED_HEADERS) {
+                        val expected = EXPECTED_HEADERS.take(3).joinToString("; ")
+                        val actual = actualHeaders.take(3).joinToString("; ")
+                        throw CsvHeaderMismatchException(
+                            "Wrong CSV file for EVU import. " +
+                            "Expected headers starting with: $expected, " +
+                            "but found: $actual"
+                        )
+                    }
                     for (record in parser) {
                         try {
                             // Use column indices to avoid encoding issues with header names

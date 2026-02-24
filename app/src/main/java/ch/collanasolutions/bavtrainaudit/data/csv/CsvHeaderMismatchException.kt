@@ -1,0 +1,7 @@
+package ch.collanasolutions.bavtrainaudit.data.csv
+
+/**
+ * Exception thrown when a CSV file's headers don't match the expected format.
+ * This prevents importing the wrong CSV file into the wrong section.
+ */
+class CsvHeaderMismatchException(message: String) : Exception(message)

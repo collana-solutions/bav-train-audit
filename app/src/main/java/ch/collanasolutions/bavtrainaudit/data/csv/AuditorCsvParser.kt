@@ -11,6 +11,13 @@ import java.nio.charset.StandardCharsets
 
 class AuditorCsvParser {
     
+    companion object {
+        val EXPECTED_HEADERS = listOf(
+            "ID_Auditor", "Abkürzung_Auditor", "Name_Auditor",
+            "Vorname_Auditor", "Mobiltelefon_Auditor", "E_Mail_Auditor"
+        )
+    }
+    
     fun parseFile(file: File): Result<List<AuditorEntity>> {
         return try {
             val auditors = mutableListOf<AuditorEntity>()
@@ -43,6 +50,16 @@ class AuditorCsvParser {
                     )
                     
                     csvParser.use { parser ->
+                    val actualHeaders = parser.headerNames
+                    if (actualHeaders != EXPECTED_HEADERS) {
+                        val expected = EXPECTED_HEADERS.take(3).joinToString("; ")
+                        val actual = actualHeaders.take(3).joinToString("; ")
+                        throw CsvHeaderMismatchException(
+                            "Wrong CSV file for Auditor import. " +
+                            "Expected headers starting with: $expected, " +
+                            "but found: $actual"
+                        )
+                    }
                     for (record in parser) {
                         try {
                             // Use column indices to avoid encoding issues with header names

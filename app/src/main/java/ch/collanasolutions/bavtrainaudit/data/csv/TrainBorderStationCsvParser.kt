@@ -14,6 +14,10 @@ import java.nio.charset.StandardCharsets
  */
 class TrainBorderStationCsvParser {
     
+    companion object {
+        val EXPECTED_HEADERS = listOf("ID", "GBF_Name", "GBF_Leitweg")
+    }
+    
     /**
      * Parse Train Border Station CSV file
      * @param file The CSV file to parse
@@ -46,6 +50,16 @@ class TrainBorderStationCsvParser {
                     val parser = CSVParser(reader, csvFormat)
                     
                     parser.use { csvParser ->
+                    val actualHeaders = csvParser.headerNames
+                    if (actualHeaders != EXPECTED_HEADERS) {
+                        val expected = EXPECTED_HEADERS.take(3).joinToString("; ")
+                        val actual = actualHeaders.take(3).joinToString("; ")
+                        throw CsvHeaderMismatchException(
+                            "Wrong CSV file for Train Border Station import. " +
+                            "Expected headers starting with: $expected, " +
+                            "but found: $actual"
+                        )
+                    }
                     for (record in csvParser) {
                         try {
                             val entity = TrainBorderStationEntity(

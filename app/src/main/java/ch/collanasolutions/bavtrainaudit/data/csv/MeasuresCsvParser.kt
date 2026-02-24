@@ -11,6 +11,14 @@ import java.nio.charset.StandardCharsets
 
 class MeasuresCsvParser {
     
+    companion object {
+        val EXPECTED_HEADERS = listOf(
+            "ID_Massnahme_Zug", "Massnahme_Text", "Massnahme_Kurz",
+            "Massnahme_Text_FR", "Massnahme_Kurz_FR", "Massnahme_Text_IT",
+            "Massnahme_Kurz_IT", "Massnahme_Text_EN", "Massnahme_Kurz_EN"
+        )
+    }
+    
     fun parseFile(file: File): Result<List<MeasuresEntity>> {
         return try {
             val measures = mutableListOf<MeasuresEntity>()
@@ -43,6 +51,16 @@ class MeasuresCsvParser {
                     )
                     
                     csvParser.use { parser ->
+                    val actualHeaders = parser.headerNames
+                    if (actualHeaders != EXPECTED_HEADERS) {
+                        val expected = EXPECTED_HEADERS.take(3).joinToString("; ")
+                        val actual = actualHeaders.take(3).joinToString("; ")
+                        throw CsvHeaderMismatchException(
+                            "Wrong CSV file for Measures import. " +
+                            "Expected headers starting with: $expected, " +
+                            "but found: $actual"
+                        )
+                    }
                     for (record in parser) {
                         try {
                             // Use column indices to avoid encoding issues with header names
