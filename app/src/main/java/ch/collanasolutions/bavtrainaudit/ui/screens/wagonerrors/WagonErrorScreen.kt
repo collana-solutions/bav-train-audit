@@ -41,6 +41,8 @@ fun WagonErrorScreen(
     val currentWagon by viewModel.selectedWagon.collectAsState()
 
     val context = LocalContext.current
+    // Used in the case the wagon item is train not a wagon
+    val isWagonNrZero = currentWagon?.wagonNr == "0"
 
     // Clean Form fields
     var carOwner by remember { mutableStateOf(currentWagon!!.vkm) }
@@ -64,17 +66,19 @@ fun WagonErrorScreen(
 
     fun onValidate(): String? {
         timber.log.Timber.d("DEBUG onValidate - carOwner: '$carOwner'")
-        val trimmedOwner = carOwner.trim()
-        timber.log.Timber.d("DEBUG onValidate - trimmedOwner: '$trimmedOwner'")
-        timber.log.Timber.d("DEBUG onValidate - substringBefore('-'): '${trimmedOwner.substringBefore("-")}', length: ${trimmedOwner.substringBefore("-").length}")
-        timber.log.Timber.d("DEBUG onValidate - substringAfter('-'): '${trimmedOwner.substringAfter("-")}', length: ${trimmedOwner.substringAfter("-").length}")
-        if (trimmedOwner.substringAfter("-").length < 1) {
-            timber.log.Timber.d("DEBUG onValidate - FAILED: substringAfter is empty")
-            return context.getString(R.string.wagon_error_car_owner_required)
-        }
-        if (trimmedOwner.substringBefore("-").length < 1) {
-            timber.log.Timber.d("DEBUG onValidate - FAILED: substringBefore is empty")
-            return context.getString(R.string.wagon_error_car_owner_required)
+        if (!isWagonNrZero) {
+            val trimmedOwner = carOwner.trim()
+            timber.log.Timber.d("DEBUG onValidate - trimmedOwner: '$trimmedOwner'")
+            timber.log.Timber.d("DEBUG onValidate - substringBefore('-'): '${trimmedOwner.substringBefore("-")}', length: ${trimmedOwner.substringBefore("-").length}")
+            timber.log.Timber.d("DEBUG onValidate - substringAfter('-'): '${trimmedOwner.substringAfter("-")}', length: ${trimmedOwner.substringAfter("-").length}")
+            if (trimmedOwner.substringAfter("-").length < 1) {
+                timber.log.Timber.d("DEBUG onValidate - FAILED: substringAfter is empty")
+                return context.getString(R.string.wagon_error_car_owner_required)
+            }
+            if (trimmedOwner.substringBefore("-").length < 1) {
+                timber.log.Timber.d("DEBUG onValidate - FAILED: substringBefore is empty")
+                return context.getString(R.string.wagon_error_car_owner_required)
+            }
         }
         if (selectedErrorCode == null) {
             timber.log.Timber.d("DEBUG onValidate - FAILED: selectedErrorCode is null")
@@ -201,6 +205,7 @@ fun WagonErrorScreen(
             validationError = validationError,
             errorCodeOptions = errorCodeOptions,
             isEditing = editingIndex != null,
+            isWagonNrZero = isWagonNrZero,
             onAddEntry = ::onSaveError,
             onCancel = ::onCancelEdit,
             onSave = ::onTriggerValidation,

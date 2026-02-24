@@ -64,6 +64,7 @@ fun WagonErrorForm(
     validationError: String?,
     errorCodeOptions: List<WagonErrorCodeState>,
     isEditing: Boolean = false,
+    isWagonNrZero: Boolean = false,
     onAddEntry: (WagonErrorEntryState) -> Unit,
     onCancel: () -> Unit = {},
     onSave: () -> Unit = {},
@@ -72,10 +73,11 @@ fun WagonErrorForm(
     val scrollState = rememberScrollState()
 
     // VKM validation: must have non-empty parts before and after hyphen
+    // When wagonNr is "0", VKM is not required so we treat it as valid
     val trimmedOwner = carOwner.trim()
-    val isVkmValid = trimmedOwner.contains("-") &&
+    val isVkmValid = isWagonNrZero || (trimmedOwner.contains("-") &&
             trimmedOwner.substringBefore("-").isNotEmpty() &&
-            trimmedOwner.substringAfter("-").isNotEmpty()
+            trimmedOwner.substringAfter("-").isNotEmpty())
     
     // Debug logging
     timber.log.Timber.d("DEBUG WagonErrorForm - carOwner: '$carOwner', trimmedOwner: '$trimmedOwner', isVkmValid: $isVkmValid, showErrors: $showErrors")
@@ -126,10 +128,10 @@ fun WagonErrorForm(
                                 key = "carOwner",
                                 label = stringResource(R.string.wagon_error_car_owner_label),
                                 value = carOwner,
-                                showError = showErrors,
-                                enabled = true,
+                                showError = showErrors && !isWagonNrZero,
+                                enabled = !isWagonNrZero,
                                 maxWidth = 340.dp,
-                                required = true,
+                                required = !isWagonNrZero,
                             ),
                             onValueChange = { onCarOwnerChange(it) },
                             keyboardOptions = nextKeyboardOptions,
