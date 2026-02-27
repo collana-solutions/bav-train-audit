@@ -106,7 +106,9 @@ class ErrorCatalogueCsvParser {
                         throw CsvHeaderMismatchException(
                             "Wrong CSV file for Error Catalogue import. " +
                             "Expected headers starting with: $expected, " +
-                            "but found: $actual"
+                            "but found: $actual",
+                            expectedPreview = expected,
+                            actualPreview = actual
                         )
                     }
                     for (record in parser) {

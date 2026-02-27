@@ -57,7 +57,9 @@ class TrainBorderStationCsvParser {
                         throw CsvHeaderMismatchException(
                             "Wrong CSV file for Train Border Station import. " +
                             "Expected headers starting with: $expected, " +
-                            "but found: $actual"
+                            "but found: $actual",
+                            expectedPreview = expected,
+                            actualPreview = actual
                         )
                     }
                     for (record in csvParser) {

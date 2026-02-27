@@ -74,11 +74,14 @@ class TrainlistCsvParser {
                         val actualHeaders = parser.headerNames
                         if (actualHeaders.size != EXPECTED_COLUMN_COUNT ||
                             !actualHeaders.containsAll(REQUIRED_HEADERS)) {
+                            val expected = "Trassen-ID; Betriebstag; Von"
                             val actual = actualHeaders.take(3).joinToString("; ")
                             throw CsvHeaderMismatchException(
                                 "Wrong CSV file for Trainlist import. " +
-                                "Expected $EXPECTED_COLUMN_COUNT columns with headers like: Trassen-ID; Betriebstag; Von, " +
-                                "but found ${actualHeaders.size} columns starting with: $actual"
+                                "Expected $EXPECTED_COLUMN_COUNT columns with headers like: $expected, " +
+                                "but found ${actualHeaders.size} columns starting with: $actual",
+                                expectedPreview = expected,
+                                actualPreview = actual
                             )
                         }
                         for (record in parser) {

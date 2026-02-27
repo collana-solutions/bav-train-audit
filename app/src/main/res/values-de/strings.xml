@@ -177,9 +177,29 @@
     <string name="import_hide_field_message">Sind Sie sicher, dass Sie die E-Mail speichern möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.</string>
     <string name="import_hide_field_confirm">Ausblenden</string>
 
+    <!-- Import Messages -->
+    <string name="import_loading_parsing">CSV-Datei wird analysiert…</string>
+    <string name="import_error_no_data">Keine Daten in der CSV-Datei gefunden</string>
+    <string name="import_loading_importing">%1$d %2$s werden importiert…</string>
+    <string name="import_success">%1$d %2$s erfolgreich importiert</string>
+    <string name="import_error_database">Import in die Datenbank fehlgeschlagen</string>
+    <string name="import_error_parse">CSV-Datei konnte nicht gelesen werden</string>
+    <string name="import_error_unexpected">Unerwarteter Fehler beim Import</string>
+    <string name="import_error_wrong_csv">Falsche CSV-Datei für %1$s-Import.\nErwartete Spaltenüberschriften: %2$s\nGefunden: %3$s</string>
+
+    <!-- Import Type Names -->
+    <string name="import_type_error_codes">Fehlercodes</string>
+    <string name="import_type_train_list">Zuglisteneinträge</string>
+    <string name="import_type_stations">Bahnhofseinträge</string>
+    <string name="import_type_auditors">Auditoreneinträge</string>
+    <string name="import_type_border_stations">Grenzbahnhofseinträge</string>
+    <string name="import_type_evu">EVU-Einträge</string>
+    <string name="import_type_measures">Massnahmeneinträge</string>
+
     <!-- Content Descriptions -->
     <string name="content_description_upload">Hochladen</string>
     <string name="content_description_success">Erfolg</string>
+    <string name="content_description_error">Fehler</string>
     <string name="content_description_dismiss">Schliessen</string>
 
     <!-- Wagon Error Form -->

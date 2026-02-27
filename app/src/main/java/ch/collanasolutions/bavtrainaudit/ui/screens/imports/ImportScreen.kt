@@ -557,9 +557,9 @@ fun ImportFileCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         imageVector = Icons.Default.Warning,
-                        contentDescription = "Error",
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
+                    contentDescription = stringResource(R.string.content_description_error),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -710,7 +710,7 @@ fun ErrorSnackbar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Warning,
-                    contentDescription = "Error",
+                    contentDescription = stringResource(R.string.content_description_error),
                     tint = MaterialTheme.colorScheme.error
                 )
                 Text(

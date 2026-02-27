@@ -180,9 +180,29 @@
     <string name="import_hide_field_message">Sind Sie sicher, dass Sie das E-Mail-Feld dauerhaft ausblenden möchten? Diese Einstellung kann nur durch eine Neuinstallation der App zurückgesetzt werden.</string>
     <string name="import_hide_field_confirm">Ausblenden</string>
 
+    <!-- Import Messages -->
+    <string name="import_loading_parsing">Parsing CSV file…</string>
+    <string name="import_error_no_data">No data found in CSV file</string>
+    <string name="import_loading_importing">Importing %1$d %2$s…</string>
+    <string name="import_success">Successfully imported %1$d %2$s</string>
+    <string name="import_error_database">Failed to import to database</string>
+    <string name="import_error_parse">Failed to parse CSV file</string>
+    <string name="import_error_unexpected">Unexpected error during import</string>
+    <string name="import_error_wrong_csv">Wrong CSV file for %1$s import.\nExpected headers: %2$s\nFound: %3$s</string>
+
+    <!-- Import Type Names -->
+    <string name="import_type_error_codes">error codes</string>
+    <string name="import_type_train_list">train list entries</string>
+    <string name="import_type_stations">station entries</string>
+    <string name="import_type_auditors">auditor entries</string>
+    <string name="import_type_border_stations">border station entries</string>
+    <string name="import_type_evu">EVU entries</string>
+    <string name="import_type_measures">measures entries</string>
+
     <!-- Content Descriptions -->
     <string name="content_description_upload">Upload</string>
     <string name="content_description_success">Success</string>
+    <string name="content_description_error">Error</string>
     <string name="content_description_dismiss">Dismiss</string>
 
     <!-- Wagon Error Form -->
