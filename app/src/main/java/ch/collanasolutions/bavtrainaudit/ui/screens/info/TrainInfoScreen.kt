@@ -620,7 +620,7 @@ fun TrainInfoScreen(
                                 enabled = isFormEnabled,
                                 maxWidth = 240.dp,
                                 options = auditorOptions,
-                                optionLabel = { it },
+                                optionLabel = { it.substringAfter(" ") },
                             ),
                             onValueChange = { newValue ->
                                 onUpdateForm(formState!!.copy(trainIdAuditor = newValue))

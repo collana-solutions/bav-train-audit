@@ -144,8 +144,8 @@ class TrainAuditCsvExporter(private val context: Context) {
             "Endbahnhof",           // 15
             "GrenzeEin ID",         // 16
             "GrenzeEin",            // 17
-            "Auditor",              // 18
-            "Auditor",              // 19 (duplicate in template)
+            "Auditor ID",           // 18
+            "Auditor",              // 19
             "Massnahme ID",         // 20
             "Massnahme",            // 21
             "Bemerkung",            // 22
@@ -226,11 +226,11 @@ class TrainAuditCsvExporter(private val context: Context) {
             // 17. GrenzeEin
             add(train.trainBorderOne ?: "")
             
-            // 18. Auditor (first column)
-            add(train.trainIdAuditor ?: "")
+            // 18. Auditor ID
+            add(train.trainIdAuditor?.substringBefore(" ") ?: "")
             
-            // 19. Auditor (second column - duplicate)
-            add(train.trainIdAuditor ?: "")
+            // 19. Auditor name)
+            add(train.trainIdAuditor?.substringAfter(" ") ?: "")
             
             // 20. Massnahme ID
             add(measureId?.toString() ?: "")

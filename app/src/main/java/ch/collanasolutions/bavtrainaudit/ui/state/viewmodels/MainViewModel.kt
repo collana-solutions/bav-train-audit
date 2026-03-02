@@ -249,7 +249,8 @@ class MainViewModel(
                 val measureText = resolveMeasureText(measureEntity, train.trainLanguage)
                 val measureShortText = resolveMeasureShortText(measureEntity, train.trainLanguage)
 
-                val trainAuditorForSignature = databaseService.getAuditorByCode(train.trainIdAuditor.toString().substringBefore(" "))
+                //val trainAuditorForSignature = databaseService.getAuditorByCode(train.trainIdAuditor.toString().substringBefore(" "))
+                val trainAuditorForSignature = databaseService.getAuditorById(train.trainIdAuditor.toString().substringBefore(" ").toInt())
                 
                 // Create report data
                 val reportData = PdfReportData(
@@ -582,7 +583,7 @@ class MainViewModel(
     private suspend fun loadAuditorOptions() {
         val auditorOption = databaseService.getAuditorOptions().first()
         Timber.d("Loaded ${auditorOption.size} auditor options")
-        val mapped = auditorOption.map { it.abkurzungAuditor + " " + it.nameAuditor + " " + it.vornameAuditor }
+        val mapped = auditorOption.map { it.idAuditor.toString() + " " + it.abkurzungAuditor + " " + it.nameAuditor + " " + it.vornameAuditor }
         _auditorOptions.value = mapped
         Timber.d("StateFlow updated - new value size: ${_auditorOptions.value.size}, instance: ${System.identityHashCode(this)}")
     }

@@ -49,6 +49,8 @@ interface DatabaseService {
 
     suspend fun getAuditorByCode(abkurzung: String): AuditorEntity?
 
+    suspend fun getAuditorById(id: Int): AuditorEntity?
+
     // -------- MEASURES
     suspend fun getMeasuresOptions(): Flow<List<MeasuresEntity>>
 

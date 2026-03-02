@@ -129,6 +129,10 @@ class DatabaseServiceImpl(
         return auditorRepository.getAuditorByAbkurzung(abkurzung)
     }
 
+    override suspend fun getAuditorById(id: Int): AuditorEntity? {
+        return auditorRepository.getAuditorById(id)
+    }
+
     // ---------- MEASURES
     override suspend fun getMeasuresOptions(): Flow<List<MeasuresEntity>> {
         return measuresRepository.getAllMeasures()
