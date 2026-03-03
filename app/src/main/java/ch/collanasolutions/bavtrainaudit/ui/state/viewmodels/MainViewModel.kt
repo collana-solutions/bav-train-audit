@@ -241,8 +241,8 @@ class MainViewModel(
                 // Get wagons with errors for the report
                 val wagonsWithErrors = train.toActiveWagonsWithErrors()
                 
-                // Count controlled wagons (those with status_color != NONE)
-                val controlledWagons = train.wagons.count { it.statusColor != WagonStatusColorType.NONE }
+                // Count controlled wagons (those with status_color != NONE but exclude wagonNr = 0 for train)
+                val controlledWagons = train.wagons.count { it.statusColor != WagonStatusColorType.NONE && it.wagonNr != "0" }
                 
                 // Resolve measure text from measureId
                 val measureEntity = train.measureId?.let { databaseService.getMeasureById(it) }
