@@ -13,7 +13,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
-import java.time.LocalTime
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -270,9 +270,9 @@ class TrainAuditCsvExporter(private val context: Context) {
     }
 
     /**
-     * Format LocalTime to HH:mm string
+     * Format LocalDateTime to HH:mm string
      */
-    private fun formatTime(time: LocalTime?): String {
+    private fun formatTime(time: LocalDateTime?): String {
         return time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: ""
     }
 

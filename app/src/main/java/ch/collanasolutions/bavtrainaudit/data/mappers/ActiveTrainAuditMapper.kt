@@ -11,7 +11,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
-import java.time.LocalTime
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -109,8 +109,8 @@ fun TrainInfoState.toActiveTrainAuditEntity(id: Long = 0): ActiveTrainAuditEntit
         id = id,
         trainNumber = trainNumber ?: 0,
         trainDate = trainDate,
-        startTime = startTime?.format(DateTimeFormatter.ISO_LOCAL_TIME),
-        endTime = endTime?.format(DateTimeFormatter.ISO_LOCAL_TIME),
+        startTime = startTime?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+        endTime = endTime?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
         trainId = trainId,
         trainControlStation = trainControlStation,
         totalWagons = totalWagons,
@@ -178,13 +178,13 @@ fun WagonErrorEntryState.toActiveWagonErrorEntity(wagonId: Long, id: Long = 0): 
 // ========== Helper Functions ==========
 
 /**
- * Parse ISO-8601 time string to LocalTime
+ * Parse ISO-8601 date-time string to LocalDateTime
  */
-private fun parseTimeFromIso(timeString: String?): LocalTime? {
+private fun parseTimeFromIso(timeString: String?): LocalDateTime? {
     if (timeString.isNullOrBlank()) return null
     
     return try {
-        LocalTime.parse(timeString, DateTimeFormatter.ISO_LOCAL_TIME)
+        LocalDateTime.parse(timeString, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
     } catch (e: Exception) {
         null
     }

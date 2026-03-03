@@ -219,7 +219,7 @@ fun TrainInfoScreen(
     fun onConfirmButtonClick() {
         //set actual date and time
         var updatedFormState = formState!!.copy(
-            startTime = java.time.LocalTime.now(),
+            startTime = java.time.LocalDateTime.now(),
             trainDate = java.time.LocalDate.now().format(
                 java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
             )
@@ -247,7 +247,7 @@ fun TrainInfoScreen(
 
         // Auto-set endTime if not already set
         val formStateWithEndTime = if (formState!!.endTime == null) {
-            formState!!.copy(endTime = java.time.LocalTime.now())
+            formState!!.copy(endTime = java.time.LocalDateTime.now())
         } else {
             formState!!
         }

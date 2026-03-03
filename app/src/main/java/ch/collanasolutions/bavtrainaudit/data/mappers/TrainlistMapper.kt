@@ -5,7 +5,8 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
-import java.time.LocalTime
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -20,8 +21,8 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
         // Map from trainlist entity fields to TrainInfoState
         trainNumber = trassenId.split("-").firstOrNull()?.toIntOrNull(),
         trainDate = "",//betriebstag,
-        startTime = parseTime(vtVon),
-        endTime = parseTime(vtBis),
+        startTime = parseTime(vtVon, betriebstag),
+        endTime = parseTime(vtBis, betriebstag),
         trainId = trainId, // Use the generated train_id from import
         
         // Stations
@@ -95,23 +96,28 @@ fun List<TrainlistEntity>.toTrainInfoStateList(): List<TrainInfoState> {
 }
 
 /**
- * Helper function to parse time string to LocalTime
- * Assumes format like "02.12.2025" or time format
+ * Helper function to parse time string to LocalDateTime
+ * Combines the time (HH:mm) with the operating day (betriebstag) date.
  */
-private fun parseTime(timeString: String?): LocalTime? {
+private fun parseTime(timeString: String?, dateString: String?): LocalDateTime? {
     if (timeString.isNullOrBlank()) return null
     
-    return try {
-        // Try parsing as time first (HH:mm)
-        LocalTime.parse(timeString, DateTimeFormatter.ofPattern("HH:mm"))
-    } catch (e: Exception) {
-        try {
-            // Try parsing as datetime (dd.MM.yyyy)
-            // Extract just time portion if it's a full datetime string
-            null // Return null if can't parse - adjust based on your actual format
-        } catch (e: Exception) {
-            null
+    val date = try {
+        if (!dateString.isNullOrBlank()) {
+            LocalDate.parse(dateString, DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+        } else {
+            LocalDate.now()
         }
+    } catch (e: Exception) {
+        LocalDate.now()
+    }
+
+    return try {
+        // Parse as time (HH:mm) and combine with date
+        val time = java.time.LocalTime.parse(timeString, DateTimeFormatter.ofPattern("HH:mm"))
+        LocalDateTime.of(date, time)
+    } catch (e: Exception) {
+        null
     }
 }
 

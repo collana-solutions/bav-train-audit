@@ -2,7 +2,7 @@ package ch.collanasolutions.bavtrainaudit.ui.state.data
 
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import java.time.LocalDate
-import java.time.LocalTime
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -26,8 +26,8 @@ data class TrainInfoState(
     val trainDate: String = LocalDate.now().format(
         DateTimeFormatter.ofPattern("dd.MM.yyyy")
     ),
-    val startTime: LocalTime? = null,
-    val endTime: LocalTime? = null,
+    val startTime: LocalDateTime? = null,
+    val endTime: LocalDateTime? = null,
     val trainId: String = "",
 
     // Row 2

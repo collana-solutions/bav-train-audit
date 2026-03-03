@@ -2,7 +2,7 @@ package ch.collanasolutions.bavtrainaudit.ui.common.form
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalTime
+import java.time.LocalDateTime
 
 /**
  * Type-safe description of a single form field.
@@ -235,7 +235,7 @@ sealed class FormField<T>(
     data class Time(
         override val key: String,
         override val label: String,
-        override val value: LocalTime?,
+        override val value: LocalDateTime?,
         override val error: String? = null,
         override val required: Boolean = true,
         override val showError: Boolean = false,
@@ -243,7 +243,7 @@ sealed class FormField<T>(
         override val maxWidth: Dp = 140.dp,
         override val outsideLabel: Boolean = true,
 
-        ) : FormField<LocalTime?>(
+        ) : FormField<LocalDateTime?>(
         key,
         label,
         value,

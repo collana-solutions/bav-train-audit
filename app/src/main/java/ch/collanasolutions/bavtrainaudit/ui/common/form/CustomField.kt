@@ -36,7 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import java.time.LocalTime
+import java.time.LocalDateTime
 import ch.collanasolutions.bavtrainaudit.R
 
 /**
@@ -523,7 +523,7 @@ fun <T> CustomField(
         is FormField.Time -> {
             TimeFieldRenderer.Render(
                 field = field,
-                onValueChange = onValueChange as (LocalTime?) -> Unit,
+                onValueChange = onValueChange as (LocalDateTime?) -> Unit,
                 modifier = modifier,
             )
         }
@@ -549,7 +549,7 @@ private fun CustomFieldPreview() {
         var salaryValue by remember { mutableStateOf<Float?>(2500.5f) }
         var countryValue by remember { mutableStateOf<String?>(null) }
         var countrySearchValue by remember { mutableStateOf<String?>(null) }
-        var timeValue by remember { mutableStateOf<LocalTime?>(LocalTime.of(9, 30)) }
+        var timeValue by remember { mutableStateOf<LocalDateTime?>(LocalDateTime.now().withHour(9).withMinute(30)) }
 
         var showErrors by remember { mutableStateOf(false) }
         var isValid by remember { mutableStateOf<Boolean?>(null) }

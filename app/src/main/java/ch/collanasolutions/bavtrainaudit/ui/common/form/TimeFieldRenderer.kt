@@ -26,7 +26,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.collanasolutions.bavtrainaudit.R
-import java.time.LocalTime
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * Internal renderer for [FormField.Time].
@@ -37,7 +38,7 @@ internal object TimeFieldRenderer {
     @Composable
     fun Render(
         field: FormField.Time,
-        onValueChange: (LocalTime?) -> Unit,
+        onValueChange: (LocalDateTime?) -> Unit,
         modifier: Modifier = Modifier,
     ) {
         val baseError = field.error
@@ -190,7 +191,7 @@ internal object TimeFieldRenderer {
     private fun updateTime(
         hourText: String,
         minuteText: String,
-        onValueChange: (LocalTime?) -> Unit,
+        onValueChange: (LocalDateTime?) -> Unit,
     ) {
         val h = hourText.toIntOrNull()
         val m = minuteText.toIntOrNull()
@@ -198,7 +199,7 @@ internal object TimeFieldRenderer {
         if (h == null || m == null || h !in 0..23 || m !in 0..59) {
             onValueChange(null)
         } else {
-            onValueChange(LocalTime.of(h, m))
+            onValueChange(LocalDate.now().atTime(h, m))
         }
     }
 }
