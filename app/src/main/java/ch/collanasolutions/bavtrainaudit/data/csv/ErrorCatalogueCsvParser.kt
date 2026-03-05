@@ -28,7 +28,7 @@ class ErrorCatalogueCsvParser {
             // Subgroup fields
             "UntergruppeID", "Untergruppe_DE", "Untergruppe_IT", "Untergruppe_FR", "Untergruppe_EN",
             // Class and validity
-            "Klasse", "Datum_G\u00fcltigkeit",
+            "Klasse", "Datum_Gültigkeit",
             // Source fields
             "QuelleID", "Quelle_DE", "Quelle_FR", "Quelle_IT", "Quelle_EN",
             // L1 Control fields
@@ -82,8 +82,8 @@ class ErrorCatalogueCsvParser {
                     inputStream.reset()
                 }
                 
-                // CSV file is encoded in UTF-8
-                InputStreamReader(inputStream, StandardCharsets.UTF_8).use { reader ->
+                // CSV file is encoded in Windows 1252
+                InputStreamReader(inputStream, java.nio.charset.Charset.forName("Windows-1252")).use { reader ->
                     val csvParser = CSVParser(
                         reader,
                         CSVFormat.DEFAULT
