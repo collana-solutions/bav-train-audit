@@ -209,6 +209,11 @@ fun TrainAuditNavigation(
                 }
 
                 composable(route = RoutesNav.TrainInfo.name) {
+                    // Reset wagon filters whenever we land on TrainInfo
+                    // (covers back arrow, HW back, and explicit navigation)
+                    LaunchedEffect(Unit) {
+                        viewModel.resetWagonFilters()
+                    }
                     TrainInfoScreen(
                         viewModel = viewModel,
                         onNavigate = { route -> navController.navigate(route) }

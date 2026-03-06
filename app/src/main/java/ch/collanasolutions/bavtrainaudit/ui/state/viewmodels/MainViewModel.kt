@@ -23,6 +23,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonDataState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorCodeState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.WagonErrorEntryState
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusFilterType
 import ch.collanasolutions.bavtrainaudit.utils.PreferencesManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,6 +89,26 @@ class MainViewModel(
 
     private val _errorCodesOptions = MutableStateFlow<List<String>>(emptyList())
     val errorCodesOptions: StateFlow<List<String>> = _errorCodesOptions.asStateFlow()
+
+    // Wagon overview filters (survive navigation to WagonErrorScreen)
+    private val _wagonSearchQuery = MutableStateFlow("")
+    val wagonSearchQuery: StateFlow<String> = _wagonSearchQuery.asStateFlow()
+
+    private val _wagonSelectedStatus = MutableStateFlow(WagonStatusFilterType.ALL)
+    val wagonSelectedStatus: StateFlow<WagonStatusFilterType> = _wagonSelectedStatus.asStateFlow()
+
+    fun setWagonSearchQuery(query: String) {
+        _wagonSearchQuery.value = query
+    }
+
+    fun setWagonSelectedStatus(status: WagonStatusFilterType) {
+        _wagonSelectedStatus.value = status
+    }
+
+    fun resetWagonFilters() {
+        _wagonSearchQuery.value = ""
+        _wagonSelectedStatus.value = WagonStatusFilterType.ALL
+    }
 
     // CSV Exporter
     private val csvExporter = TrainAuditCsvExporter(context)

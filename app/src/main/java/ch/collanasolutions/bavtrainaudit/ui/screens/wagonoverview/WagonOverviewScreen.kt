@@ -58,9 +58,9 @@ fun WagonOverviewScreen(
     // Header editable state
     var isTrainInfoHeaderEnabled by remember { mutableStateOf(false) }
 
-    // Filters
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedStatus by remember { mutableStateOf(WagonStatusFilterType.ALL) }
+    // Filters (stored in ViewModel to survive navigation to WagonErrorScreen)
+    val searchQuery by viewModel.wagonSearchQuery.collectAsState()
+    val selectedStatus by viewModel.wagonSelectedStatus.collectAsState()
 
     // Filtered wagons
     val filteredWagons: List<WagonDataState> = trainInfo!!.wagons.filter { wagon: WagonDataState ->
@@ -151,7 +151,7 @@ fun WagonOverviewScreen(
                     showSearch = true,
                     maxWidth = 220.dp,
                 ),
-                onValueChange = { searchQuery = it },
+                onValueChange = { viewModel.setWagonSearchQuery(it) },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done,
@@ -170,7 +170,7 @@ fun WagonOverviewScreen(
                     maxWidth = 250.dp,
                     optionLabel = { status -> context.getString(status.labelRes) },
                 ),
-                onValueChange = { newValue -> newValue?.let { selectedStatus = it } },
+                onValueChange = { newValue -> newValue?.let { viewModel.setWagonSelectedStatus(it) } },
             )
 
             // Stats: wagons with errors
