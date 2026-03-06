@@ -33,6 +33,7 @@ import com.itextpdf.layout.properties.VerticalAlignment
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainLanguage
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -102,12 +103,16 @@ class BavInspectionPdfGenerator(private val context: Context) {
             // Set margins to leave space for header and footer
             document.setMargins(MARGIN_TOP, MARGIN_RIGHT, MARGIN_BOTTOM, MARGIN_LEFT)
 
+            // Resolve translations based on selected language
+            val translations = PdfTranslations.forLanguage(TrainLanguage.fromCode(reportData.trainAudit.trainLanguage))
+
             // Add event handlers for header and footer
             val headerFooterHandler = HeaderFooterEventHandler(
                 trainNumber = reportData.trainAudit.trainNumber.toString(),
                 trainDate = formatDate(reportData.trainAudit.trainDate),
                 trainStation = reportData.trainAudit.trainControlStation ?: "",
-                protocolCreatedAt = reportData.protocolCreatedAt
+                protocolCreatedAt = reportData.protocolCreatedAt,
+                translations = translations
             )
             pdfDoc.addEventHandler(PdfDocumentEvent.END_PAGE, headerFooterHandler)
 
@@ -147,6 +152,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         val evu = reportData.evu
         val year = extractYear(trainAudit.trainDate)
         val trainID = trainAudit.trainId
+        val translations = PdfTranslations.forLanguage(TrainLanguage.fromCode(trainAudit.trainLanguage))
 
         // Main layout table: Logo on left, Recipient on right
         val mainTable = Table(UnitValue.createPercentArray(floatArrayOf(55f, 45f)))
@@ -182,8 +188,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
                 .setItalic())
         }
 
-        // Add "Bundesamt für Verkehr BAV" below logo
-        leftCell.add(Paragraph("Bundesamt für Verkehr BAV")
+        // Add federal office name below logo
+        leftCell.add(Paragraph(translations.federalOffice)
             .setFontSize(9f)
             .setBold()
             .setMarginTop(5f))
@@ -201,8 +207,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
         // Right column: Recipient info in gray box
         val rightCell = Cell().setBorder(Border.NO_BORDER)
         
-        // "Dringend - per E-Mail an:" header
-        rightCell.add(Paragraph("Dringend - per E-Mail an:")
+        // Urgent email header
+        rightCell.add(Paragraph(translations.urgentEmailTo)
             .setFontSize(10f)
             .setBold()
             .setUnderline()
@@ -227,47 +233,47 @@ class BavInspectionPdfGenerator(private val context: Context) {
         document.add(mainTable)
 
         // Title
-        document.add(Paragraph("Prüfprotokoll Betriebskontrolle Güterzüge BAV")
+        document.add(Paragraph(translations.reportTitle)
             .setFontSize(14f)
             .setBold()
             .setMarginTop(15f)
             .setMarginBottom(10f))
 
         // Subtitle
-        document.add(Paragraph("Das Bundesamt für Verkehr (BAV) hat folgenden Zug kontrolliert:")
+        document.add(Paragraph(translations.reportSubtitle)
             .setFontSize(10f)
             .setMarginBottom(10f))
 
         // Train details table
-        addTrainDetailsTable(document, trainAudit, year, reportData.controlledWagons)
+        addTrainDetailsTable(document, trainAudit, year, reportData.controlledWagons, translations)
         
         // Massnahmen section
-        addMassnahmenSection(document, reportData.measureText)
+        addMassnahmenSection(document, reportData.measureText, translations)
         
         // Bemerkungen section
-        addBemerkungenSection(document, trainAudit.comments)
+        addBemerkungenSection(document, trainAudit.comments, translations)
         
         // Defects header and entries
-        addDefectsSection(document, reportData.wagonsWithErrors)
+        addDefectsSection(document, reportData.wagonsWithErrors, translations)
 
         // Signature section
-        addSignatureSection(document, reportData.trainAuditorForSignature)
+        addSignatureSection(document, reportData.trainAuditorForSignature, translations)
     }
 
     /**
      * Adds the train details table with all inspection information
      */
-    private fun addTrainDetailsTable(document: Document, trainAudit: ActiveTrainAuditEntity, year: String, controlledWagons: Int) {
+    private fun addTrainDetailsTable(document: Document, trainAudit: ActiveTrainAuditEntity, year: String, controlledWagons: Int, t: PdfTranslations) {
         // Row 1: Zug, am, in
         val row1Table = Table(UnitValue.createPercentArray(floatArrayOf(8f, 17f, 8f, 17f, 8f, 42f)))
             .useAllAvailableWidth()
             .setBorder(SolidBorder(0.5f))
 
-        row1Table.addCell(createLabelCell("Zug:"))
+        row1Table.addCell(createLabelCell(t.train))
         row1Table.addCell(createValueCell(trainAudit.trainNumber.toString()))
-        row1Table.addCell(createLabelCell("am:"))
+        row1Table.addCell(createLabelCell(t.onDate))
         row1Table.addCell(createValueCell(formatDate(trainAudit.trainDate)))
-        row1Table.addCell(createLabelCell("in:"))
+        row1Table.addCell(createLabelCell(t.inStation))
         row1Table.addCell(createValueCell(trainAudit.trainControlStation ?: "").setBold())
 
         document.add(row1Table)
@@ -277,9 +283,9 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .useAllAvailableWidth()
             .setBorder(SolidBorder(0.5f))
 
-        row2Table.addCell(createLabelCell("von:"))
+        row2Table.addCell(createLabelCell(t.from))
         row2Table.addCell(createValueCell(trainAudit.trainStartStation ?: ""))
-        row2Table.addCell(createLabelCell("nach:"))
+        row2Table.addCell(createLabelCell(t.to))
         row2Table.addCell(createValueCell(trainAudit.trainEndStation ?: ""))
 
         document.add(row2Table)
@@ -289,13 +295,13 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .useAllAvailableWidth()
             .setBorder(SolidBorder(0.5f))
 
-        row3Table.addCell(createLabelCell("EVU:"))
+        row3Table.addCell(createLabelCell(t.evu))
         row3Table.addCell(createValueCell(trainAudit.trainIdEvu ?: ""))
-        row3Table.addCell(createLabelCell("Debi:"))
+        row3Table.addCell(createLabelCell(t.debi))
         row3Table.addCell(createValueCell(trainAudit.trainDebiCode?.toString() ?: ""))
-        row3Table.addCell(createLabelCell("von:"))
+        row3Table.addCell(createLabelCell(t.timeFrom))
         row3Table.addCell(createValueCell(formatTime(trainAudit.startTime)))
-        row3Table.addCell(createLabelCell("bis:"))
+        row3Table.addCell(createLabelCell(t.timeTo))
         row3Table.addCell(createValueCell(formatTime(trainAudit.endTime)))
 
         document.add(row3Table)
@@ -305,9 +311,9 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .useAllAvailableWidth()
             .setBorder(SolidBorder(0.5f))
 
-        row4Table.addCell(createLabelCell("kontrollierte Wagen:"))
+        row4Table.addCell(createLabelCell(t.controlledWagons))
         row4Table.addCell(createValueCell(controlledWagons.toString()))
-        row4Table.addCell(createLabelCell("davon RID:"))
+        row4Table.addCell(createLabelCell(t.ofWhichRid))
         row4Table.addCell(createValueCell(trainAudit.wagonRid?.toString() ?: "0"))
         row4Table.addCell(Cell().setBorder(Border.NO_BORDER)) // Empty cell
 
@@ -317,16 +323,16 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds the Massnahmen (Measures) section with yellow background
      */
-    private fun addMassnahmenSection(document: Document, measureText: String) {
+    private fun addMassnahmenSection(document: Document, measureText: String, t: PdfTranslations) {
         // Massnahmen title
-        document.add(Paragraph("Massnahmen:")
+        document.add(Paragraph(t.measures)
             .setFontSize(10f)
             .setBold()
             .setMarginTop(15f)
             .setMarginBottom(5f))
 
         // Yellow box with measure text
-        val defaultMeasureText = "Text is missing"
+        val defaultMeasureText = t.textMissing
         
         val textToDisplay = measureText.ifBlank { defaultMeasureText }
         
@@ -347,8 +353,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds the Bemerkungen (Remarks) section
      */
-    private fun addBemerkungenSection(document: Document, comments: String) {
-        document.add(Paragraph("Bemerkungen:")
+    private fun addBemerkungenSection(document: Document, comments: String, t: PdfTranslations) {
+        document.add(Paragraph(t.remarks)
             .setFontSize(10f)
             .setBold()
             .setMarginTop(10f))
@@ -367,9 +373,9 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds the defects section header and all wagon error entries
      */
-    private fun addDefectsSection(document: Document, wagonsWithErrors: List<ActiveWagonWithErrors>) {
+    private fun addDefectsSection(document: Document, wagonsWithErrors: List<ActiveWagonWithErrors>, t: PdfTranslations) {
         // Defects header with full-width underline
-        val defectsHeader = Paragraph("Folgende Mängel wurden festgestellt (bleibt leer, wenn keine Mängel festgestellt wurden):")
+        val defectsHeader = Paragraph(t.defectsHeader)
             .setFontSize(10f)
             .setBold()
             .setMarginTop(15f)
@@ -382,7 +388,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         // Add each wagon error entry
         for (wagonWithErrors in wagonsWithErrors) {
             for (error in wagonWithErrors.errors) {
-                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, wagonWithErrors.wagon.unoGs, error)
+                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, wagonWithErrors.wagon.unoGs, error, t)
                 // Add separator line after each entry
                 addFullWidthLine(document)
             }
@@ -394,7 +400,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds the signature section footer
      */
-    private fun addSignatureSection(document: Document, signature: AuditorEntity?) {
+    private fun addSignatureSection(document: Document, signature: AuditorEntity?, t: PdfTranslations) {
         // Two-column table: empty left half, signature in right half
         val signatureTable = Table(UnitValue.createPercentArray(floatArrayOf(50f, 50f)))
             .useAllAvailableWidth()
@@ -406,9 +412,9 @@ class BavInspectionPdfGenerator(private val context: Context) {
 
         // Right cell with all signature content
         signatureTable.addCell(Cell()
-            .add(Paragraph("BUNDESAMT FÜR VERKEHR\n").setFontSize(10f))
-            .add(Paragraph("Abteilung Sicherheit\n" +
-                    "Sektion Sicherheitsüberwachung").setFontSize(10f).setMarginBottom(5f))
+            .add(Paragraph("${t.federalOfficeUpper}\n").setFontSize(10f))
+            .add(Paragraph("${t.divisionSecurity}\n" +
+                    t.sectionSurveillance).setFontSize(10f).setMarginBottom(5f))
             .add(Paragraph("${signature!!.nameAuditor} ${signature!!.vornameAuditor}\n" +
                     "${signature.mobiltelefonAuditor}").setFontSize(10f).setMarginBottom(5f))
             .setBorder(Border.NO_BORDER))
@@ -437,11 +443,11 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds a single wagon error entry
      */
-    private fun addWagonErrorEntry(document: Document, wagonNr: String, unoGS: String, error: ActiveWagonErrorEntity) {
+    private fun addWagonErrorEntry(document: Document, wagonNr: String, unoGS: String, error: ActiveWagonErrorEntity, t: PdfTranslations) {
         // Determine if it's a loading unit or wagon based on error chapter
         val isLoadingUnit = error.errorChapter.contains("ILU", ignoreCase = true) || 
                            error.errorChapter.contains("Ladeeinheit", ignoreCase = true)
-        val wagonLabel = if (isLoadingUnit) "Ladeeinheit" else "Wagen"
+        val wagonLabel = if (isLoadingUnit) t.loadingUnit else t.wagon
         
         // Main table for the error entry
         val mainTable = Table(UnitValue.createPercentArray(floatArrayOf(18f, 32f, 18f, 32f)))
@@ -456,14 +462,14 @@ class BavInspectionPdfGenerator(private val context: Context) {
         
         mainTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Wagennummer:\n").setFontSize(8f))
+                .add(Text("${t.wagonNumber}\n").setFontSize(8f))
                 .add(Text(wagonNr).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
         mainTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Wagenhalter:\n").setFontSize(8f))
+                .add(Text("${t.wagonOwner}\n").setFontSize(8f))
                 .add(Text(error.carOwner).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
@@ -482,21 +488,21 @@ class BavInspectionPdfGenerator(private val context: Context) {
         
         mainTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Fehlercode:\n").setFontSize(8f))
+                .add(Text("${t.errorCode}\n").setFontSize(8f))
                 .add(Text(error.errorCode).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
 
         mainTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Kl.\n").setFontSize(8f))
+                .add(Text("${t.errorClass}\n").setFontSize(8f))
                 .add(Text(error.errorKlasse).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
 
         mainTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Massnahme BAV:\n").setFontSize(8f))
+                .add(Text("${t.measureBav}\n").setFontSize(8f))
                 .add(Text(error.errorMeasure).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
@@ -509,7 +515,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setMarginBottom(5f)
         
         descriptionTable.addCell(Cell()
-            .add(Paragraph("Beschreibung:").setFontSize(9f))
+            .add(Paragraph(t.description).setFontSize(9f))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
@@ -533,7 +539,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         
         avvTable.addCell(Cell()
             .add(Paragraph()
-                .add(Text("Empfohlene Massnahme: ").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
+                .add(Text(t.recommendedMeasure).setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
                 .add(Text(error.errorMeasure + " " + error.errorAbhlifel).setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))) // TODO: get from error data
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
@@ -546,7 +552,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setMarginBottom(5f)
         
         remarksTable.addCell(Cell()
-            .add(Paragraph("Bemerkungen BAV:").setFontSize(9f).setBold().setItalic())
+            .add(Paragraph(t.remarksBav).setFontSize(9f).setBold().setItalic())
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
 
@@ -585,7 +591,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
      */
     private fun buildEvuInfoString(evu: EvuEntity?): String {
         if (evu == null) {
-            return "EVU Information nicht verfügbar"
+            return "EVU Information nicht verfügbar" // Fallback; PDF content is translated elsewhere
         }
 
         val sb = StringBuilder()
@@ -696,7 +702,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
         private val trainNumber: String,
         private val trainDate: String,
         private val trainStation: String,
-        private val protocolCreatedAt: Long
+        private val protocolCreatedAt: Long,
+        private val translations: PdfTranslations
     ) : IEventHandler {
 
         override fun handleEvent(event: Event) {
@@ -734,16 +741,16 @@ class BavInspectionPdfGenerator(private val context: Context) {
 
             Canvas(pdfCanvas, headerRect).use { canvas ->
                 // Create header table
-                val headerTable = Table(UnitValue.createPercentArray(floatArrayOf(70f, 30f)))
+            val headerTable = Table(UnitValue.createPercentArray(floatArrayOf(70f, 30f)))
                     .useAllAvailableWidth()
 
                 // Left side: Train info
                 val leftContent = Paragraph()
-                    .add(Text("Zugnummer: ").setFontSize(9f).setItalic())
+                    .add(Text(translations.trainNumber).setFontSize(9f).setItalic())
                     .add(Text(trainNumber).setFontSize(9f).setBold())
-                    .add(Text("     Kontrolldatum: ").setFontSize(9f).setItalic())
+                    .add(Text("     ${translations.controlDate}").setFontSize(9f).setItalic())
                     .add(Text(trainDate).setFontSize(9f))
-                    .add(Text("  Kontrollbahnhof: ").setFontSize(9f).setItalic())
+                    .add(Text("  ${translations.controlStation}").setFontSize(9f).setItalic())
                     .add(Text(trainStation).setFontSize(9f))
 
                 headerTable.addCell(Cell()
@@ -755,7 +762,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
                 // Right side: Page number
                 // Note: Total pages will be determined after document is complete
                 val totalPages = pdfDoc.numberOfPages.coerceAtLeast(currentPageNumber)
-                val pageInfo = Paragraph("Seite $currentPageNumber von $totalPages")
+                val pageInfo = Paragraph(String.format(translations.pageXOfY, currentPageNumber, totalPages))
                     .setFontSize(9f)
                     .setItalic()
 
@@ -797,7 +804,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
 
                 // Left side: Protocol created
                 val leftContent = Paragraph()
-                    .add(Text("Protokoll erstellt: ").setFontSize(8f).setItalic())
+                    .add(Text(translations.protocolCreated).setFontSize(8f).setItalic())
                     .add(Text(dateStr).setFontSize(8f))
 
                 footerTable.addCell(Cell()

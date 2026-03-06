@@ -49,6 +49,7 @@ import ch.collanasolutions.bavtrainaudit.ui.common.form.FormField
 import ch.collanasolutions.bavtrainaudit.ui.navigation.RoutesNav
 import ch.collanasolutions.bavtrainaudit.ui.state.data.TrainInfoState
 import ch.collanasolutions.bavtrainaudit.ui.state.data.ValidationProcess
+import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainLanguage
 import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
@@ -184,11 +185,7 @@ fun TrainInfoScreen(
         "Border East",
         "Border West",
     )*/
-    val languageOptions = listOf(
-        "DE",
-        "IT",
-        "FR",
-    )
+    val languageOptions = TrainLanguage.entries.map { it.code }
    /* val auditorOptions = listOf(
         "Auditor 1",
         "Auditor 2",
