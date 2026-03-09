@@ -141,4 +141,17 @@ interface ActiveTrainAuditDao {
             insert(audit)
         }
     }
+
+    /**
+     * Get all distinct import_date values (for cleanup filtering in Kotlin)
+     */
+    @Query("SELECT DISTINCT import_date FROM active_train_audit WHERE import_date IS NOT NULL")
+    suspend fun getDistinctImportDates(): List<String>
+
+    /**
+     * Delete all active train audit entries with a specific import_date.
+     * Cascade will delete related active_wagon_data and active_wagon_error.
+     */
+    @Query("DELETE FROM active_train_audit WHERE import_date = :importDate")
+    suspend fun deleteByImportDate(importDate: String)
 }

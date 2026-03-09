@@ -118,4 +118,16 @@ interface TrainlistDao {
      */
     @Query("SELECT DISTINCT betriebstag FROM trainlist ORDER BY betriebstag")
     suspend fun getDistinctBetriebstage(): List<String>
+
+    /**
+     * Get all distinct import_date values (for cleanup filtering in Kotlin)
+     */
+    @Query("SELECT DISTINCT import_date FROM trainlist WHERE import_date IS NOT NULL")
+    suspend fun getDistinctImportDates(): List<String>
+
+    /**
+     * Delete all trainlist entries with a specific import_date
+     */
+    @Query("DELETE FROM trainlist WHERE import_date = :importDate")
+    suspend fun deleteByImportDate(importDate: String)
 }

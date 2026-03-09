@@ -12,6 +12,7 @@ import ch.collanasolutions.bavtrainaudit.data.repository.TrainStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.ErrorCatalogueRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainBorderStationRepository
 import ch.collanasolutions.bavtrainaudit.data.repository.TrainlistRepository
+import ch.collanasolutions.bavtrainaudit.data.service.DataCleanupManager
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseService
 import ch.collanasolutions.bavtrainaudit.data.service.DatabaseServiceImpl
 import org.koin.android.ext.koin.androidContext
@@ -135,6 +136,15 @@ val databaseModule = module {
     // Provide ImportMetadataRepository
     single {
         ImportMetadataRepository(get())
+    }
+
+    // DataCleanupManager
+    single {
+        DataCleanupManager(
+            context = androidContext(),
+            trainlistDao = get(),
+            activeTrainAuditDao = get()
+        )
     }
 
     // DatabaseService
