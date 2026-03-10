@@ -2,6 +2,9 @@ trigger:
   - development
   - master
 
+variables:
+  - group: BAV-Secrets   # links your variable group
+
 jobs:
   - job: Build_Android
     displayName: 'Build BAV Train Audit'
@@ -22,6 +25,13 @@ jobs:
         name: keystore
         inputs:
           secureFile: 'keystores.file'
+
+      - task: DownloadSecureFile@1
+        displayName: 'Download Firebase SA'
+        name: firebaseSA
+        condition: eq(variables['Build.SourceBranchName'], 'development')
+        inputs:
+          secureFile: 'firebase-sa.json'
 
       # development: dev/staging APK based on variable "test"
       - ${{ if eq(variables['Build.SourceBranchName'], 'development') }}:
@@ -111,7 +121,35 @@ jobs:
           zipalign: true
           apksignerArguments: '--out $(Build.ArtifactStagingDirectory)/BAVTrainAudit-test.apk'
 
-      # Copy prod AAB and rename to BAVTrainAudit.aab
+      # Deploy to Firebase App Distribution (development branch only)
+      - task: Bash@3
+        displayName: 'Install Firebase CLI'
+        condition: and(eq(variables['Build.SourceBranchName'], 'development'), succeeded())
+        inputs:
+          targetType: 'inline'
+          script: |
+            curl -sL https://firebase.tools | bash
+
+      - task: Bash@3
+        displayName: 'Upload to Firebase App Distribution'
+        condition: and(eq(variables['Build.SourceBranchName'], 'development'), succeeded())
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: $(firebaseSA.secureFilePath)
+        inputs:
+          targetType: 'inline'
+          script: |
+            if [ "$(test)" = "true" ]; then
+              APK_PATH="$(Build.ArtifactStagingDirectory)/BAVTrainAudit-test.apk"
+            else
+              APK_PATH="$(Build.ArtifactStagingDirectory)/BAVTrainAudit-dev.apk"
+            fi
+
+            firebase appdistribution:distribute "$APK_PATH" \
+              --app "$(firebase-app-id)" \
+              --groups "testers" \
+              --release-notes "Build $(Build.BuildNumber) from $(Build.SourceBranchName)"
+
+      # Copy prod AAB
       - task: CopyFiles@2
         displayName: 'Copy prod AAB to artifacts'
         condition: and(eq(variables['Build.SourceBranchName'], 'master'), succeeded())
