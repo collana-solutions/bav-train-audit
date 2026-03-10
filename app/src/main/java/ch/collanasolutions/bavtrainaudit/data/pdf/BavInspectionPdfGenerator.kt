@@ -669,13 +669,11 @@ class BavInspectionPdfGenerator(private val context: Context) {
     private fun formatTime(timeString: String?): String {
         if (timeString.isNullOrBlank()) return ""
         return try {
-            // Assuming input is ISO format (HH:mm:ss or HH:mm)
-            val parts = timeString.split(":")
-            if (parts.size >= 2) {
-                "${parts[0]}:${parts[1]}"
-            } else {
-                timeString
-            }
+            // Input is ISO datetime format (yyyy-MM-dd'T'HH:mm)
+            val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.getDefault())
+            val outputFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMAN)
+            val date = inputFormat.parse(timeString)
+            date?.let { outputFormat.format(it) } ?: timeString
         } catch (e: Exception) {
             timeString
         }
