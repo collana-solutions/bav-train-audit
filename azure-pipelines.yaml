@@ -15,7 +15,7 @@ jobs:
       - task: JavaToolInstaller@0
         displayName: 'Set up JDK 21'
         inputs:
-          versionSpec: '21'
+          versionSpec: '17'
           jdkArchitectureOption: 'x64'
           jdkSourceOption: 'PreInstalled'
 
@@ -48,7 +48,7 @@ jobs:
             gradleOptions: '-Xmx3072m'
             options: '--no-configuration-cache'
             javaHomeOption: 'Path'
-            jdkDirectory: '$(JAVA_HOME_21_X64)'
+            jdkDirectory: '$(JAVA_HOME_17_X64)'
             jdkArchitectureOption: 'x64'
             publishJUnitResults: false
             testResultsFiles: '**/TEST-*.xml'
@@ -67,7 +67,7 @@ jobs:
             gradleOptions: '-Xmx3072m'
             options: '--no-configuration-cache'
             javaHomeOption: 'Path'
-            jdkDirectory: '$(JAVA_HOME_21_X64)'
+            jdkDirectory: '$(JAVA_HOME_17_X64)'
             jdkArchitectureOption: 'x64'
             publishJUnitResults: false
             testResultsFiles: '**/TEST-*.xml'
@@ -87,7 +87,7 @@ jobs:
             gradleOptions: '-Xmx3072m'
             options: '--no-configuration-cache'
             javaHomeOption: 'Path'
-            jdkDirectory: '$(JAVA_HOME_21_X64)'
+            jdkDirectory: '$(JAVA_HOME_17_X64)'
             jdkArchitectureOption: 'x64'
             publishJUnitResults: false
             testResultsFiles: '**/TEST-*.xml'
