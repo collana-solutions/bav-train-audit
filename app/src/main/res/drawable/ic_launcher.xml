@@ -4,35 +4,64 @@
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Background -->
+
+    <!-- Swiss red background -->
     <path
         android:fillColor="#DC0018"
         android:pathData="M0,0h48v48h-48z" />
-    <!-- Train cars -->
+
+    <!-- Roof overhang -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M8,12 L20,12 L20,32 L8,32 Z" />
+        android:pathData="M7,15 L37,15 L37,17 L7,17 Z" />
+
+    <!-- Wagon body -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M28,12 L40,12 L40,32 L28,32 Z" />
-    <!-- Windows -->
+        android:pathData="M8.5,17 L35.5,17 L35.5,28 L8.5,28 Z" />
+
+    <!-- Left window -->
     <path
         android:fillColor="#DC0018"
-        android:pathData="M10,15 L18,15 L18,22 L10,22 Z" />
+        android:pathData="M11,19.5 L18,19.5 L18,24.5 L11,24.5 Z" />
+
+    <!-- Right window -->
     <path
         android:fillColor="#DC0018"
-        android:pathData="M30,15 L38,15 L38,22 L30,22 Z" />
+        android:pathData="M22,19.5 L29,19.5 L29,24.5 L22,24.5 Z" />
+
+    <!-- Underframe -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,28 L34,28 L34,29.5 L10,29.5 Z" />
+
     <!-- Wheels -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M12,32 A2,2 0 1,1 12,36 A2,2 0 1,1 12,32" />
+        android:pathData="M14,29.5 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M16,32 A2,2 0 1,1 16,36 A2,2 0 1,1 16,32" />
+        android:pathData="M20,29.5 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M32,32 A2,2 0 1,1 32,36 A2,2 0 1,1 32,32" />
+        android:pathData="M26,29.5 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M36,32 A2,2 0 1,1 36,36 A2,2 0 1,1 36,32" />
+        android:pathData="M32,29.5 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
+
+    <!-- Rail track -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4,34 L44,34 L44,35 L4,35 Z" />
+
+    <!-- Audit badge circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,12 m-7,0 a7,7 0 1,1 14,0 a7,7 0 1,1 -14,0" />
+
+    <!-- Checkmark (Swiss red) -->
+    <path
+        android:fillColor="#DC0018"
+        android:pathData="M33.5,12.5 L36,15 L41,9 L42.5,10.5 L36,18 L32,14 Z" />
+
 </vector>
