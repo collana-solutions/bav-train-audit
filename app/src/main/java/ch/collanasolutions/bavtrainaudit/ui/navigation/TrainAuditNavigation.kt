@@ -55,7 +55,8 @@ fun TrainAuditNavigation(
     // Load initial data depending on FLAVOR only once when app starts
     LaunchedEffect(Unit) {
         when (BuildConfig.FLAVOR) {
-             "dev" -> viewModel.loadDummyDataToTest()
+             //"dev" -> viewModel.loadDummyDataToTest()
+            "dev" -> viewModel.loadInitialTrainListData()
             else -> viewModel.loadInitialTrainListData()
         }
     }
