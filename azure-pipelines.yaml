@@ -146,7 +146,7 @@ jobs:
 
             firebase appdistribution:distribute "$APK_PATH" \
               --app "$(firebase-app-id)" \
-              --groups "testers" \
+              --groups "BAV-testers" \
               --release-notes "Build $(Build.BuildNumber) from $(Build.SourceBranchName)"
 
       # Copy prod AAB
