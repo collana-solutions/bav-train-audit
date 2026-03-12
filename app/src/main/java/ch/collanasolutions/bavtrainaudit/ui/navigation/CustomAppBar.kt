@@ -217,7 +217,7 @@ fun WagonErrorActions(
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = "Fehler",
+                text = stringResource(R.string.wagon_button_errors),
                 fontSize = 14.sp
             )
         }
@@ -241,7 +241,7 @@ fun TrainWagonNrInfo(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Zug_Nummer",
+                text = stringResource(R.string.appbar_train_number_label),
                 fontSize = 14.sp,
                 color = Color.Black
             )
@@ -259,7 +259,7 @@ fun TrainWagonNrInfo(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Wagennr",
+                text = stringResource(R.string.appbar_wagon_number_label),
                 fontSize = 14.sp,
                 color = Color.Black
             )

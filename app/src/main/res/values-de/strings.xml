@@ -213,6 +213,10 @@
     <!-- Dialog defaults -->
     <string name="dialog_confirm">Bestätigen</string>
 
+    <!-- App Bar Info -->
+    <string name="appbar_train_number_label">Zug Nummer</string>
+    <string name="appbar_wagon_number_label">Wagen Nr</string>
+
     <!-- Navigation Routes -->
     <string name="route_import">Import</string>
     <string name="route_trains_overview">Übersicht Züge</string>
