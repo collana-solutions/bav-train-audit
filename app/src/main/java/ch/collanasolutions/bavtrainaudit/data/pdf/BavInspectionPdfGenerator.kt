@@ -5,6 +5,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEnt
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonErrorEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveWagonWithErrors
 import ch.collanasolutions.bavtrainaudit.data.local.entities.AuditorEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.EvuEntity
 import com.itextpdf.kernel.colors.ColorConstants
 import com.itextpdf.io.image.ImageDataFactory
@@ -52,7 +53,8 @@ data class PdfReportData(
     val measureText: String = "",
     val protocolCreatedAt: Long = System.currentTimeMillis(),
     val controlledWagons: Int = 0,
-    val trainAuditorForSignature: AuditorEntity?
+    val trainAuditorForSignature: AuditorEntity?,
+    val errorCatalogueMap: Map<String, ErrorCatalogueEntity> = emptyMap()
 )
 
 class BavInspectionPdfGenerator(private val context: Context) {
@@ -254,7 +256,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
         addBemerkungenSection(document, trainAudit.comments, translations)
         
         // Defects header and entries
-        addDefectsSection(document, reportData.wagonsWithErrors, translations)
+        val language = TrainLanguage.fromCode(trainAudit.trainLanguage)
+        addDefectsSection(document, reportData.wagonsWithErrors, reportData.errorCatalogueMap, language, translations)
 
         // Signature section
         addSignatureSection(document, reportData.trainAuditorForSignature, translations)
@@ -373,7 +376,13 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds the defects section header and all wagon error entries
      */
-    private fun addDefectsSection(document: Document, wagonsWithErrors: List<ActiveWagonWithErrors>, t: PdfTranslations) {
+    private fun addDefectsSection(
+        document: Document,
+        wagonsWithErrors: List<ActiveWagonWithErrors>,
+        errorCatalogueMap: Map<String, ErrorCatalogueEntity>,
+        language: TrainLanguage,
+        t: PdfTranslations
+    ) {
         // Defects header with full-width underline
         val defectsHeader = Paragraph(t.defectsHeader)
             .setFontSize(10f)
@@ -388,13 +397,12 @@ class BavInspectionPdfGenerator(private val context: Context) {
         // Add each wagon error entry
         for (wagonWithErrors in wagonsWithErrors) {
             for (error in wagonWithErrors.errors) {
-                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, wagonWithErrors.wagon.unoGs, error, t)
+                val catalogueEntry = errorCatalogueMap[error.errorCode]
+                addWagonErrorEntry(document, wagonWithErrors.wagon.wagonNr, wagonWithErrors.wagon.unoGs, error, catalogueEntry, language, t)
                 // Add separator line after each entry
                 addFullWidthLine(document)
             }
         }
-
-
     }
 
     /**
@@ -443,10 +451,23 @@ class BavInspectionPdfGenerator(private val context: Context) {
     /**
      * Adds a single wagon error entry
      */
-    private fun addWagonErrorEntry(document: Document, wagonNr: String, unoGS: String, error: ActiveWagonErrorEntity, t: PdfTranslations) {
+    private fun addWagonErrorEntry(
+        document: Document,
+        wagonNr: String,
+        unoGS: String,
+        error: ActiveWagonErrorEntity,
+        catalogueEntry: ErrorCatalogueEntity?,
+        language: TrainLanguage,
+        t: PdfTranslations
+    ) {
+        // Resolve translated fields from catalogue, falling back to active_wagon_error (German)
+        val chapter = resolveChapter(catalogueEntry, language) ?: error.errorChapter
+        val measure = resolveMeasure(catalogueEntry, language) ?: error.errorMeasure
+        val abhilfe = resolveAbhilfe(catalogueEntry, language) ?: error.errorAbhlifel
+
         // Determine if it's a loading unit or wagon based on error chapter
-        val isLoadingUnit = error.errorChapter.contains("ILU", ignoreCase = true) || 
-                           error.errorChapter.contains("Ladeeinheit", ignoreCase = true)
+        val isLoadingUnit = chapter.contains("ILU", ignoreCase = true) ||
+                           chapter.contains(t.loadingUnit, ignoreCase = true)
         val wagonLabel = if (isLoadingUnit) t.loadingUnit else t.wagon
         
         // Main table for the error entry
@@ -503,7 +524,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         mainTable.addCell(Cell()
             .add(Paragraph()
                 .add(Text("${t.measureBav}\n").setFontSize(8f))
-                .add(Text(error.errorMeasure).setFontSize(9f).setBold()))
+                .add(Text(measure).setFontSize(9f).setBold()))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
 
@@ -519,8 +540,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
-        // Build description from error fields
-        val descriptionText = buildDescriptionText(error)
+        // Build description from error catalogue (translated) or fallback to error entity (German)
+        val descriptionText = buildDescriptionText(error, catalogueEntry, language)
         descriptionTable.addCell(Cell()
             .add(Paragraph(descriptionText).setFontSize(9f))
             .setBorder(Border.NO_BORDER)
@@ -540,7 +561,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         avvTable.addCell(Cell()
             .add(Paragraph()
                 .add(Text(t.recommendedMeasure).setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
-                .add(Text(error.errorMeasure + " " + error.errorAbhlifel).setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))) // TODO: get from error data
+                .add(Text("$measure $abhilfe").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR)))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
@@ -565,25 +586,90 @@ class BavInspectionPdfGenerator(private val context: Context) {
     }
 
     /**
-     * Builds the description text from error fields
+     * Builds the description text from error catalogue fields in the selected language.
+     * Falls back to the German-only fields stored in active_wagon_error if no catalogue entry is found.
      */
-    private fun buildDescriptionText(error: ActiveWagonErrorEntity): String {
-        val parts = mutableListOf<String>()
-        
-        if (error.errorDepartment.isNotBlank()) {
-            parts.add(error.errorDepartment)
-        }
-        if (error.errorSubgroup.isNotBlank()) {
-            parts.add(error.errorSubgroup)
-        }
-        if (error.errorDeficit.isNotBlank()) {
-            parts.add(error.errorDeficit)
-        }
-        if (error.errorKriterien.isNotBlank()) {
-            parts.add(error.errorKriterien)
+    private fun buildDescriptionText(
+        error: ActiveWagonErrorEntity,
+        catalogueEntry: ErrorCatalogueEntity?,
+        language: TrainLanguage
+    ): String {
+        val department: String
+        val subgroup: String
+        val deficit: String
+        val kriterien: String
+
+        if (catalogueEntry != null) {
+            department = when (language) {
+                TrainLanguage.DE -> catalogueEntry.abteilungDe
+                TrainLanguage.FR -> catalogueEntry.abteilungFr
+                TrainLanguage.IT -> catalogueEntry.abteilungIt
+            }
+            subgroup = when (language) {
+                TrainLanguage.DE -> catalogueEntry.untergruppeDe
+                TrainLanguage.FR -> catalogueEntry.untergruppeFr
+                TrainLanguage.IT -> catalogueEntry.untergruppeIt
+            }
+            deficit = when (language) {
+                TrainLanguage.DE -> catalogueEntry.l1MangelDe
+                TrainLanguage.FR -> catalogueEntry.l1MangelFr
+                TrainLanguage.IT -> catalogueEntry.l1MangelIt
+            }
+            kriterien = when (language) {
+                TrainLanguage.DE -> catalogueEntry.l1KriterienDe
+                TrainLanguage.FR -> catalogueEntry.l1KriterienFr
+                TrainLanguage.IT -> catalogueEntry.l1KriterienIt
+            }
+        } else {
+            // Fallback to German-only fields from active_wagon_error
+            department = error.errorDepartment
+            subgroup = error.errorSubgroup
+            deficit = error.errorDeficit
+            kriterien = error.errorKriterien
         }
 
-        return parts.joinToString("\n")
+        return listOf(department, subgroup, deficit, kriterien)
+            .filter { it.isNotBlank() }
+            .joinToString("\n")
+    }
+
+    /**
+     * Resolves the chapter text from the error catalogue for the given language.
+     */
+    private fun resolveChapter(catalogueEntry: ErrorCatalogueEntity?, language: TrainLanguage): String? {
+        return catalogueEntry?.let {
+            when (language) {
+                TrainLanguage.DE -> it.kapitelDe
+                TrainLanguage.FR -> it.kapitelFr
+                TrainLanguage.IT -> it.kapitelIt
+            }
+        }
+    }
+
+    /**
+     * Resolves the measure text from the error catalogue for the given language.
+     */
+    private fun resolveMeasure(catalogueEntry: ErrorCatalogueEntity?, language: TrainLanguage): String? {
+        return catalogueEntry?.let {
+            when (language) {
+                TrainLanguage.DE -> it.massnahmeNsaDe
+                TrainLanguage.FR -> it.massnahmeNsaFr
+                TrainLanguage.IT -> it.massnahmeNsaIt
+            }
+        }
+    }
+
+    /**
+     * Resolves the remedy (Abhilfe) text from the error catalogue for the given language.
+     */
+    private fun resolveAbhilfe(catalogueEntry: ErrorCatalogueEntity?, language: TrainLanguage): String? {
+        return catalogueEntry?.let {
+            when (language) {
+                TrainLanguage.DE -> it.l1AbhlifeDe
+                TrainLanguage.FR -> it.l1AbhlifeFr
+                TrainLanguage.IT -> it.l1AbhlifeIt
+            }
+        }
     }
 
     /**

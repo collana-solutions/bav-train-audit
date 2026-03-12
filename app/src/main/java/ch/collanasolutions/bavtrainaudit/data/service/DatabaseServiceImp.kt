@@ -150,6 +150,10 @@ class DatabaseServiceImpl(
         }
     }
 
+    override suspend fun getErrorCatalogueByCode(code: String): ErrorCatalogueEntity? {
+        return errorCatalogueRepository.getErrorByCode(code)
+    }
+
     // ------------- WAGONS
 
     override suspend fun setSelectedWagon(train: TrainInfoState?, wagon: WagonDataState?) {

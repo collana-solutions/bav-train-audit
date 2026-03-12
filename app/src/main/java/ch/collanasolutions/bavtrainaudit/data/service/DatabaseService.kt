@@ -59,6 +59,8 @@ interface DatabaseService {
     // ---------- ERROR CODES  ----------
     suspend fun getAllErrorCodes(): Flow<List<WagonErrorCodeState>>
 
+    suspend fun getErrorCatalogueByCode(code: String): ErrorCatalogueEntity?
+
 
     // ---------- WAGONS ----------
 

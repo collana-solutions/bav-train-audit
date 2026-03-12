@@ -10,6 +10,7 @@ import ch.collanasolutions.bavtrainaudit.data.csv.TrainAuditCsvExporter
 import ch.collanasolutions.bavtrainaudit.data.email.EmailHelper
 import ch.collanasolutions.bavtrainaudit.data.email.EmailTemplates
 import ch.collanasolutions.bavtrainaudit.data.local.entities.ActiveTrainAuditEntity
+import ch.collanasolutions.bavtrainaudit.data.local.entities.ErrorCatalogueEntity
 import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveWagonsWithErrors
@@ -273,6 +274,18 @@ class MainViewModel(
                 //val trainAuditorForSignature = databaseService.getAuditorByCode(train.trainIdAuditor.toString().substringBefore(" "))
                 val trainAuditorForSignature = databaseService.getAuditorById(train.trainIdAuditor.toString().substringBefore(" ").toInt())
                 
+                // Build error catalogue map for translated PDF descriptions
+                val errorCodes = wagonsWithErrors
+                    .flatMap { it.errors }
+                    .map { it.errorCode }
+                    .distinct()
+                val errorCatalogueMap = mutableMapOf<String, ErrorCatalogueEntity>()
+                for (code in errorCodes) {
+                    databaseService.getErrorCatalogueByCode(code)?.let {
+                        errorCatalogueMap[code] = it
+                    }
+                }
+
                 // Create report data
                 val reportData = PdfReportData(
                     trainAudit = train.toActiveTrainAuditEntity(),
@@ -283,6 +296,7 @@ class MainViewModel(
                     protocolCreatedAt = System.currentTimeMillis(),
                     controlledWagons = controlledWagons,
                     trainAuditorForSignature = trainAuditorForSignature,
+                    errorCatalogueMap = errorCatalogueMap,
                 )
                 
                 pdfGenerator.createInspectionReport(pdfPath, reportData)
