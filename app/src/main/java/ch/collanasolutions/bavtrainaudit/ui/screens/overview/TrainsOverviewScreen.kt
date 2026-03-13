@@ -69,7 +69,7 @@ fun TrainsOverviewScreen(
     val csvState by viewModel.csvExportState.collectAsState()
 
     //date formatter to sort date in correct order while already as string
-    val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+    val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
 
     // Filtered and sorted trains (no remember: always derived from latest state)
     val filteredTrains: List<TrainInfoState> = run {
