@@ -15,9 +15,9 @@ import androidx.room.PrimaryKey
     ]
 )
 data class TrainBorderStationEntity(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     @ColumnInfo(name = "id")
-    val id: Int = 0,
+    val id: Int,
     
     @ColumnInfo(name = "gbf_name")
     val gbfName: String,

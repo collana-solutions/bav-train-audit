@@ -65,7 +65,7 @@ class TrainBorderStationCsvParser {
                     for (record in csvParser) {
                         try {
                             val entity = TrainBorderStationEntity(
-                                id = 0, // Auto-generated
+                                id = record.get("ID").toIntOrNull() ?: 0,
                                 gbfName = record.get("GBF_Name"),
                                 gbfLeitweg = record.get("GBF_Leitweg")
                             )
