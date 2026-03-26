@@ -31,17 +31,22 @@ data class TrainInfoState(
     val trainId: String = "",
 
     // Row 2
+    val trainControlStationID: Int? = null,
     val trainControlStation: String? = null,
     val totalWagons: Int? = null,
     val wagonRid: Int? = null,
     val trainIdEvu: String? = null,
+    val evuIdUnternehmen: Int? = null,
 
     // Row 3
     val trainDebiCode: Int? = null,
+    val trainStartStationID: Int? = null,
     val trainStartStation: String? = null,
+    val trainBorderOneID: Int? = null,
     val trainBorderOne: String? = null,
 
     // Row 4
+    val trainEndStationID: Int? = null,
     val trainEndStation: String? = null,
     val trainLanguage: String? = null,
     val comments: String = "",

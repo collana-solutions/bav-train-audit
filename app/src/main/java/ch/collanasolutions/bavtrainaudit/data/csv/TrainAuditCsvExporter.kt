@@ -190,8 +190,8 @@ class TrainAuditCsvExporter(private val context: Context) {
             // 5. EndeKontrolle (format: HH:mm)
             add(formatTime(train.endTime))
             
-            // 6. Kontrollbahnhof ID (not available, leave empty or use placeholder)
-            add("")
+            // 6. Kontrollbahnhof ID
+            add(train.trainControlStationID.toString() ?: "")
             
             // 7. Kontrollbahnhof
             add(train.trainControlStation ?: "")
@@ -199,8 +199,8 @@ class TrainAuditCsvExporter(private val context: Context) {
             // 8. RID
             add(train.wagonRid?.toString() ?: "")
             
-            // 9. EVU ID (not available, leave empty)
-            add("")
+            // 9. EVU ID
+            add(train.evuIdUnternehmen?.toString() ?: "")
             
             // 10. EVU
             add(train.trainIdEvu ?: "")
@@ -208,20 +208,20 @@ class TrainAuditCsvExporter(private val context: Context) {
             // 11. DebiCode
             add(train.trainDebiCode?.toString() ?: "")
             
-            // 12. Startbahnhof ID (not available)
-            add("")
+            // 12. Startbahnhof ID
+            add(train.trainStartStationID.toString() ?: "")
             
             // 13. Startbahnhof
             add(train.trainStartStation ?: "")
             
-            // 14. Endbahnhof ID (not available)
-            add("")
+            // 14. Endbahnhof ID
+            add(train.trainEndStationID.toString() ?: "")
             
             // 15. Endbahnhof
             add(train.trainEndStation ?: "")
             
-            // 16. GrenzeEin ID (not available)
-            add("")
+            // 16. GrenzeEin ID
+            add(train.trainBorderOneID.toString() ?: "")
             
             // 17. GrenzeEin
             add(train.trainBorderOne ?: "")

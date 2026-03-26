@@ -413,15 +413,18 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainControlStation",
                         label = stringResource(R.string.train_info_control_station_label),
-                        value = formState!!.trainControlStation,
+                        value = stationOptions.firstOrNull { it.first == formState!!.trainControlStation },
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 450.dp,
                         options = stationOptions,
-                        optionLabel = { it },
+                        optionLabel = { it.first },
                     ),
                     onValueChange = { newValue ->
-                        onUpdateForm(formState!!.copy(trainControlStation = newValue))
+                        onUpdateForm(formState!!.copy(
+                            trainControlStation = newValue?.first,
+                            trainControlStationID = newValue?.second
+                        ))
                     },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
@@ -476,7 +479,10 @@ fun TrainInfoScreen(
                         optionLabel = { it },
                     ),
                     onValueChange = { newValue ->
-                        onUpdateForm(formState!!.copy(trainIdEvu = newValue))
+                        onUpdateForm(formState!!.copy(
+                            trainIdEvu = newValue,
+                            evuIdUnternehmen = viewModel.resolveEvuIdUnternehmen(newValue)
+                        ))
                     },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
@@ -512,15 +518,17 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainStartStation",
                         label = stringResource(R.string.train_info_start_station_label),
-                        value = formState!!.trainStartStation,
+                        value = stationOptions.firstOrNull { it.first == formState!!.trainStartStation },
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 430.dp,
                         options = stationOptions,
-                        optionLabel = { it },
+                        optionLabel = { it.first },
                     ),
                     onValueChange = { newValue ->
-                        onUpdateForm(formState!!.copy(trainStartStation = newValue))
+                        onUpdateForm(formState!!.copy(
+                            trainStartStation = newValue?.first,
+                            trainStartStationID = newValue?.second))
                     },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
@@ -531,16 +539,19 @@ fun TrainInfoScreen(
                     field = FormField.SearchableSelect(
                         key = "trainBorderOne",
                         label = stringResource(R.string.train_info_border_one_label),
-                        value = formState!!.trainBorderOne,
+                        value = borderStationOptions.firstOrNull { it.first == formState!!.trainBorderOne },
                         required = true,
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 490.dp,
                         options = borderStationOptions,
-                        optionLabel = { it },
+                        optionLabel = { it.first },
                     ),
                     onValueChange = { newValue ->
-                        onUpdateForm(formState!!.copy(trainBorderOne = newValue))
+                        onUpdateForm(formState!!.copy(
+                            trainBorderOne = newValue?.first,
+                            trainBorderOneID = newValue?.second
+                            ))
                     },
                     keyboardOptions = nextKeyboardOptions,
                     keyboardActions = nextKeyboardActions,
@@ -567,15 +578,17 @@ fun TrainInfoScreen(
                             field = FormField.SearchableSelect(
                                 key = "trainEndStation",
                                 label = stringResource(R.string.train_info_end_station_label),
-                                value = formState!!.trainEndStation,
+                                value = stationOptions.firstOrNull { it.first == formState!!.trainEndStation },
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 450.dp,
                                 options = stationOptions,
-                                optionLabel = { it },
+                                optionLabel = { it.first },
                             ),
                             onValueChange = { newValue ->
-                                onUpdateForm(formState!!.copy(trainEndStation = newValue))
+                                onUpdateForm(formState!!.copy(
+                                    trainEndStation = newValue?.first,
+                                    trainEndStationID = newValue?.second))
                             },
                             keyboardOptions = nextKeyboardOptions,
                             keyboardActions = nextKeyboardActions,

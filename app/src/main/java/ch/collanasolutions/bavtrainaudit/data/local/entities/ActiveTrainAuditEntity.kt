@@ -37,7 +37,10 @@ data class ActiveTrainAuditEntity(
     
     @ColumnInfo(name = "train_id")
     val trainId: String,
-    
+
+    @ColumnInfo(name = "train_control_station_id")
+    val trainControlStationID: Int? = null,
+
     // Row 2 - Control and wagon info
     @ColumnInfo(name = "train_control_station")
     val trainControlStation: String?,
@@ -51,17 +54,30 @@ data class ActiveTrainAuditEntity(
     @ColumnInfo(name = "train_id_evu")
     val trainIdEvu: String?,
     
+    @ColumnInfo(name = "evu_id_unternehmen")
+    val evuIdUnternehmen: Int? = null,
+    
     // Row 3 - Route info
     @ColumnInfo(name = "train_debi_code")
     val trainDebiCode: Int?,
-    
+
+    @ColumnInfo(name = "train_start_station_id")
+    val trainStartStationID: Int? = null,
+
     @ColumnInfo(name = "train_start_station")
     val trainStartStation: String?,
-    
+
+    @ColumnInfo(name = "train_border_one_id")
+    val trainBorderID: Int? = null,
+
+    //border station
     @ColumnInfo(name = "train_border_one")
     val trainBorderOne: String?,
     
     // Row 4 - Additional info
+    @ColumnInfo(name = "train_end_station_id")
+    val trainEndStationID: Int? = null,
+
     @ColumnInfo(name = "train_end_station")
     val trainEndStation: String?,
     
