@@ -17,17 +17,21 @@ import com.itextpdf.kernel.geom.PageSize
 import com.itextpdf.kernel.geom.Rectangle
 import com.itextpdf.kernel.pdf.PdfDocument
 import com.itextpdf.kernel.pdf.PdfPage
+import com.itextpdf.kernel.pdf.PdfReader
 import com.itextpdf.kernel.pdf.PdfWriter
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas
+import com.itextpdf.kernel.pdf.xobject.PdfFormXObject
 import com.itextpdf.layout.Canvas
 import com.itextpdf.layout.Document
 import com.itextpdf.layout.borders.Border
 import com.itextpdf.layout.borders.SolidBorder
+import com.itextpdf.layout.element.AreaBreak
 import com.itextpdf.layout.element.Cell
 import com.itextpdf.layout.element.Image
 import com.itextpdf.layout.element.Paragraph
 import com.itextpdf.layout.element.Table
 import com.itextpdf.layout.element.Text
+import com.itextpdf.layout.properties.AreaBreakType
 import com.itextpdf.layout.properties.TextAlignment
 import com.itextpdf.layout.properties.UnitValue
 import com.itextpdf.layout.properties.VerticalAlignment
@@ -61,6 +65,9 @@ class BavInspectionPdfGenerator(private val context: Context) {
 
     companion object {
         private const val LOGO_ASSET_PATH = "logo/Logo_RGB_farbig_EN_positiv.png"
+        private const val LEGAL_NOTICE_DE_PATH = "LegalNotes_DE.pdf"
+        private const val LEGAL_NOTICE_FR_PATH = "LegalNotes_FR.pdf"
+        private const val LEGAL_NOTICE_IT_PATH = "LegalNotes_IT.pdf"
         private const val HEADER_HEIGHT = 30f
         private const val FOOTER_HEIGHT = 30f
         private const val MARGIN_LEFT = 50f
@@ -108,22 +115,38 @@ class BavInspectionPdfGenerator(private val context: Context) {
             // Resolve translations based on selected language
             val translations = PdfTranslations.forLanguage(TrainLanguage.fromCode(reportData.trainAudit.trainLanguage))
 
+            // Placeholder for total page count – filled after all pages are created
+            val totalPagePlaceholder = PdfFormXObject(Rectangle(0f, 0f, 20f, 10f))
+
             // Add event handlers for header and footer
             val headerFooterHandler = HeaderFooterEventHandler(
                 trainNumber = reportData.trainAudit.trainNumber.toString(),
                 trainDate = formatDate(reportData.trainAudit.trainDate),
                 trainStation = reportData.trainAudit.trainControlStation ?: "",
                 protocolCreatedAt = reportData.protocolCreatedAt,
-                translations = translations
+                translations = translations,
+                totalPagePlaceholder = totalPagePlaceholder
             )
             pdfDoc.addEventHandler(PdfDocumentEvent.END_PAGE, headerFooterHandler)
 
             // Add first page content
             addFirstPageContent(document, reportData)
 
-            // Get total pages before closing (document.close() also closes pdfDoc)
+            // Append legal notice pages from pre-formatted asset PDF
+            val language = TrainLanguage.fromCode(reportData.trainAudit.trainLanguage)
+            addLegalNoticePages(document, pdfDoc, language)
+
+            // Fill the total-page placeholder now that all pages exist
             val totalPages = pdfDoc.numberOfPages
-            
+            PdfCanvas(totalPagePlaceholder, pdfDoc).let { xObjPdfCanvas ->
+                Canvas(xObjPdfCanvas, Rectangle(0f, 0f, 20f, 10f)).use { canvas ->
+                    canvas.add(Paragraph(totalPages.toString())
+                        .setFontSize(9f)
+                        .setItalic()
+                        .setMargins(0f, 0f, 0f, 0f))
+                }
+            }
+
             document.close()
 
             // Log total pages for debugging
@@ -402,6 +425,47 @@ class BavInspectionPdfGenerator(private val context: Context) {
                 // Add separator line after each entry
                 addFullWidthLine(document)
             }
+        }
+    }
+
+    /**
+     * Appends the legal notice PDF pages from assets.
+     * Uses AreaBreak to create new pages (triggering the HeaderFooterEventHandler
+     * for automatic header/footer and page numbering), then draws the asset PDF
+     * page content via PdfCanvas at the original coordinates.
+     *
+     * Note: The asset PDFs should leave sufficient top (~70 pt) and bottom (~50 pt)
+     * margins so their content does not overlap with the report header/footer.
+     */
+    private fun addLegalNoticePages(
+        document: Document,
+        pdfDoc: PdfDocument,
+        language: TrainLanguage
+    ) {
+        val assetPath = when (language) {
+            TrainLanguage.DE -> LEGAL_NOTICE_DE_PATH
+            TrainLanguage.FR -> LEGAL_NOTICE_FR_PATH
+            TrainLanguage.IT -> LEGAL_NOTICE_IT_PATH
+        }
+        try {
+            context.assets.open(assetPath).use { inputStream ->
+                val assetPdf = PdfDocument(PdfReader(inputStream))
+                for (i in 1..assetPdf.numberOfPages) {
+                    // AreaBreak creates a new page through the Document layout engine,
+                    // which triggers the HeaderFooterEventHandler for header/footer.
+                    document.add(AreaBreak(AreaBreakType.NEXT_PAGE))
+
+                    // Copy the asset page as a FormXObject and draw it on the new page
+                    val xObject = assetPdf.getPage(i).copyAsFormXObject(pdfDoc)
+                    val currentPage = pdfDoc.getPage(pdfDoc.numberOfPages)
+                    val canvas = PdfCanvas(currentPage)
+                    canvas.addXObjectAt(xObject, 0f, 0f)
+                    canvas.release()
+                }
+                assetPdf.close()
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Could not append legal notice PDF from assets: $assetPath")
         }
     }
 
@@ -787,7 +851,8 @@ class BavInspectionPdfGenerator(private val context: Context) {
         private val trainDate: String,
         private val trainStation: String,
         private val protocolCreatedAt: Long,
-        private val translations: PdfTranslations
+        private val translations: PdfTranslations,
+        private val totalPagePlaceholder: PdfFormXObject
     ) : IEventHandler {
 
         override fun handleEvent(event: Event) {
@@ -843,12 +908,12 @@ class BavInspectionPdfGenerator(private val context: Context) {
                     .setTextAlignment(TextAlignment.LEFT)
                     .setVerticalAlignment(VerticalAlignment.MIDDLE))
 
-                // Right side: Page number
-                // Note: Total pages will be determined after document is complete
-                val totalPages = pdfDoc.numberOfPages.coerceAtLeast(currentPageNumber)
-                val pageInfo = Paragraph(String.format(translations.pageXOfY, currentPageNumber, totalPages))
-                    .setFontSize(9f)
-                    .setItalic()
+                // Right side: Page number – "Seite X von" is written now,
+                // the total is a placeholder filled after all pages exist.
+                val parts = translations.pageXOfY.split("%d")
+                val pageInfo = Paragraph()
+                    .add(Text("${parts[0]}$currentPageNumber${parts[1]}").setFontSize(9f).setItalic())
+                    .add(Image(totalPagePlaceholder).setMarginTop(2.3f).setMarginBottom(-2.3f))
 
                 headerTable.addCell(Cell()
                     .add(pageInfo)
