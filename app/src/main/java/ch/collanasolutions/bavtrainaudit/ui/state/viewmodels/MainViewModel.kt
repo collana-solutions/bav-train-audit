@@ -208,21 +208,21 @@ class MainViewModel(
                     // Try to get active audit
                     val activeAudit = databaseService.getActiveTrainAuditByTrainId(train.trainId)
                     
-                    if (activeAudit != null) {
+                    // Use active audit if available, otherwise trainlist data
+                    val resolvedTrain = if (activeAudit != null) {
                         Timber.d("Found active audit for train ${train.trainId}")
-                        Timber.d("  - status: ${activeAudit.status}")
-                        Timber.d("  - endTime: ${activeAudit.endTime}")
-                        Timber.d("  - trainControlStation: ${activeAudit.trainControlStation}")
-                        Timber.d("  - trainBorderOne: ${activeAudit.trainBorderOne}")
-                        Timber.d("  - wagons count: ${activeAudit.wagons.size}")
-                        // Update with the active audit data
-                        kotlinx.coroutines.withContext(Dispatchers.Main) {
-                            _selectedTrain.value = activeAudit
-                        }
+                        activeAudit
                     } else {
                         Timber.d("No active audit found for train ${train.trainId}, using trainlist data")
-                        Timber.d("  - trainControlStation: ${train.trainControlStation}")
-                        Timber.d("  - trainBorderOne: ${train.trainBorderOne}")
+                        train
+                    }
+
+                    // Resolve start/end station IDs from cached options.
+                    // These come predefined by name from trainlist CSV but without IDs.
+                    val withStationIds = resolvePrefilledStationIds(resolvedTrain)
+
+                    kotlinx.coroutines.withContext(Dispatchers.Main) {
+                        _selectedTrain.value = withStationIds
                     }
                 }
                 
@@ -232,6 +232,31 @@ class MainViewModel(
                 Timber.e(e, "DBError selectTrain")
             }
         }
+    }
+
+    /**
+     * Resolve start and end station IDs from cached station options.
+     * Only these two fields need resolution because they come prefilled by name
+     * from the trainlist CSV import without IDs. All other station fields get their
+     * IDs set via onValueChange when the user selects them manually.
+     */
+    private fun resolvePrefilledStationIds(train: TrainInfoState): TrainInfoState {
+        val stations = _stationOption.value
+        if (stations.isEmpty()) return train
+
+        var result = train
+
+        if (result.trainStartStationID == null && !result.trainStartStation.isNullOrBlank()) {
+            stations.firstOrNull { it.first.trim().contains(result.trainStartStation!!.trim(), ignoreCase = true) }
+                ?.let { result = result.copy(trainStartStation = it.first, trainStartStationID = it.second) }
+        }
+
+        if (result.trainEndStationID == null && !result.trainEndStation.isNullOrBlank()) {
+            stations.firstOrNull { it.first.trim().contains(result.trainEndStation!!.trim(), ignoreCase = true) }
+                ?.let { result = result.copy(trainEndStation = it.first, trainEndStationID = it.second) }
+        }
+
+        return result
     }
 
     fun deleteTrain(train: TrainInfoState) {

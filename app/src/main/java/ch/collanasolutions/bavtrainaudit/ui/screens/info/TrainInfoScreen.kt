@@ -40,8 +40,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.collanasolutions.bavtrainaudit.R
-import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
-import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
+//import ch.collanasolutions.bavtrainaudit.data.local.entities.MeasuresEntity
+//import ch.collanasolutions.bavtrainaudit.data.mappers.toActiveTrainAuditEntity
 import ch.collanasolutions.bavtrainaudit.ui.common.AutoSizingText
 import ch.collanasolutions.bavtrainaudit.ui.common.CustomButton
 import ch.collanasolutions.bavtrainaudit.ui.common.form.CustomField
@@ -54,6 +54,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.enums.TrainStatusType
 import ch.collanasolutions.bavtrainaudit.ui.state.viewmodels.MainViewModel
 import ch.collanasolutions.bavtrainaudit.ui.theme.BAVTrainAuditTheme
 import org.koin.androidx.compose.koinViewModel
+import timber.log.Timber
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -116,7 +117,9 @@ fun TrainInfoScreen(
             timber.log.Timber.d("  - endTime: ${state.endTime}")
             timber.log.Timber.d("  - trainControlStation: ${state.trainControlStation}")
             timber.log.Timber.d("  - trainBorderOne: ${state.trainBorderOne}")
-            
+            timber.log.Timber.d("  - trainStartStation: ${state.trainStartStation}")
+            timber.log.Timber.d("  - trainEndStation: ${state.trainEndStation}")
+
             // Set initial state on first load
             if (initialFormState == null) {
                 initialFormState = state
@@ -164,33 +167,8 @@ fun TrainInfoScreen(
         }
     }
 
- /*   // Static option lists (TODO: move to ViewModel when they come from imports)
-    val stationOptions = listOf(
-        "Zurich HB",
-        "Bern",
-        "Basel SBB",
-        "Geneva",
-        "Lausanne",
-    )*/
-/*
-    val evuIdOptions = listOf(
-        "EVU-1001",
-        "EVU-2002",
-        "EVU-3003",
-    )
-*/
-/*    val borderOptions = listOf(
-        "Border North",
-        "Border South",
-        "Border East",
-        "Border West",
-    )*/
+
     val languageOptions = TrainLanguage.entries.map { it.code }
-   /* val auditorOptions = listOf(
-        "Auditor 1",
-        "Auditor 2",
-        "Auditor 3",
-    )*/
 
     // Scroll and focus handling
     val scrollState = rememberScrollState()
@@ -514,11 +492,13 @@ fun TrainInfoScreen(
                 )
 
                 // Train Start Station (Searchable Station List)
+                Timber.d("REFRESH REP")
                 CustomField(
                     field = FormField.SearchableSelect(
                         key = "trainStartStation",
                         label = stringResource(R.string.train_info_start_station_label),
-                        value = stationOptions.firstOrNull { it.first == formState!!.trainStartStation },
+                        value = stationOptions.firstOrNull { it.first.trim().equals(formState?.trainStartStation?.trim()
+                            ?: "" , ignoreCase = true) },
                         showError = showErrors,
                         enabled = isFormEnabled,
                         maxWidth = 430.dp,
@@ -578,7 +558,7 @@ fun TrainInfoScreen(
                             field = FormField.SearchableSelect(
                                 key = "trainEndStation",
                                 label = stringResource(R.string.train_info_end_station_label),
-                                value = stationOptions.firstOrNull { it.first == formState!!.trainEndStation },
+                                value = stationOptions.firstOrNull { it.first.trim().equals(formState?.trainEndStation?.trim() ?: "", ignoreCase = true) },
                                 showError = showErrors,
                                 enabled = isFormEnabled,
                                 maxWidth = 450.dp,

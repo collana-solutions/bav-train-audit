@@ -12,8 +12,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "train_station",
     indices = [
-        Index(value = ["bhf_code"], unique = true),
-        Index(value = ["bhf_landcode"]),
+        Index(value = ["bhf_abkuerzung"], unique = true),
         Index(value = ["bhf_bahnhofname"])
     ]
 )

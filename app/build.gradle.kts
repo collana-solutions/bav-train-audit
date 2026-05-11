@@ -27,12 +27,12 @@ android {
             storeFile = file(System.getenv("S1M_KEYSTORE"))
             storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEYSTORE_PASSWORD")
-        }
-    }
+    keyPassword = System.getenv("KEYSTORE_PASSWORD")
+}
+}
 
-    // Product flavors
-    flavorDimensions += "version"
+// Product flavors
+flavorDimensions += "version"
 
     productFlavors {
         create("dev") {
