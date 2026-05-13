@@ -527,6 +527,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         // Resolve translated fields from catalogue, falling back to active_wagon_error (German)
         val chapter = resolveChapter(catalogueEntry, language) ?: error.errorChapter
         val measure = resolveMeasure(catalogueEntry, language) ?: error.errorMeasure
+        val measureForDescr = resolveMeasureForDescription(catalogueEntry, language) ?: ""
         val abhilfe = resolveAbhilfe(catalogueEntry, language) ?: error.errorAbhlifel
 
         // Determine if it's a loading unit or wagon based on error chapter
@@ -625,7 +626,7 @@ class BavInspectionPdfGenerator(private val context: Context) {
         avvTable.addCell(Cell()
             .add(Paragraph()
                 .add(Text(t.recommendedMeasure).setFontSize(8f).setItalic().setFontColor(CYAN_COLOR))
-                .add(Text("$measure $abhilfe").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR)))
+                .add(Text("$measureForDescr $abhilfe").setFontSize(8f).setItalic().setFontColor(CYAN_COLOR)))
             .setBorder(Border.NO_BORDER)
             .setPadding(2f))
         
@@ -719,6 +720,19 @@ class BavInspectionPdfGenerator(private val context: Context) {
                 TrainLanguage.DE -> it.massnahmeNsaDe
                 TrainLanguage.FR -> it.massnahmeNsaFr
                 TrainLanguage.IT -> it.massnahmeNsaIt
+            }
+        }
+    }
+
+    /**
+     * Resolves the measure for description text from the error catalogue for the given language.
+     */
+    private fun resolveMeasureForDescription(catalogueEntry: ErrorCatalogueEntity?, language: TrainLanguage): String? {
+        return catalogueEntry?.let {
+            when (language) {
+                TrainLanguage.DE -> it.l1MassnahmeDe
+                TrainLanguage.FR -> it.l1MassnahmeFr
+                TrainLanguage.IT -> it.l1MassnahmeIt
             }
         }
     }
