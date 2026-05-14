@@ -70,6 +70,7 @@ fun ActiveTrainAuditWithWagons.toTrainInfoState(): TrainInfoState {
 fun ActiveWagonWithErrors.toWagonDataState(): WagonDataState {
     return WagonDataState(
         wagonNr = wagon.wagonNr,
+        r = wagon.r,
         tara = wagon.tara,
         weightNet = wagon.weightNet,
         weightBrute = wagon.weightBrute,
@@ -153,6 +154,7 @@ fun WagonDataState.toActiveWagonDataEntity(trainAuditId: Long, id: Long = 0): Ac
         id = id,
         trainAuditId = trainAuditId,
         wagonNr = wagonNr,
+        r = r,
         tara = tara,
         weightNet = weightNet,
         weightBrute = weightBrute,

@@ -46,7 +46,7 @@ import ch.collanasolutions.bavtrainaudit.data.local.entities.TrainlistEntity
         ActiveWagonErrorEntity::class,
         ImportMetadataEntity::class
     ],
-    version = 34,
+    version = 3,
     exportSchema = true
 )
 abstract class TrainAuditDatabase : RoomDatabase() {

@@ -60,6 +60,7 @@ fun TrainlistEntity.toTrainInfoState(): TrainInfoState {
 fun TrainlistEntity.toWagonDataState(): WagonDataState {
     return WagonDataState(
         wagonNr = wgNr,
+        r = r ?: "",
         tara = tara ?: "",
         weightNet = netto ?: "",
         weightBrute = brutto ?: "",

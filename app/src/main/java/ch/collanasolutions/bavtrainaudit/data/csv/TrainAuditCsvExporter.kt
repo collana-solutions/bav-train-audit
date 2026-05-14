@@ -150,12 +150,13 @@ class TrainAuditCsvExporter(private val context: Context) {
             "Massnahme",            // 21
             "Bemerkung",            // 22
             "Sprache",              // 23
-            "Wagnenummer",          // 24
-            "Fehler",               // 25
-            "Fehlercode",           // 26
-            "Wagenhalter",          // 27
-            "UNO G/S",              // 28
-            "Bemerkung"             // 29 (wagon error comments)
+            "R",                    // 24
+            "Wagnenummer",          // 25
+            "Fehler",               // 26
+            "Fehlercode",           // 27
+            "Wagenhalter",          // 28
+            "UNO G/S",              // 29
+            "Bemerkung"             // 30 (wagon error comments)
         )
         
         writer.write(headers.joinToString(";"))
@@ -243,24 +244,27 @@ class TrainAuditCsvExporter(private val context: Context) {
             
             // 23. Sprache
             add(train.trainLanguage ?: "")
-            
-            // 24. Wagnenummer
+
+            // 24. R - Number of the wagon
+            add(wagon?.r ?: "")
+
+            // 25. Wagnenummer
             add(wagon?.wagonNr ?: "")
             
-            // 25. Fehler (Checked by status_color in wagon_data)
+            // 26. Fehler (Checked by status_color in wagon_data)
             //add(error?.errorCode?.department ?: "")
             add(wagon?.hasFailure(context) ?: "")
             
-            // 26. Fehlercode
+            // 27. Fehlercode
             add(error?.errorCode?.code ?: "")
             
-            // 27. Wagenhalter (VKM)
+            // 28. Wagenhalter (VKM)
             add(error?.carOwner ?: wagon?.vkm ?: "")
             
-            // 28. UNO G/S
+            // 29. UNO G/S
             add(error?.wagonUn ?: wagon?.unoGs ?: "")
             
-            // 29. Bemerkung (error comments)
+            // 30. Bemerkung (error comments)
             add(error?.comments ?: "")
         }
         

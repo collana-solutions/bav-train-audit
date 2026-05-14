@@ -36,6 +36,9 @@ data class ActiveWagonDataEntity(
     @ColumnInfo(name = "wagon_nr")
     val wagonNr: String,
 
+    @ColumnInfo(name = "r")
+    val r: String = "",
+
     @ColumnInfo(name = "tara")
     val tara: String,
 

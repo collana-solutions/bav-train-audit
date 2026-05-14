@@ -187,6 +187,7 @@ class DatabaseServiceImpl(
         val wagonsWithSpecial = if (trainInfoState.wagons.none { it.wagonNr == "0" }) {
             val specialWagon = WagonDataState(
                 wagonNr = "0",
+                r = "",
                 tara = "",
                 weightNet = "",
                 weightBrute = "",

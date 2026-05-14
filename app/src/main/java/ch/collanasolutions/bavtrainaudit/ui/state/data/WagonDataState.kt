@@ -6,6 +6,7 @@ import ch.collanasolutions.bavtrainaudit.ui.state.enums.WagonStatusColorType
 
 data class WagonDataState(
     val wagonNr: String,
+    val r: String = "",
     val tara: String,
     val weightNet: String,
     val weightBrute: String,
