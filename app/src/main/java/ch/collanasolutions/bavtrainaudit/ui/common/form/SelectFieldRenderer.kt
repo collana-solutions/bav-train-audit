@@ -237,6 +237,28 @@ internal object SelectFieldRenderer {
                 .filter { option ->
                     field.optionLabel(option).contains(query, ignoreCase = true)
                 }
+                .sortedWith { a, b ->
+                    val labelA = field.optionLabel(a)
+                    val labelB = field.optionLabel(b)
+                    
+                    // Calculate match priority (lower = better)
+                    fun matchPriority(label: String): Int = when {
+                        label.equals(query, ignoreCase = true) -> 0 // Exact match
+                        label.startsWith(query, ignoreCase = true) -> 1 // Starts with
+                        else -> 2 // Contains (substring)
+                    }
+                    
+                    val priorityA = matchPriority(labelA)
+                    val priorityB = matchPriority(labelB)
+                    
+                    // Primary sort: by match priority
+                    // Secondary sort: alphabetically within same priority
+                    if (priorityA != priorityB) {
+                        priorityA.compareTo(priorityB)
+                    } else {
+                        labelA.compareTo(labelB, ignoreCase = true)
+                    }
+                }
                 .take(50) // Limit to 50 results to prevent OOM with large datasets
         }
 
