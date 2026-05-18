@@ -171,6 +171,7 @@ sealed class FormField<T>(
         override val outsideLabel: Boolean = true,
         val optionLabel: (TOption) -> String,
         val options: List<TOption>?,
+        val maxLines: Int = 1,
     ) : FormField<TOption?>(
         key,
         label,

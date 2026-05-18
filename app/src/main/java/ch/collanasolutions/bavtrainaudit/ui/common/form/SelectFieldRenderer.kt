@@ -118,7 +118,7 @@ internal object SelectFieldRenderer {
                     },
                     value = field.value?.let(field.optionLabel).orEmpty(),
                     onValueChange = {},
-                    maxLines = 1,
+                    maxLines = field.maxLines,
                     isError = isError,
                     enabled = field.enabled,
                     trailingIcon = {

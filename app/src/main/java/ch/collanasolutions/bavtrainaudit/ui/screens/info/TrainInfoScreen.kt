@@ -630,7 +630,8 @@ fun TrainInfoScreen(
                                 enabled = isFormEnabled,
                                 maxWidth = 350.dp,
                                 options = measuresOptions,
-                                optionLabel = { it.massnahmeKurzDe }
+                                optionLabel = { it.massnahmeKurzDe },
+                                maxLines = 2,
                             ),
                             onValueChange = { newValue ->
                                 onUpdateForm(formState!!.copy(measureId = newValue?.idMassnahmeZug))
