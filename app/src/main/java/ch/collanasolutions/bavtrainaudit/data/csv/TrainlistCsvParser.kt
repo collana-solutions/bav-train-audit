@@ -133,11 +133,61 @@ class TrainlistCsvParser {
                 }
             }
             
-            Timber.i("Successfully parsed ${trainlist.size} trainlist entries from CSV")
-            Result.success(trainlist)
+            // EDGE CASE: detect and disambiguate duplicate WG-Nr values — see resolveWgNrDuplicates()
+            val resolvedTrainlist = resolveWgNrDuplicates(trainlist)
+            Timber.i("Successfully parsed ${resolvedTrainlist.size} trainlist entries from CSV")
+            Result.success(resolvedTrainlist)
         } catch (e: Exception) {
             Timber.e(e, "Failed to parse Trainlist CSV file")
             Result.failure(e)
+        }
+    }
+
+    /**
+     * EDGE CASE: Resolves duplicate WG-Nr values within the same CSV import batch.
+     *
+     * When a CSV file contains multiple rows with identical WG-Nr values they must be
+     * stored as distinct records in the database. Duplicate entries receive sequential
+     * numeric suffixes starting at -1 (e.g. "12345" → "12345-1", "12345-2", …).
+     * WG-Nr values that appear only once are left unchanged.
+     *
+     * Examples:
+     *   Input:  ["ABC", "ABC", "XYZ", "ABC"]
+     *   Output: ["ABC-1", "ABC-2", "XYZ", "ABC-3"]
+     *
+     *   Input:  ["A", "B", "C"]
+     *   Output: ["A", "B", "C"]  — no change, no duplicates
+     *
+     * @param entities Parsed entities, potentially containing duplicate [TrainlistEntity.wgNr] values.
+     * @return New list with all duplicate wgNr values disambiguated. Order is preserved.
+     */
+    private fun resolveWgNrDuplicates(entities: List<TrainlistEntity>): List<TrainlistEntity> {
+        // Step 1: Count occurrences of each WG-Nr across the entire batch
+        val occurrenceCount = entities.groupingBy { it.wgNr }.eachCount()
+
+        // Step 2: Identify which WG-Nr values are duplicated (appear more than once)
+        val duplicatedWgNrs = occurrenceCount.filter { it.value > 1 }.keys.toSet()
+
+        // Fast-path: nothing to do if there are no duplicates in this batch
+        if (duplicatedWgNrs.isEmpty()) return entities
+
+        // Log at WARNING level so the anomaly is visible in logcat / Timber output
+        Timber.w(
+            "Duplicate WG-Nr values detected in CSV import — applying suffix disambiguation. " +
+            "Affected WG-Nr values: $duplicatedWgNrs"
+        )
+
+        // Step 3: Walk the list in-order, assigning incremental suffixes per duplicate key.
+        //         A separate counter per WG-Nr ensures -1, -2, -3 … regardless of interleaving.
+        val suffixCounters = mutableMapOf<String, Int>()
+        return entities.map { entity ->
+            if (entity.wgNr in duplicatedWgNrs) {
+                val counter = (suffixCounters[entity.wgNr] ?: 0) + 1
+                suffixCounters[entity.wgNr] = counter
+                entity.copy(wgNr = "${entity.wgNr}-$counter")
+            } else {
+                entity  // Single-occurrence WG-Nr: no modification
+            }
         }
     }
 }
