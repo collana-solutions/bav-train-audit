@@ -23,6 +23,8 @@ Android tablet app for BAV freight-train inspections. Package: `ch.collanasoluti
 ./gradlew installDevDebug
 ```
 
+> **Always append `--no-daemon --no-configuration-cache` to every Gradle command run locally by agents.** Example: `./gradlew :app:testDevDebugUnitTest --no-daemon --no-configuration-cache`
+
 Release builds require these env vars (otherwise Gradle config fails because `file(System.getenv(...))` resolves to null):
 `S1M_KEYSTORE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`.
 

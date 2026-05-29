@@ -70,6 +70,7 @@ fun WagonOverviewScreen(
             WagonStatusFilterType.WITH_ERRORS -> wagon.statusColor == WagonStatusColorType.ORANGE || wagon.statusColor == WagonStatusColorType.YELLOW
             WagonStatusFilterType.NO_ERRORS -> wagon.statusColor == WagonStatusColorType.GREEN
             WagonStatusFilterType.OPEN -> wagon.statusColor == WagonStatusColorType.NONE
+            WagonStatusFilterType.NOT_PRESENT -> wagon.statusColor == WagonStatusColorType.GRAY
 
             //WagonStatusFilterType.WITH_ERRORS -> wagon.numberOfRegisteredErrors > 0
             //WagonStatusFilterType.NO_ERRORS -> wagon.numberOfRegisteredErrors == 0
@@ -79,7 +80,7 @@ fun WagonOverviewScreen(
 
     // Stats (exclude wagons with wagonNr == "0" which is the train record)
     val countableWagons = trainInfo!!.wagons.filter { it.wagonNr != "0" }
-    val totalWagons = countableWagons.size
+    val totalWagons = countableWagons.count { it.statusColor != WagonStatusColorType.GRAY }
     var wagonsWithErrors = 0
     var totalErrors = 0
     countableWagons.forEach { wagon: WagonDataState ->
@@ -103,6 +104,16 @@ fun WagonOverviewScreen(
     fun onWagonOkLongClick(wagon: WagonDataState) {
         viewModel.selectWagon(wagon)
         // Revert the status back to NONE (or original state)
+        viewModel.changeWagonColorStatus(WagonStatusColorType.NONE)
+    }
+
+    fun onWagonNichtDaClick(wagon: WagonDataState) {
+        viewModel.selectWagon(wagon)
+        viewModel.changeWagonColorStatus(WagonStatusColorType.GRAY)
+    }
+
+    fun onWagonNichtDaLongClick(wagon: WagonDataState) {
+        viewModel.selectWagon(wagon)
         viewModel.changeWagonColorStatus(WagonStatusColorType.NONE)
     }
 
@@ -207,6 +218,8 @@ fun WagonOverviewScreen(
                         trainNumber = trainInfo!!.trainNumber,
                         onOkClick = { onWagonOkClick(wagon) },
                         onOkLongClick = { onWagonOkLongClick(wagon) },
+                        onNichtDaClick = { onWagonNichtDaClick(wagon) },
+                        onNichtDaLongClick = { onWagonNichtDaLongClick(wagon) },
                         onAddErrorClick = { onWagonAddErrorOrErrorClick(wagon) }
                     )
                 }

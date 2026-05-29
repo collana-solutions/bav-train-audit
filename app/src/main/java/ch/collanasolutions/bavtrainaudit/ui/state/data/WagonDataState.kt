@@ -25,6 +25,7 @@ data class WagonDataState(
         return when (statusColor) {
             WagonStatusColorType.ORANGE, WagonStatusColorType.YELLOW -> context.getString(R.string.wagon_failure_yes)
             WagonStatusColorType.GREEN -> context.getString(R.string.wagon_failure_no)
+            WagonStatusColorType.GRAY -> context.getString(R.string.wagon_failure_not_present)
             else -> ""
         }
     }

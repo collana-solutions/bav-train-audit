@@ -132,6 +132,7 @@
     <string name="wagon_filter_with_errors">MIT FEHLERN</string>
     <string name="wagon_filter_no_errors">OHNE FEHLER</string>
     <string name="wagon_filter_open">OFFEN</string>
+    <string name="wagon_filter_not_present">NICHT DA</string>
 
     <!-- Wagon overview headers / labels -->
     <string name="wagon_header_icon_content_description">Wagen</string>
@@ -152,6 +153,7 @@
 
     <!-- Wagon overview actions -->
     <string name="wagon_button_errors">Fehler</string>
+    <string name="wagon_button_not_there">Nicht da</string>
     <string name="wagon_add_error_content_description">Fehler hinzufügen</string>
     <string name="wagon_expand_errors_content_description">Erweitern</string>
     <string name="wagon_collapse_errors_content_description">Reduzieren</string>
@@ -159,6 +161,7 @@
     <!-- Wagon failure string -->
     <string name="wagon_failure_yes">Ja</string>
     <string name="wagon_failure_no">Nein</string>
+    <string name="wagon_failure_not_present">Nicht da</string>
 
     <!-- Import Screen -->
     <string name="import_trainlist">Zugliste</string>

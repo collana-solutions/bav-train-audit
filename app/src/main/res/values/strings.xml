@@ -135,6 +135,7 @@
     <string name="wagon_filter_with_errors">WITH ERRORS</string>
     <string name="wagon_filter_no_errors">WITHOUT ERRORS</string>
     <string name="wagon_filter_open">OPEN</string>
+    <string name="wagon_filter_not_present">NOT PRESENT</string>
 
     <!-- Wagon overview headers / labels -->
     <string name="wagon_header_icon_content_description">Wagon</string>
@@ -155,6 +156,7 @@
 
     <!-- Wagon overview actions -->
     <string name="wagon_button_errors">Error</string>
+    <string name="wagon_button_not_there">Not There</string>
     <string name="wagon_add_error_content_description">Add Error</string>
     <string name="wagon_expand_errors_content_description">Expand</string>
     <string name="wagon_collapse_errors_content_description">Collapse</string>
@@ -162,6 +164,7 @@
     <!-- Wagon failure string -->
     <string name="wagon_failure_yes">Yes</string>
     <string name="wagon_failure_no">No</string>
+    <string name="wagon_failure_not_present">Not There</string>
 
     <!-- Import Screen -->
     <string name="import_trainlist">Trainlist</string>

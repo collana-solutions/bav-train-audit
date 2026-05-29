@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircleOutline
+import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DividerDefaults
@@ -55,6 +56,8 @@ fun WagonItem(
     trainNumber: Int?,
     onOkClick: () -> Unit,
     onOkLongClick: () -> Unit,
+    onNichtDaClick: () -> Unit,
+    onNichtDaLongClick: () -> Unit,
     onAddErrorClick: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -105,6 +108,7 @@ fun WagonItem(
                                     WagonStatusColorType.YELLOW -> Color(0xFFFFEB3B)
                                     WagonStatusColorType.ORANGE -> Color(0xFFFF9800)
                                     WagonStatusColorType.NONE -> Color.Transparent
+                                    WagonStatusColorType.GRAY -> Color(0xFF9E9E9E)
                                 }
                             )
                     )
@@ -418,6 +422,60 @@ fun WagonItem(
                         Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
                     }
                 }
+                WagonStatusColorType.GRAY -> {
+                    // Disabled for GRAY status - business logic TBD in step 2
+                    CustomButton(
+                        fillMaxWidth = false,
+                        onClick = {},
+                        enabled = false,
+                        color = Color.LightGray,
+                        backgroundColor = Color(0xFFF5F5F5)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.wagon_add_error_content_description),
+                            modifier = Modifier.size(iconSize)
+                        )
+                        Spacer(modifier = Modifier.width(textSeparator))
+                        Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
+                    }
+                }
+            }
+
+            // "Nicht da" button - styling based on status color
+            val (nichtDaEnabled, nichtDaBorderColor, nichtDaBackgroundColor) = when (wagon.statusColor) {
+                WagonStatusColorType.GRAY -> Triple(
+                    true,
+                    Color(0xFF616161), // Dark gray border (active)
+                    Color(0xFFEEEEEE)  // Light gray background (active)
+                )
+                WagonStatusColorType.NONE -> Triple(
+                    true,
+                    Color(0xFF9E9E9E), // Mid gray border (default)
+                    Color.White        // White background (default)
+                )
+                else -> Triple(
+                    false,
+                    Color.LightGray,   // Disabled - business logic TBD in step 2
+                    Color(0xFFF5F5F5)
+                )
+            }
+
+            CustomButton(
+                fillMaxWidth = false,
+                onClick = onNichtDaClick,
+                onLongClick = if (nichtDaEnabled) onNichtDaLongClick else null,
+                enabled = nichtDaEnabled,
+                color = nichtDaBorderColor,
+                backgroundColor = nichtDaBackgroundColor
+            ) {
+                Icon(
+                    imageVector = Icons.Default.RemoveCircleOutline,
+                    contentDescription = stringResource(R.string.wagon_button_not_there),
+                    modifier = Modifier.size(iconSize)
+                )
+                Spacer(modifier = Modifier.width(textSeparator))
+                Text(stringResource(R.string.wagon_button_not_there), style = labelTextStyle)
             }
 
             // OK button - styling and enabled state based on status color
@@ -437,6 +495,11 @@ fun WagonItem(
                     true,
                     Color(0xFF4CAF50), // Green border
                     Color.White        // White background (normal)
+                )
+                WagonStatusColorType.GRAY -> Triple(
+                    false,
+                    Color.LightGray,   // Gray border (disabled - business logic TBD in step 2)
+                    Color(0xFFF5F5F5)  // Light gray background (disabled)
                 )
             }
             
