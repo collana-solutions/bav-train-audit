@@ -423,7 +423,55 @@ fun WagonItem(
                     }
                 }
                 WagonStatusColorType.GRAY -> {
-                    // Disabled for GRAY status - business logic TBD in step 2
+                    // Hidden when wagon is not present
+                    Spacer(modifier = Modifier.width(120.dp))
+                }
+            }
+
+            // "Nicht da" button - visibility and style based on status color
+            when (wagon.statusColor) {
+                WagonStatusColorType.GREEN -> {
+                    // Hidden when wagon is marked OK
+                    Spacer(modifier = Modifier.width(120.dp))
+                }
+                WagonStatusColorType.GRAY -> {
+                    // Active - dark gray (wagon marked as not present)
+                    CustomButton(
+                        fillMaxWidth = false,
+                        onClick = onNichtDaClick,
+                        onLongClick = onNichtDaLongClick,
+                        color = Color(0xFF616161),
+                        backgroundColor = Color(0xFFEEEEEE)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RemoveCircleOutline,
+                            contentDescription = stringResource(R.string.wagon_button_not_there),
+                            modifier = Modifier.size(iconSize)
+                        )
+                        Spacer(modifier = Modifier.width(textSeparator))
+                        Text(stringResource(R.string.wagon_button_not_there), style = labelTextStyle)
+                    }
+                }
+                WagonStatusColorType.NONE -> {
+                    // Default - mid gray border, white background
+                    CustomButton(
+                        fillMaxWidth = false,
+                        onClick = onNichtDaClick,
+                        onLongClick = onNichtDaLongClick,
+                        color = Color(0xFF9E9E9E),
+                        backgroundColor = Color.White
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RemoveCircleOutline,
+                            contentDescription = stringResource(R.string.wagon_button_not_there),
+                            modifier = Modifier.size(iconSize)
+                        )
+                        Spacer(modifier = Modifier.width(textSeparator))
+                        Text(stringResource(R.string.wagon_button_not_there), style = labelTextStyle)
+                    }
+                }
+                else -> {
+                    // YELLOW/ORANGE: disabled (wagon has errors, cannot mark as not present)
                     CustomButton(
                         fillMaxWidth = false,
                         onClick = {},
@@ -432,92 +480,56 @@ fun WagonItem(
                         backgroundColor = Color(0xFFF5F5F5)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.wagon_add_error_content_description),
+                            imageVector = Icons.Default.RemoveCircleOutline,
+                            contentDescription = stringResource(R.string.wagon_button_not_there),
                             modifier = Modifier.size(iconSize)
                         )
                         Spacer(modifier = Modifier.width(textSeparator))
-                        Text(stringResource(R.string.wagon_button_errors), style = labelTextStyle)
+                        Text(stringResource(R.string.wagon_button_not_there), style = labelTextStyle)
                     }
                 }
             }
 
-            // "Nicht da" button - styling based on status color
-            val (nichtDaEnabled, nichtDaBorderColor, nichtDaBackgroundColor) = when (wagon.statusColor) {
-                WagonStatusColorType.GRAY -> Triple(
-                    true,
-                    Color(0xFF616161), // Dark gray border (active)
-                    Color(0xFFEEEEEE)  // Light gray background (active)
-                )
-                WagonStatusColorType.NONE -> Triple(
-                    true,
-                    Color(0xFF9E9E9E), // Mid gray border (default)
-                    Color.White        // White background (default)
-                )
-                else -> Triple(
-                    false,
-                    Color.LightGray,   // Disabled - business logic TBD in step 2
-                    Color(0xFFF5F5F5)
-                )
-            }
-
-            CustomButton(
-                fillMaxWidth = false,
-                onClick = onNichtDaClick,
-                onLongClick = if (nichtDaEnabled) onNichtDaLongClick else null,
-                enabled = nichtDaEnabled,
-                color = nichtDaBorderColor,
-                backgroundColor = nichtDaBackgroundColor
-            ) {
-                Icon(
-                    imageVector = Icons.Default.RemoveCircleOutline,
-                    contentDescription = stringResource(R.string.wagon_button_not_there),
-                    modifier = Modifier.size(iconSize)
-                )
-                Spacer(modifier = Modifier.width(textSeparator))
-                Text(stringResource(R.string.wagon_button_not_there), style = labelTextStyle)
-            }
-
             // OK button - styling and enabled state based on status color
-            val (okEnabled, okBorderColor, okBackgroundColor) = when (wagon.statusColor) {
-                WagonStatusColorType.GREEN -> Triple(
-                    true,
-                    Color(0xFF4CAF50), // Green border
-                    Color(0xFFC8E6C9)  // Light green background (already marked OK)
-                )
-                WagonStatusColorType.YELLOW,
-                WagonStatusColorType.ORANGE -> Triple(
-                    false,
-                    Color.LightGray,   // Gray border (disabled)
-                    Color(0xFFF5F5F5)  // Light gray background (disabled)
-                )
-                WagonStatusColorType.NONE -> Triple(
-                    true,
-                    Color(0xFF4CAF50), // Green border
-                    Color.White        // White background (normal)
-                )
-                WagonStatusColorType.GRAY -> Triple(
-                    false,
-                    Color.LightGray,   // Gray border (disabled - business logic TBD in step 2)
-                    Color(0xFFF5F5F5)  // Light gray background (disabled)
-                )
-            }
-            
-            CustomButton(
-                fillMaxWidth = false,
-                onClick = onOkClick,
-                onLongClick = if (okEnabled) onOkLongClick else null,
-                enabled = okEnabled,
-                color = okBorderColor,
-                backgroundColor = okBackgroundColor
-            ) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircleOutline,
-                    contentDescription = stringResource(R.string.ok),
-                    modifier = Modifier.size(iconSize)
-                )
-                Spacer(modifier = Modifier.width(textSeparator))
-                Text(stringResource(R.string.ok), style = labelTextStyle)
+            if (wagon.statusColor == WagonStatusColorType.GRAY) {
+                // Hidden when wagon is not present
+                Spacer(modifier = Modifier.width(120.dp))
+            } else {
+                val (okEnabled, okBorderColor, okBackgroundColor) = when (wagon.statusColor) {
+                    WagonStatusColorType.GREEN -> Triple(
+                        true,
+                        Color(0xFF4CAF50), // Green border
+                        Color(0xFFC8E6C9)  // Light green background (already marked OK)
+                    )
+                    WagonStatusColorType.YELLOW,
+                    WagonStatusColorType.ORANGE -> Triple(
+                        false,
+                        Color.LightGray,   // Gray border (disabled)
+                        Color(0xFFF5F5F5)  // Light gray background (disabled)
+                    )
+                    else -> Triple(
+                        true,
+                        Color(0xFF4CAF50), // Green border
+                        Color.White        // White background (NONE = normal)
+                    )
+                }
+
+                CustomButton(
+                    fillMaxWidth = false,
+                    onClick = onOkClick,
+                    onLongClick = if (okEnabled) onOkLongClick else null,
+                    enabled = okEnabled,
+                    color = okBorderColor,
+                    backgroundColor = okBackgroundColor
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircleOutline,
+                        contentDescription = stringResource(R.string.ok),
+                        modifier = Modifier.size(iconSize)
+                    )
+                    Spacer(modifier = Modifier.width(textSeparator))
+                    Text(stringResource(R.string.ok), style = labelTextStyle)
+                }
             }
         }
     }
