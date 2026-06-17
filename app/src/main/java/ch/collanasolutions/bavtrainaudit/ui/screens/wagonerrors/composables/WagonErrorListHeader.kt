@@ -2,8 +2,10 @@ package ch.collanasolutions.bavtrainaudit.ui.screens.wagonerrors.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,6 +75,10 @@ fun WagonErrorListHeader(
             style = textStyle,
             modifier = Modifier.weight(commentsWeight),
         )
+        // Mirror the trailing delete IconButton slot in WagonErrorListItem.kt:130
+        // so weighted columns receive the same width as in the list rows.
+        // If that IconButton size changes from 32.dp, update this value in lockstep.
+        Spacer(modifier = Modifier.size(32.dp))
 
     }
 }
