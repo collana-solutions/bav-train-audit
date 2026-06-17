@@ -89,6 +89,14 @@ fun WagonOverviewScreen(
         totalErrors += errorCount
     }
 
+    val countableNotThereWagons = trainInfo!!.wagons.filter { it.wagonNr != "0" }
+    var totalNotThere = 0
+    countableNotThereWagons.forEach { wagon: WagonDataState ->
+        val notThereCount = wagon.statusColor == WagonStatusColorType.GRAY
+        if (notThereCount) totalNotThere++
+    }
+
+
     // ---------- ACTIONS ----------
 
     fun onWagonAddErrorOrErrorClick(wagon: WagonDataState) {
@@ -205,6 +213,18 @@ fun WagonOverviewScreen(
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
             )
+
+            //Stats: not there counts shows only if > 0
+            Text(
+                text = stringResource(
+                    R.string.wagon_overview_stats_total_notthere,
+                    totalNotThere
+                ),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Red
+            )
+
         }
 
         // Wagon list

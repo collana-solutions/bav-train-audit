@@ -146,6 +146,7 @@
     <string name="wagon_overview_search_label">Wagen Nr.</string>
     <string name="wagon_overview_status_label">Status</string>
     <string name="wagon_overview_stats_total_errors">Gesamtfehler %1$d</string>
+    <string name="wagon_overview_stats_total_notthere">Nicht da %1$d</string>
     <string name="wagon_overview_no_matches">Keine Übereinstimmungen</string>
     <string name="wagon_overview_stats_wagons_with_errors">
         Anzahl Wagen mit Fehlern %1$d / %2$d
