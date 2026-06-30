@@ -11,9 +11,9 @@ android {
     defaultConfig {
         applicationId = "ch.collanasolutions.bavtrainaudit"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 14
-        versionName = "1.0.13"
+        targetSdk = 35
+        versionCode = 15
+        versionName = "1.0.15"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
