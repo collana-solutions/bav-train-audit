@@ -38,3 +38,23 @@ gradle-app.setting
 .settings/
 *.sublime-workspace
 .idea/
+
+# --- Sensitive / generated files (never commit) ---
+# AI/MCP tool config (may contain access tokens)
+firebender.json
+
+# Firebase credentials (per-environment, must not be public)
+**/google-services.json
+google-services.json
+
+# Local machine config (SDK path, developer username)
+local.properties
+
+# Compiled release artifacts
+app/dev/release/
+app/staging/release/
+app/prod/release/
+
+# Signing keystore files
+*.jks
+*.keystore

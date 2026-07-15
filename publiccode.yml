@@ -1,0 +1,120 @@
+﻿publiccodeYmlVersion: "0.2"
+
+name: BAV Train Audit
+url: "https://github.com/swiss1mobile/bav-train-audit"
+softwareVersion: "1.0.15"
+releaseDate: "2025-07-15"
+
+platforms:
+  - android
+
+categories:
+  - data-collection
+  - transportation
+
+developmentStatus: stable
+
+softwareType: standalone/mobile
+
+description:
+  de:
+    localisedName: BAV Güterzug-Kontrolle
+    shortDescription: >
+      Android-App für die Betriebskontrolle von Güterzügen durch BAV-Auditoren.
+    longDescription: >
+      BAV Train Audit ist eine Android-Tablet-Applikation für die Durchführung
+      von Betriebskontrollen an Güterzügen im Auftrag des Bundesamts für
+      Verkehr (BAV). Die App ermöglicht die strukturierte Erfassung von
+      Waggonfehlern, die Verwaltung von Zugdaten sowie den Export von
+      Prüfberichten als PDF und CSV. Die Mehrsprachigkeit (DE/FR/IT/EN)
+      ist vollständig unterstützt.
+    features:
+      - Strukturierte Erfassung von Waggonfehlern nach BAV-Fehlerkatalog
+      - PDF-Berichtgenerierung mit iText
+      - CSV-Export und -Import
+      - Offline-Betrieb mit lokaler Room-Datenbank
+      - Mehrsprachige Benutzeroberfläche (DE/FR/IT/EN)
+
+  fr:
+    localisedName: Contrôle des trains de marchandises OFT
+    shortDescription: >
+      Application Android pour le contrôle opérationnel des trains de
+      marchandises par les auditeurs de l'OFT.
+    longDescription: >
+      BAV Train Audit est une application Android pour tablette permettant
+      d'effectuer des contrôles opérationnels des trains de marchandises
+      pour le compte de l'Office fédéral des transports (OFT). L'application
+      permet la saisie structurée des défauts des wagons, la gestion des
+      données des trains et l'exportation des rapports de contrôle en PDF
+      et CSV. Le multilinguisme (DE/FR/IT/EN) est entièrement pris en charge.
+    features:
+      - Saisie structurée des défauts selon le catalogue des erreurs OFT
+      - Génération de rapports PDF avec iText
+      - Export et import CSV
+      - Fonctionnement hors ligne avec base de données Room locale
+      - Interface utilisateur multilingue (DE/FR/IT/EN)
+
+  it:
+    localisedName: Controllo treni merci UFT
+    shortDescription: >
+      App Android per il controllo operativo dei treni merci da parte
+      degli auditor dell'UFT.
+    longDescription: >
+      BAV Train Audit è un'applicazione Android per tablet che consente
+      di effettuare controlli operativi sui treni merci per conto
+      dell'Ufficio federale dei trasporti (UFT). L'app consente la
+      registrazione strutturata dei difetti dei carri, la gestione dei
+      dati dei treni e l'esportazione dei rapporti di ispezione in PDF
+      e CSV. Il multilinguismo (DE/FR/IT/EN) è completamente supportato.
+    features:
+      - Registrazione strutturata dei difetti secondo il catalogo UFT
+      - Generazione di rapporti PDF con iText
+      - Esportazione e importazione CSV
+      - Funzionamento offline con database Room locale
+      - Interfaccia utente multilingue (DE/FR/IT/EN)
+
+  en:
+    localisedName: BAV Freight Train Audit
+    shortDescription: >
+      Android tablet application for BAV freight train operational
+      inspections by auditors.
+    longDescription: >
+      BAV Train Audit is an Android tablet application for conducting
+      operational inspections of freight trains on behalf of the Swiss
+      Federal Office of Transport (FOT/BAV). The app enables structured
+      recording of wagon defects according to the BAV error catalogue,
+      management of train data, and export of inspection reports as PDF
+      and CSV. Full multilingual support (DE/FR/IT/EN) is included.
+    features:
+      - Structured wagon defect recording using the BAV error catalogue
+      - PDF report generation with iText
+      - CSV export and import
+      - Offline operation with local Room database
+      - Multilingual user interface (DE/FR/IT/EN)
+
+legal:
+  license: AGPL-3.0-or-later
+  mainCopyrightOwner: Collana Solutions AG
+  repoOwner: Collana Solutions AG
+
+maintenance:
+  type: contract
+  contacts:
+    - name: Collana Solutions AG
+      email: "info@collanasolutions.ch"
+      affiliation: Collana Solutions AG
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de
+    - fr
+    - it
+    - en
+
+dependsOn:
+  open:
+    - name: Android
+      versionMin: "8.0"
+    - name: iText
+      versionMin: "8.0.3"

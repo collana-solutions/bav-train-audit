@@ -1,29 +1,44 @@
-# BAV Train Audit
+﻿# BAV Train Audit
 
-Mobile application for operational inspections of freight trains for the Swiss Federal Office of Transport (BAV).
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
-## Project Overview
+Android tablet application for operational inspections of freight trains for the Swiss Federal Office of Transport (BAV/FOT).
 
-This Android native application enables offline inspection and auditing of cargo trains and wagons. Inspectors can import train data, record defects, and generate PDF reports directly on tablets in the field.
+Published as open source in accordance with [Article 9 EMOTA](https://www.fedlex.admin.ch/eli/cc/2023/682/de#art_9) (Swiss Federal Act on the Use of Electronic Means to Carry Out Official Tasks).
+
+---
+
+## Overview
+
+BAV Train Audit enables field inspectors to conduct structured offline inspections of freight trains and wagons. Inspectors can import train and master data, record defects against the BAV error catalogue, and generate PDF inspection reports directly on Android tablets.
+
+---
 
 ## Technology Stack
 
-- **Language**: Kotlin
-- **UI Framework**: Jetpack Compose with Material 3
-- **Architecture**: MVVM with Clean Architecture
-- **Dependency Injection**: Koin
-- **Database**: Room (SQLite)
-- **CSV Processing**: Apache Commons CSV
-- **PDF Generation**: iText 7
-- **Async**: Kotlin Coroutines & Flow
-- **Navigation**: Jetpack Navigation Compose
+| Component | Technology |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose with Material 3 |
+| Architecture | MVVM (ViewModel + Koin DI) |
+| Database | Room (SQLite, version 3) |
+| CSV processing | Apache Commons CSV |
+| PDF generation | iText 8 (AGPL v3) |
+| Async | Kotlin Coroutines & Flow |
+| Navigation | Jetpack Navigation Compose |
+
+---
 
 ## Prerequisites
 
-- Android Studio Hedgehog (2023.1.1) or newer
-- JDK 21
-- Android SDK 34
-- Kotlin 1.9.22
+| Tool | Version |
+|---|---|
+| Android Studio | Hedgehog or newer |
+| JDK | **17** |
+| Android SDK | API 35 (target), API 26 (min) |
+| Kotlin | 1.9.22 |
+
+---
 
 ## Project Structure
 
@@ -31,23 +46,34 @@ This Android native application enables offline inspection and auditing of cargo
 app/src/main/java/ch/collanasolutions/bavtrainaudit/
 ├── data/
 │   ├── local/
-│   │   ├── database/      # Room database
-│   │   ├── entities/      # Room entities
-│   │   └── dao/           # Data Access Objects
-│   ├── repository/        # Repository pattern implementation
-│   └── csv/               # CSV import/export utilities
-├── domain/
-│   ├── model/             # Domain models
-│   └── usecase/           # Business logic
+│   │   ├── database/          # Room database setup
+│   │   ├── entities/          # Room entities
+│   │   └── dao/               # Data Access Objects
+│   ├── repository/            # Repository implementations
+│   ├── mappers/               # Entity <-> State mappers
+│   ├── csv/                   # CSV import/export (Apache Commons CSV, semicolon delimiter)
+│   ├── pdf/                   # PDF report generation (iText 8)
+│   ├── email/                 # Email export helpers
+│   └── service/               # DatabaseService facade
 ├── ui/
-│   ├── screens/           # Compose screens
-│   ├── navigation/        # Navigation setup
-│   └── theme/             # Material 3 theme
-├── di/                    # Koin dependency injection modules
-└── util/                  # Utility classes
+│   ├── screens/
+│   │   ├── imports/           # Data import screen
+│   │   ├── info/              # Train info screen
+│   │   ├── overview/          # Train overview screen
+│   │   ├── wagonerrors/       # Wagon error entry screen
+│   │   └── wagonoverview/     # Wagon overview screen
+│   ├── common/                # Shared composables
+│   │   └── form/              # Custom form-field framework
+│   └── state/
+│       ├── data/              # UI state classes
+│       ├── enums/             # Enums (TrainLanguage, etc.)
+│       └── viewmodels/        # Koin-injected ViewModels
+└── di/                        # Koin modules (appModule, databaseModule, viewModelModule)
 ```
 
-## Setup Instructions
+---
+
+## Setup
 
 1. **Clone the repository**
    ```bash
@@ -55,62 +81,108 @@ app/src/main/java/ch/collanasolutions/bavtrainaudit/
    cd BAV_train_audit
    ```
 
-2. **Open in Android Studio**
-   - Open Android Studio
-   - Select "Open an existing project"
-   - Navigate to the project directory
+2. **google-services.json**
+   The file `app/src/dev/google-services.json` is not included in the repository (Firebase credentials). For local dev builds, obtain it from the project maintainer or generate one from your own Firebase project.
+
+3. **Open in Android Studio**
+   - Open Android Studio and select the project directory
    - Wait for Gradle sync to complete
 
-3. **Run the application**
-   - Connect an Android device or start an emulator
-   - Click "Run" or press Shift+F10
-   - Select your device/emulator
+---
 
-## Build & Run
+## Build
 
 ```bash
-# Build debug APK
-./gradlew assembleDebug
+# Dev flavor debug build
+./gradlew assembleDevDebug --no-daemon --no-configuration-cache
 
-# Build release APK
-./gradlew assembleRelease
+# Dev flavor release build (requires signing env vars)
+./gradlew assembleDevRelease --no-daemon --no-configuration-cache
 
-# Run tests
-./gradlew test
+# Unit tests
+./gradlew :app:testDevDebugUnitTest --no-daemon --no-configuration-cache
 
-# Run on connected device
-./gradlew installDebug
+# Install on connected device
+./gradlew installDevDebug --no-daemon --no-configuration-cache
 ```
 
-## Features (Planned)
+### Product flavors
 
-- ✅ Project setup with Jetpack Compose
-- ⏳ Master data import (CSV)
-- ⏳ Train list import (CSV)
-- ⏳ Offline inspection workflow
-- ⏳ Error code catalog
-- ⏳ PDF report generation
-- ⏳ Email integration
-- ⏳ Multi-language support (DE, FR, IT, EN)
+| Flavor | App ID suffix | Purpose |
+|---|---|---|
+| `dev` | `.dev` | Development / Firebase App Distribution |
+| `staging` | `.test` | Staging / acceptance testing |
+| `prod` | (none) | Production (Play Store AAB) |
 
-## Configuration
+### Release signing
 
-### Minimum Requirements
-- **Min SDK**: 26 (Android 8.0)
-- **Target SDK**: 34 (Android 14)
-- **Screen**: Tablet optimized (landscape mode)
+Release builds require these environment variables:
+
+```
+S1M_KEYSTORE      # Path to the signing keystore file
+KEYSTORE_PASSWORD # Keystore password
+KEY_ALIAS         # Key alias
+```
+
+---
+
+## Features
+
+- Import master data and train lists from CSV (semicolon-delimited BAV format)
+- Structured wagon defect recording using the BAV error catalogue
+- Wagon-level status tracking including "Not Present" state
+- PDF inspection report generation
+- CSV export of inspection results
+- Email export of reports
+- Offline-first — no network required during inspections
+- Full multilingual support: German, French, Italian, English
+
+---
+
+## Multilingual Content
+
+User-visible text for domain data (error codes, station names, measures) is stored as parallel columns per language in the database, not via Android string resources. The `TrainLanguage` enum gates all display logic. Supported languages: `DE`, `FR`, `IT`, `EN`.
+
+---
+
+## Database
+
+Room database (`bav_train_audit.db`, version 3). Schema exports are committed to `app/schemas/`. UTF-8 encoding is enforced on database creation for correct handling of German and French characters.
+
+> **Note:** The database uses `fallbackToDestructiveMigration()` in the dev flavor. For production schema changes, write a proper `Migration` and bump the version.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, request features, and submit pull requests.
+
+---
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the vulnerability disclosure policy.
+
+---
 
 ## License
 
-[To be determined - Open Source as per EMBAG requirements]
+This project is licensed under the **GNU Affero General Public License v3.0**.
+See [LICENSE](LICENSE) for the full text.
+
+Copyright (C) 2025 Collana Solutions AG
+
+This software is published as open source in compliance with Article 9 of the Swiss Federal Act on the Use of Electronic Means to Carry Out Official Tasks (EMOTA/EMBAG).
+
+---
 
 ## Contact
 
 Collana Solutions AG
-- Website: https://collana.com
-- Email: info@collana.com
+- Website: https://collanasolutions.ch
+- Email: info@collanasolutions.ch
 
 ---
 
-**Version**: 1.0.0
-**Last Updated**: November 2025
+**Version:** 1.0.15
+**Last Updated:** July 2025

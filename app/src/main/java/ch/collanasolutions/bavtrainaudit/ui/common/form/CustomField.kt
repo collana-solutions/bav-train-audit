@@ -1,3 +1,6 @@
+﻿// SPDX-FileCopyrightText: 2025 Collana Solutions AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
 @file:Suppress("UNCHECKED_CAST") // Handled manually
 
 package ch.collanasolutions.bavtrainaudit.ui.common.form

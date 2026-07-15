@@ -1,3 +1,6 @@
+﻿// SPDX-FileCopyrightText: 2025 Collana Solutions AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
 package ch.collanasolutions.bavtrainaudit.ui.theme
 
 import androidx.compose.material3.Typography
