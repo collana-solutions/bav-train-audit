@@ -17,7 +17,7 @@ Only the latest released version of BAV Train Audit receives security fixes.
 
 Report security issues by email to:
 
-**security@collanasolutions.ch**
+**app.csag@collana.com**
 
 Include in your report:
 - A description of the vulnerability and its potential impact
